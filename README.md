@@ -18,6 +18,7 @@ Apri **Apri-Microduck.cmd**. L'ambiente Python e le risorse ufficiali sono già 
 ```powershell
 & .\.venv\Scripts\python.exe -m models.sources --verify
 & .\.venv\Scripts\python.exe -m simulation.verify
+& .\.venv\Scripts\python.exe -m simulation.robustness
 & .\.venv\Scripts\python.exe -m pytest -q
 ```
 

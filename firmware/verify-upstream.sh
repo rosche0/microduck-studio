@@ -16,13 +16,30 @@ test "$(git -C "$DUCK_SIM_RL" rev-parse HEAD)" = "0daab160d3fb1c2cbaba16a4a19052
 mkdir -p "$DUCK_SIM_STATE/policies/current"
 cp "$root/.sources/microduck-policies/"*.onnx "$DUCK_SIM_STATE/policies/current/"
 
+# The upstream down command also checks for systemd containers. This is a
+# plain-process test under an unprivileged user, so those probes must return
+# immediately even when WSL provides a controlling terminal.
+guard="$(mktemp -d "$DUCK_SIM_STATE/no-prompt-XXXXXX")"
+cat > "$guard/sudo" <<'SH'
+#!/bin/sh
+exec /usr/bin/sudo -n "$@"
+SH
+chmod 700 "$guard/sudo"
+export PATH="$guard:$PATH"
+
 finish() {
     local code=$?
     if [[ $code != 0 ]]; then
-        scripts/duck-sim log 2>/dev/null | tail -n 25 || true
-        scripts/duck-sim simlog 2>/dev/null | tail -n 25 || true
+        tail -n 25 "$DUCK_SIM_STATE/duck-a.log" "$DUCK_SIM_STATE/body.log" 2>/dev/null || true
     fi
-    scripts/duck-sim down || true
+    local teardown=0
+    timeout 45s scripts/duck-sim down || teardown=$?
+    rm -f -- "$guard/sudo"
+    rmdir -- "$guard"
+    if [[ $code != 0 ]]; then
+        exit "$code"
+    fi
+    exit "$teardown"
 }
 trap finish EXIT
 

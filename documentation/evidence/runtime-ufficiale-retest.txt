@@ -1,0 +1,10 @@
+SHA-256 upstream verificati
+  loop      50.0 of 50.0 Hz · 307 ticks · 0 missed · last 12 ms ago
+  loop      50.0 of 50.0 Hz · 311 ticks · 0 missed · last 10 ms ago
+  loop      50.0 of 50.0 Hz · 315 ticks · 0 missed · last 4 ms ago
+[36m==[0m walking for 8 s at vx 0.15 m/s, vyaw 0 rad/s
+   moved 1 cm (0.001 m/s of 0.15 asked), turned +4 deg (+0.5 deg/s of +0 asked)
+   it did not walk: under a quarter of the distance asked. docs/design/simulation.md, "Ways to pick the wrong model".
+[36m==[0m walking for 8 s at vx 0.25 m/s, vyaw 0 rad/s
+   moved 91 cm (0.114 m/s of 0.25 asked), turned -10 deg (-1.2 deg/s of +0 asked)
+[36m==[0m the world is running at 1.00x real time

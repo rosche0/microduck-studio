@@ -24,6 +24,7 @@ Il CAD FreeCAD riaperto riproduce le quote dell'MJCF entro 0,002 mm e il collo h
 | Equilibrio e rialzata | Equilibrio statico per 5 s. In una partenza supina il tronco torna a 116 mm entro 8 s |
 | Marcia a 0,25 m/s richiesti | +0,464 m in 5 s su Windows. 0,90 m in 8 s sul runtime ufficiale. Superata la soglia di avanzamento, fuori soglia il tracking |
 | Marcia a 0,15 m/s richiesti | +0,005 m in 5 s su Windows. Circa 0,01 m in 8 s sul runtime ufficiale |
+| Sensibilità della marcia | In 12 prove con attrito, caduta di tensione virtuale e ritardi variati, 12/12 avanzano almeno 30 cm in 5 s. 0/12 rientrano nella soglia di tracking del 25%. Distanza mediana 58,4 cm |
 | Imbardata a 1 rad/s per 5 s | v10 +8,5°. Stesse condizioni con v8 +255,6°, con maggiore deriva durante la marcia lineare. v10 resta il riferimento del firmware |
 | Comportamenti episodici | Seduta e rialzata completate. Presa a terra abbassa il tronco e torna in piedi. Nella prova di rotolata v10 il robot termina a terra |
 | Variante becco | Apertura simulata +29,29°, chiusura −3,29° dopo 2 s per comando. Massa e baricentro a 0° invariati entro precisione numerica |
@@ -40,8 +41,11 @@ La scheda HAT pubblica D1 si apre con KiCad CLI 9.0.9 e produce una netlist. ERC
 
 - `runs/reference/reference.json` e `samples.csv` conservano esiti, sweep delle collisioni e campioni a 50 Hz.
 - `runs/reference/velstand-v8-v10.json` contiene le due prove a condizioni identiche.
+- `runs/reference/robustness.json` contiene parametri, esiti e semi delle prove di sensibilità.
 - `runs/mjlab/` contiene configurazioni, report, checkpoint e ONNX di prova.
 - `runs/electronics/` contiene netlist e report ERC, DRC e SPICE locali.
 - `mechanical/reference/verifica-cad.json` contiene il round trip FreeCAD e STEP.
 - `runs/desktop/` documenta il test dell'interfaccia, inclusi il CSV, la vista della mandibola e una sessione PPO avviata dai controlli Windows.
 - I riepiloghi di questa versione sono salvati in `documentation/evidence/`.
+
+La ripetizione del test WSL2 ha dato 91 cm in 8 secondi a 0,25 m/s e ha chiuso i demoni e la porta del corpo virtuale. L'invocazione precedente attendeva una password di `sudo` durante la verifica di container in chiusura. Il wrapper ora usa comandi non interattivi e limita la durata della chiusura.

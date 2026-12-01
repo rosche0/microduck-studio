@@ -1,0 +1,346 @@
+{
+  "scene": "scene_backlash.xml",
+  "policy_set": "v10",
+  "experiments": 12,
+  "passed_advancement": 12,
+  "passed_tracking": 0,
+  "distance_m_median": 0.5844816691228647,
+  "cases": [
+    {
+      "seed": 0,
+      "bam_voltage_v": 7.582834868446472,
+      "sag_gain": 0.053957342752774064,
+      "sliding_friction": 0.7245841143617168,
+      "command_delay_ms": 0,
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.45609684736998574,
+        0.026034353665595065,
+        0.0016796922866668673
+      ],
+      "average_forward_mps": 0.09121936947399714,
+      "heading_change_deg": 0.5813247025744209,
+      "minimum_height_m": 0.11382602874503141,
+      "maximum_height_m": 0.11837510157777441,
+      "minimum_upright": 0.9984526010825124,
+      "peak_absolute_torque_nm": 0.4743008806859137,
+      "positive_mechanical_work_j": 5.074574151940738,
+      "negative_mechanical_work_j": -0.8942661942404792,
+      "real_time_factor_headless": 20.968941223539904,
+      "advanced_30_cm_while_upright": true,
+      "tracking_within_25_percent": false
+    },
+    {
+      "seed": 1,
+      "bam_voltage_v": 7.370096761990436,
+      "sag_gain": 0.19009273926518708,
+      "sliding_friction": 0.7864957676317802,
+      "command_delay_ms": 40,
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.5210455514034088,
+        -0.24544869473288058,
+        0.0019988817165189354
+      ],
+      "average_forward_mps": 0.10420911028068176,
+      "heading_change_deg": -54.2317767914917,
+      "minimum_height_m": 0.11230289162574156,
+      "maximum_height_m": 0.12167030986486535,
+      "minimum_upright": 0.997207852817296,
+      "peak_absolute_torque_nm": 0.4764539813219678,
+      "positive_mechanical_work_j": 5.148356024751333,
+      "negative_mechanical_work_j": -0.7817545359068104,
+      "real_time_factor_headless": 17.26261232347088,
+      "advanced_30_cm_while_upright": true,
+      "tracking_within_25_percent": false
+    },
+    {
+      "seed": 2,
+      "bam_voltage_v": 6.944740628223838,
+      "sag_gain": 0.059698228682824664,
+      "sliding_friction": 1.1885354443565683,
+      "command_delay_ms": 20,
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.5674176619438513,
+        -0.03558616044667944,
+        -0.0026221002770460133
+      ],
+      "average_forward_mps": 0.11348353238877026,
+      "heading_change_deg": -10.212257404970162,
+      "minimum_height_m": 0.11245666868289607,
+      "maximum_height_m": 0.11785823957821283,
+      "minimum_upright": 0.9974284223013893,
+      "peak_absolute_torque_nm": 0.5000342307297367,
+      "positive_mechanical_work_j": 5.554011707474459,
+      "negative_mechanical_work_j": -0.9053076906120864,
+      "real_time_factor_headless": 20.88120349223147,
+      "advanced_30_cm_while_upright": true,
+      "tracking_within_25_percent": false
+    },
+    {
+      "seed": 3,
+      "bam_voltage_v": 6.645603584144161,
+      "sag_gain": 0.047362101319219946,
+      "sliding_friction": 1.1807646791238382,
+      "command_delay_ms": 40,
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.5810604234715784,
+        -0.18871039675687415,
+        -0.002698558712442692
+      ],
+      "average_forward_mps": 0.11621208469431568,
+      "heading_change_deg": -43.0231710061948,
+      "minimum_height_m": 0.11143907655608418,
+      "maximum_height_m": 0.11906017250585757,
+      "minimum_upright": 0.9961252648007859,
+      "peak_absolute_torque_nm": 0.47777024492257714,
+      "positive_mechanical_work_j": 5.2668318894140365,
+      "negative_mechanical_work_j": -0.7743670720973703,
+      "real_time_factor_headless": 21.96220918755354,
+      "advanced_30_cm_while_upright": true,
+      "tracking_within_25_percent": false
+    },
+    {
+      "seed": 4,
+      "bam_voltage_v": 8.103195379473025,
+      "sag_gain": 0.10226551056287232,
+      "sliding_friction": 1.2857462234246224,
+      "command_delay_ms": 40,
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.6421421684124647,
+        -0.09848811722002918,
+        0.0008691706482155948
+      ],
+      "average_forward_mps": 0.12842843368249296,
+      "heading_change_deg": -8.732891605063822,
+      "minimum_height_m": 0.11132592480401228,
+      "maximum_height_m": 0.11983974111805257,
+      "minimum_upright": 0.9977244331753948,
+      "peak_absolute_torque_nm": 0.5032688040041773,
+      "positive_mechanical_work_j": 6.494986040763737,
+      "negative_mechanical_work_j": -0.9741323749769867,
+      "real_time_factor_headless": 18.81477456508216,
+      "advanced_30_cm_while_upright": true,
+      "tracking_within_25_percent": false
+    },
+    {
+      "seed": 5,
+      "bam_voltage_v": 7.8685049703671455,
+      "sag_gain": 0.16158815794729875,
+      "sliding_friction": 1.0091953366252853,
+      "command_delay_ms": 20,
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.6133677482397765,
+        -0.0760933709814832,
+        0.0025204551016716897
+      ],
+      "average_forward_mps": 0.1226735496479553,
+      "heading_change_deg": -9.526698965936609,
+      "minimum_height_m": 0.11306843337992073,
+      "maximum_height_m": 0.11930038717624065,
+      "minimum_upright": 0.997986920693672,
+      "peak_absolute_torque_nm": 0.5001021617736301,
+      "positive_mechanical_work_j": 5.843270369601505,
+      "negative_mechanical_work_j": -0.9540943568589964,
+      "real_time_factor_headless": 19.65758839915533,
+      "advanced_30_cm_while_upright": true,
+      "tracking_within_25_percent": false
+    },
+    {
+      "seed": 6,
+      "bam_voltage_v": 7.414879397502303,
+      "sag_gain": 0.0686541739626677,
+      "sliding_friction": 0.921440343877227,
+      "command_delay_ms": 20,
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.587902914774151,
+        0.0715395428351167,
+        -0.00043755701733642904
+      ],
+      "average_forward_mps": 0.1175805829548302,
+      "heading_change_deg": 0.9679271971768048,
+      "minimum_height_m": 0.11272443121342454,
+      "maximum_height_m": 0.11988196655056815,
+      "minimum_upright": 0.9983894305169994,
+      "peak_absolute_torque_nm": 0.4878036842138076,
+      "positive_mechanical_work_j": 5.382550632786343,
+      "negative_mechanical_work_j": -0.9080335322629977,
+      "real_time_factor_headless": 20.90870048671267,
+      "advanced_30_cm_while_upright": true,
+      "tracking_within_25_percent": false
+    },
+    {
+      "seed": 7,
+      "bam_voltage_v": 7.562662293227934,
+      "sag_gain": 0.1794427601939151,
+      "sliding_friction": 1.1654114141471161,
+      "command_delay_ms": 40,
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.5896567321606823,
+        -0.21377136697895288,
+        -0.0010166781848929274
+      ],
+      "average_forward_mps": 0.11793134643213646,
+      "heading_change_deg": -37.34075886728474,
+      "minimum_height_m": 0.1114989502792513,
+      "maximum_height_m": 0.11998851668524309,
+      "minimum_upright": 0.9967011438424073,
+      "peak_absolute_torque_nm": 0.4926476022652781,
+      "positive_mechanical_work_j": 5.607141617632236,
+      "negative_mechanical_work_j": -0.8415328261405979,
+      "real_time_factor_headless": 20.878230227517427,
+      "advanced_30_cm_while_upright": true,
+      "tracking_within_25_percent": false
+    },
+    {
+      "seed": 8,
+      "bam_voltage_v": 7.055852870229453,
+      "sag_gain": 0.19745536866758512,
+      "sliding_friction": 0.89122650309131,
+      "command_delay_ms": 20,
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.550840620478869,
+        -0.06814001725523025,
+        0.002921120732018903
+      ],
+      "average_forward_mps": 0.11016812409577378,
+      "heading_change_deg": -16.89113401864652,
+      "minimum_height_m": 0.11306601506403124,
+      "maximum_height_m": 0.11967413036631955,
+      "minimum_upright": 0.9979302695343785,
+      "peak_absolute_torque_nm": 0.5174311252980786,
+      "positive_mechanical_work_j": 5.210421186874389,
+      "negative_mechanical_work_j": -0.8831076017374443,
+      "real_time_factor_headless": 15.038797088738603,
+      "advanced_30_cm_while_upright": true,
+      "tracking_within_25_percent": false
+    },
+    {
+      "seed": 9,
+      "bam_voltage_v": 7.979423646749144,
+      "sag_gain": 0.057363441817511074,
+      "sliding_friction": 1.0618888900309371,
+      "command_delay_ms": 40,
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.6075327163450532,
+        -0.0890912001048365,
+        0.0021648708769827496
+      ],
+      "average_forward_mps": 0.12150654326901064,
+      "heading_change_deg": -19.730664649556193,
+      "minimum_height_m": 0.11176281100474318,
+      "maximum_height_m": 0.12067754507613468,
+      "minimum_upright": 0.9981879189626682,
+      "peak_absolute_torque_nm": 0.5091081470915784,
+      "positive_mechanical_work_j": 6.004888042226974,
+      "negative_mechanical_work_j": -0.9213256977127249,
+      "real_time_factor_headless": 18.74813456066175,
+      "advanced_30_cm_while_upright": true,
+      "tracking_within_25_percent": false
+    },
+    {
+      "seed": 10,
+      "bam_voltage_v": 8.125202906369257,
+      "sag_gain": 0.04153636201582938,
+      "sliding_friction": 1.1970669311647184,
+      "command_delay_ms": 20,
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.6235871127845465,
+        -0.050545295106924154,
+        0.002371363050669914
+      ],
+      "average_forward_mps": 0.12471742255690929,
+      "heading_change_deg": -2.3972117743018835,
+      "minimum_height_m": 0.11263163215401314,
+      "maximum_height_m": 0.11914273578397525,
+      "minimum_upright": 0.9982715397169699,
+      "peak_absolute_torque_nm": 0.5201746154971263,
+      "positive_mechanical_work_j": 5.982946432218186,
+      "negative_mechanical_work_j": -0.9344449510694401,
+      "real_time_factor_headless": 21.813181443919213,
+      "advanced_30_cm_while_upright": true,
+      "tracking_within_25_percent": false
+    },
+    {
+      "seed": 11,
+      "bam_voltage_v": 6.718569344707639,
+      "sag_gain": 0.099855572488023,
+      "sliding_friction": 1.0608990145740145,
+      "command_delay_ms": 40,
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.525331703630721,
+        -0.2872705964117982,
+        0.003700289180741584
+      ],
+      "average_forward_mps": 0.10506634072614421,
+      "heading_change_deg": -56.0373945756029,
+      "minimum_height_m": 0.11217530920326169,
+      "maximum_height_m": 0.12044721425383666,
+      "minimum_upright": 0.9958245295055492,
+      "peak_absolute_torque_nm": 0.5042694595206705,
+      "positive_mechanical_work_j": 5.094684197882941,
+      "negative_mechanical_work_j": -0.7651602110015239,
+      "real_time_factor_headless": 22.79808149579497,
+      "advanced_30_cm_while_upright": true,
+      "tracking_within_25_percent": false
+    }
+  ]
+}

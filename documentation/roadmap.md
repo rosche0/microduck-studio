@@ -14,7 +14,7 @@
 
 - Confronto dimensionale in una posa ripetibile, con soglia iniziale del 5% sulle quote esterne. Un accordo sulla massa totale va accompagnato da masse dei gruppi e baricentro.
 - Per la marcia si registrano sia il semplice avanzamento a 0,25 m/s richiesti sia il tracking, con errore soglia del 25%. Il contratto ONNX e la capacità di fare inferenza sono verifiche distinte dalla capacità di eseguire il compito.
-- Confronto tra più pose, traiettorie e perturbazioni con salvataggio dei dati grezzi, almeno 10 semi prima di qualificare un comportamento. Il report corrente contiene prove di riferimento deterministiche.
+- Confronto tra più pose, traiettorie e perturbazioni con salvataggio dei dati grezzi, almeno 10 semi prima di qualificare un comportamento. Il report corrente contiene una baseline deterministica e uno sweep di marcia su 12 semi.
 - Per ogni nuovo modulo AI, controlli con limiti, scadenza comandi, stato della postura e coppia. L'accesso a bus e motori appartiene al controller.
 - Per le parti ricostruite, verifica fisica degli interassi e degli accoppiamenti prima di congelare i disegni. Per il becco vanno rilevati cinematismo, giochi, coppia di presa e risposta del rivestimento.
 

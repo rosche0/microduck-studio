@@ -1,7 +1,8 @@
 """Functional sensor, training and reference panels."""
 
+import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 from time import time_ns
 
@@ -9,13 +10,18 @@ import mujoco as mj
 import numpy as np
 from PySide6.QtCore import QProcess, QProcessEnvironment, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap, QTextCursor
-from PySide6.QtWidgets import QFileDialog, QComboBox, QFormLayout, QHBoxLayout, QLabel, QPlainTextEdit, QSpinBox, QTextBrowser, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QFileDialog, QComboBox, QFormLayout, QHBoxLayout, QLabel, QPlainTextEdit, QProgressBar, QSpinBox,
+    QTextBrowser, QVBoxLayout, QWidget,
+)
 
 from desktop.viewport import image_from_rgb
-from desktop.widgets import DepthGrid, button, card, label
+from desktop.training_view import CheckpointPlayback, TrainingView
+from desktop.widgets import DepthGrid, Plot, button, card, label
 from desktop.workspace import python_command
 from models.sources import ROOT
 from simulation.upstream import runtime
+from training.progress import TrainingProgress
 
 
 class Sensors(QWidget):
@@ -84,6 +90,12 @@ class Training(QWidget):
         self.preview_policy = preview_policy
         self.preview_path: Path | None = None
         self.export_path: Path | None = None
+        self.last_checkpoint: Path | None = None
+        self.first_checkpoint: Path | None = None
+        self.checkpoint_task: str | None = None
+        self.comparison: tuple[Path, Path, Path] | None = None
+        self.progress = TrainingProgress()
+        self.job_log: Path | None = None
         self.process = QProcess(self)
         self.process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         self.process.readyReadStandardOutput.connect(self.read)
@@ -110,7 +122,7 @@ class Training(QWidget):
         self.envs.setValue(32)
         self.iterations = QSpinBox()
         self.iterations.setRange(1, 20000)
-        self.iterations.setValue(3)
+        self.iterations.setValue(120)
         form.addRow("Task", self.tasks)
         form.addRow("Ambienti CUDA", self.envs)
         form.addRow("Iterazioni", self.iterations)
@@ -127,11 +139,18 @@ class Training(QWidget):
         command.addWidget(self.export_button)
         command.addWidget(button("Apri log e checkpoint", self.open_runs))
         command.addStretch()
-        self.status = label("La prova rapida usa VelStand, 32 ambienti e 3 iterazioni.", "muted")
+        self.status = label("La prova rapida verifica CUDA con 32 ambienti e 3 iterazioni.", "muted")
+        self.status.setWordWrap(True)
         layout.addLayout(command)
         evaluation = QHBoxLayout()
+        self.export_last_button = button("Esporta ultimo checkpoint", self.export_last)
+        evaluation.addWidget(self.export_last_button)
+        self.export_last_button.setEnabled(False)
         self.evaluate_button = button("Valuta ONNX VelStand", self.choose_onnx)
         evaluation.addWidget(self.evaluate_button)
+        self.evaluate_last_button = button("Valuta ultimo ONNX", self.evaluate_last)
+        self.evaluate_last_button.setEnabled(False)
+        evaluation.addWidget(self.evaluate_last_button)
         self.preview_button = button("Prova nel gemello", self.preview_candidate)
         self.preview_button.setEnabled(False)
         evaluation.addWidget(self.preview_button)
@@ -139,11 +158,35 @@ class Training(QWidget):
         evaluation.addWidget(self.restore_button)
         evaluation.addStretch()
         layout.addLayout(evaluation)
+        compare = QHBoxLayout()
+        self.compare_button = button("Confronta primo e ultimo checkpoint", self.compare_checkpoints, primary=True)
+        self.compare_button.setEnabled(False)
+        compare.addWidget(self.compare_button)
+        self.open_comparison_button = button("Apri un confronto salvato", self.choose_comparison)
+        compare.addWidget(self.open_comparison_button)
+        compare.addStretch()
+        layout.addLayout(compare)
         layout.addWidget(self.status)
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setVisible(False)
+        layout.addWidget(self.progress_bar)
+        self.progress_summary = label("", "muted")
+        self.progress_summary.setWordWrap(True)
+        layout.addWidget(self.progress_summary)
+        self.reward_plot = Plot("Ricompensa media per episodio", "", "#77dbcc", (-1.0, 0.0),
+                                time_unit="iter.", span=20)
+        self.reward_plot.setVisible(False)
+        self.live_view = TrainingView()
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setMaximumBlockCount(1000)
-        layout.addWidget(self.log, 1)
+        body = QHBoxLayout()
+        body.addWidget(self.live_view, 5)
+        monitoring = QVBoxLayout()
+        monitoring.addWidget(self.reward_plot)
+        monitoring.addWidget(self.log, 1)
+        body.addLayout(monitoring, 4)
+        layout.addLayout(body, 1)
         self.distro = os.environ.get("MICRODUCK_WSL_DISTRO", "Microduck-Ubuntu")
 
     def start(self) -> None:
@@ -188,12 +231,60 @@ class Training(QWidget):
             except ValueError as exc:
                 self.status.setText(str(exc))
 
-    def export_checkpoint(self, checkpoint: Path) -> None:
+    def export_checkpoint(self, checkpoint: Path, task: str | None = None) -> None:
         linux_checkpoint = self.linux_checkpoint(checkpoint)
         self.export_path = ROOT / "runs" / "trained" / f"{checkpoint.stem}-{time_ns()}.onnx"
         self.export_path.parent.mkdir(parents=True, exist_ok=True)
         linux_output = self.windows_path_in_wsl(self.export_path)
-        self.launch("export", ["--checkpoint-file", linux_checkpoint, "--onnx-file", linux_output], "Esportazione ONNX")
+        self.launch("export", ["--checkpoint-file", linux_checkpoint, "--onnx-file", linux_output],
+                    "Esportazione ONNX", task=task)
+
+    def export_last(self) -> None:
+        if self.last_checkpoint is not None:
+            try:
+                self.export_checkpoint(self.last_checkpoint, task=self.checkpoint_task)
+            except (OSError, ValueError) as exc:
+                self.status.setText(str(exc))
+
+    def find_checkpoints(self) -> list[Path]:
+        run = PurePosixPath(self.progress.run_directory)
+        if run.parts[:2] != ("logs", "rsl_rl") or ".." in run.parts:
+            return []
+        folder = self.runs().joinpath(*run.parts[2:])
+        candidates = [p for p in folder.glob("model_*.pt") if p.stem.removeprefix("model_").isdecimal()]
+        return sorted(candidates, key=lambda p: int(p.stem.removeprefix("model_")))
+
+    def compare_checkpoints(self) -> None:
+        if self.first_checkpoint is None or self.last_checkpoint is None:
+            return
+        try:
+            folder = ROOT / "runs" / "policy-evaluation" / f"checkpoints-{time_ns()}"
+            folder.mkdir(parents=True, exist_ok=True)
+            first, final = folder / "primo.onnx", folder / "ultimo.onnx"
+            self.comparison = first, final, folder / "result.json"
+            paths = [self.linux_checkpoint(self.first_checkpoint), self.windows_path_in_wsl(first),
+                     self.linux_checkpoint(self.last_checkpoint), self.windows_path_in_wsl(final)]
+            self.launch("export-pair", paths, "Esportazione confronto", task=self.checkpoint_task)
+        except (OSError, ValueError) as exc:
+            self.status.setText(str(exc))
+
+    def choose_comparison(self) -> None:
+        folder = ROOT / "runs" / "policy-evaluation"
+        selected, _ = QFileDialog.getOpenFileName(self, "Apri confronto tra checkpoint", str(folder),
+                                                  "Rapporto di confronto (*.json)")
+        if selected:
+            self.open_comparison(Path(selected))
+
+    def open_comparison(self, path: Path) -> bool:
+        try:
+            report = json.loads(path.read_text(encoding="utf-8"))
+            playback = CheckpointPlayback(report, self)
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            self.status.setText(f"Confronto non visualizzabile. {exc}")
+            return False
+        self.comparison_popup = playback
+        playback.show()
+        return True
 
     @staticmethod
     def windows_path_in_wsl(path: Path) -> str:
@@ -209,6 +300,10 @@ class Training(QWidget):
         if selected:
             self.evaluate_onnx(Path(selected))
 
+    def evaluate_last(self) -> None:
+        if self.export_path is not None and self.export_path.is_file():
+            self.evaluate_onnx(self.export_path)
+
     def evaluate_onnx(self, path: Path) -> None:
         if self.process.state() != QProcess.ProcessState.NotRunning:
             return
@@ -220,12 +315,14 @@ class Training(QWidget):
         if self.preview_path is not None:
             self.preview_policy(self.preview_path)
 
-    def launch(self, mode: str, arguments: list[str], operation: str) -> None:
+    def launch(self, mode: str, arguments: list[str], operation: str, *, task: str | None = None) -> None:
         wsl_path = self.windows_path_in_wsl(ROOT)
-        task = self.tasks.currentData()
+        task = task or self.tasks.currentData()
+        if operation == "PPO":
+            self.checkpoint_task = task
         self.start_job("wsl.exe", [
             "-d", self.distro, "-u", "ducklab", "--cd", wsl_path, "--exec",
-            "env", f"MICRODUCK_TASK={task}", "bash", "training/mjlab.sh", mode,
+            "env", f"MICRODUCK_TASK={task}", "MICRODUCK_LIVE=1", "bash", "training/mjlab.sh", mode,
             *arguments,
         ], operation)
 
@@ -234,6 +331,18 @@ class Training(QWidget):
             return
         self.log.clear()
         self.operation = operation
+        self.job_log = ROOT / "runs" / "training-ui" / f"session-{time_ns()}.log"
+        self.job_log.parent.mkdir(parents=True, exist_ok=True)
+        if operation == "PPO":
+            self.last_checkpoint = None
+            self.first_checkpoint = None
+            self.progress = TrainingProgress()
+            self.progress_bar.setVisible(True)
+            self.progress_bar.setRange(0, 0)
+            self.progress_summary.setText("Avvio mjlab tramite WSL2")
+            self.reward_plot.samples.clear()
+            self.reward_plot.setVisible(False)
+            self.live_view.reset()
         self.enable_actions(False)
         self.status.setText(f"{operation} in corso")
         self.process.setProgram(program)
@@ -246,32 +355,108 @@ class Training(QWidget):
 
     def read(self) -> None:
         value = bytes(self.process.readAllStandardOutput()).decode("utf-8", errors="replace")
+        if self.job_log is not None and value:
+            try:
+                with self.job_log.open("a", encoding="utf-8") as handle:
+                    handle.write(value)
+            except OSError as exc:
+                self.status.setToolTip(f"Log su disco non disponibile. {exc}")
+        if self.operation == "PPO":
+            value = self.progress.consume(value)
+            if self.progress.frame is not None:
+                try:
+                    self.live_view.present(self.progress.frame)
+                except (KeyError, RuntimeError, TypeError, ValueError) as exc:
+                    self.live_view.caption.setText(str(exc))
+            self.show_progress()
         self.log.moveCursor(QTextCursor.MoveOperation.End)
         self.log.insertPlainText(value)
+
+    def show_progress(self) -> None:
+        metrics = self.progress.iterations
+        if not metrics:
+            if self.progress.gpu:
+                self.progress_summary.setText(f"{self.progress.gpu} · inizializzazione degli ambienti")
+            return
+        self.progress_bar.setRange(0, self.iterations.value())
+        self.progress_bar.setValue(len(metrics))
+        self.progress_bar.setFormat("%v / %m iterazioni")
+        last = next(reversed(metrics.values()))
+        details = [self.progress.gpu, f"{self.envs.value()} ambienti"]
+        if "steps" in last:
+            details.append(f"{last['steps']} passi")
+        if "steps_per_second" in last:
+            details.append(f"{last['steps_per_second']} passi/s")
+        if "reward" in last:
+            details.append(f"ricompensa {last['reward']:.2f}")
+        self.progress_summary.setText(" · ".join(part for part in details if part))
+        rewards = [(iteration + 1, row["reward"]) for iteration, row in metrics.items() if "reward" in row]
+        if rewards:
+            change = rewards[-1][1] - rewards[0][1]
+            if len(rewards) > 1:
+                self.progress_summary.setText(self.progress_summary.text() + f" ({change:+.2f} dal primo dato)")
+            self.reward_plot.samples.clear()
+            self.reward_plot.samples.extend(rewards)
+            self.reward_plot.setVisible(True)
+            self.reward_plot.update()
 
     def finished(self, status, reason) -> None:
         self.read()
         ok = status == 0 and reason == QProcess.ExitStatus.NormalExit
+        if self.operation == "PPO":
+            self.progress.consume("", finished=True)
+            self.show_progress()
+            saved = self.find_checkpoints() if ok else []
+            self.first_checkpoint = saved[0] if saved else None
+            self.last_checkpoint = saved[-1] if saved else None
+            self.progress_bar.setVisible(bool(self.progress.iterations))
+            self.live_view.finish()
         if self.operation == "Valutazione ONNX" and not ok:
             self.preview_path = None
         self.enable_actions(True)
+        if ok and self.operation == "Esportazione confronto" and self.comparison is not None:
+            first, final, report = self.comparison
+            if not (first.is_file() and final.is_file()):
+                self.status.setText("L'esportatore non ha prodotto entrambe le reti.")
+                return
+            console, flags = python_command("-m", "training.evaluate_onnx", str(final), "--baseline", str(first),
+                                            "--out", str(report))
+            self.start_job(console, flags, "Confronto checkpoint")
+            return
+        if ok and self.operation == "Confronto checkpoint" and self.comparison is not None:
+            if not self.open_comparison(self.comparison[2]):
+                return
+            self.status.setText("Confronto checkpoint completato")
+            self.status.setToolTip(str(self.comparison[2]))
+            return
         if ok and self.operation == "Esportazione ONNX" and not (self.export_path and self.export_path.is_file()):
             self.status.setText("L'esportatore si è chiuso senza salvare il file ONNX.")
             return
         success = "Prova PPO completata" if self.operation == "PPO" else f"{self.operation} completata"
-        self.status.setText(success if ok else f"{self.operation} terminata con codice {status}")
+        result = success if ok else f"{self.operation} terminata con codice {status}"
+        self.status.setText(result)
+        self.status.setToolTip(str(self.job_log) if self.job_log is not None else "")
+        if self.last_checkpoint is not None and self.operation == "PPO":
+            self.progress_summary.setText(self.progress_summary.text() + f" · {self.last_checkpoint.name} salvato")
 
     def error(self, _error) -> None:
         if self.operation == "Valutazione ONNX":
             self.preview_path = None
+        if self.operation == "PPO":
+            self.progress_bar.setVisible(False)
         self.enable_actions(True)
         self.status.setText(self.process.errorString())
 
     def enable_actions(self, enabled: bool) -> None:
-        for item in (self.start_button, self.smoke_button, self.resume_button, self.export_button,
-                     self.evaluate_button, self.restore_button):
+        for item in (self.start_button, self.smoke_button, self.resume_button, self.export_button, self.tasks,
+                     self.envs, self.iterations, self.evaluate_button, self.restore_button, self.open_comparison_button):
             item.setEnabled(enabled)
         self.preview_button.setEnabled(enabled and self.preview_path is not None)
+        self.evaluate_last_button.setEnabled(enabled and self.export_path is not None and self.export_path.is_file())
+        self.export_last_button.setEnabled(enabled and self.last_checkpoint is not None)
+        self.compare_button.setEnabled(enabled and self.first_checkpoint is not None and
+                                       self.first_checkpoint != self.last_checkpoint and
+                                       bool(self.checkpoint_task and self.checkpoint_task.startswith("Mjlab-VelStand-")))
 
     def runs(self) -> Path:
         return Path(f"//wsl.localhost/{self.distro}/opt/microduck/microduck_rl/logs/rsl_rl")

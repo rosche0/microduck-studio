@@ -691,6 +691,7 @@ class Studio(QMainWindow):
         self.assistant.shutdown()
         self.stop_recording()
         self.sensors.detach()
+        self.training.live_view.viewport.close_renderer()
         self.viewport.close_renderer()
         super().closeEvent(event)
 

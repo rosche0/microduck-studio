@@ -44,10 +44,12 @@ def card(title: str) -> tuple[QFrame, QVBoxLayout]:
 
 
 class Plot(QWidget):
-    def __init__(self, title: str, unit: str, color: str, limits: tuple[float, float]):
+    def __init__(self, title: str, unit: str, color: str, limits: tuple[float, float], *,
+                 time_unit: str = "s", span: float = 8.0):
         super().__init__()
         self.title, self.unit, self.color = title, unit, QColor(color)
         self.limits = limits
+        self.time_unit, self.span = time_unit, span
         self.samples: deque[tuple[float, float]] = deque(maxlen=400)
         self.setMinimumHeight(155)
 
@@ -68,8 +70,8 @@ class Plot(QWidget):
         y_values = [value for _, value in samples]
         low, high = min(self.limits[0], *y_values), max(self.limits[1], *y_values)
         right = samples[-1][0]
-        left = max(0, right - 8.0)
-        right = max(right, 8.0)
+        left = max(0, right - self.span)
+        right = max(right, self.span)
         for fraction in (0, 0.5, 1):
             y = plot.top() + plot.height() * fraction
             painter.setPen(QPen(QColor("#263747"), 1))
@@ -77,13 +79,15 @@ class Plot(QWidget):
             painter.setPen(QColor("#91a3b6"))
             painter.drawText(6, round(y + 4), f"{high - (high-low)*fraction:.2f} {self.unit}")
         painter.setPen(QColor("#91a3b6"))
-        painter.drawText(round(plot.left()), round(plot.bottom() + 17), f"{left:.1f} s")
-        painter.drawText(round(plot.right() - 43), round(plot.bottom() + 17), f"{right:.1f} s")
+        painter.drawText(round(plot.left()), round(plot.bottom() + 17), f"{left:g} {self.time_unit}")
+        painter.drawText(round(plot.right() - 43), round(plot.bottom() + 17), f"{right:g} {self.time_unit}")
         path = QPainterPath()
-        for index, (t, value) in enumerate(samples):
+        for t, value in samples:
+            if t < left:
+                continue
             x = plot.left() + plot.width() * (t - left) / (right - left)
             y = plot.bottom() - plot.height() * (value - low) / (high - low)
-            if index == 0:
+            if path.elementCount() == 0:
                 path.moveTo(x, y)
             else:
                 path.lineTo(x, y)

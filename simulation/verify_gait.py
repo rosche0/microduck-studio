@@ -31,7 +31,7 @@ LIMITS = {
 }
 
 
-def walk(twin: Twin, target_mps: float, balance_s: float = BALANCE_S) -> dict:
+def walk(twin: Twin, target_mps: float, balance_s: float = BALANCE_S, *, poses: list | None = None) -> dict:
     twin.reset()
     for _ in range(round(balance_s * CONTROL_HZ)):
         twin.step()
@@ -42,6 +42,12 @@ def walk(twin: Twin, target_mps: float, balance_s: float = BALANCE_S) -> dict:
     start = twin.data.time
     floor = twin.model.geom("floor").id
     feet = {twin.model.geom(f"{side}_foot_collision").id: index for index, side in enumerate(("left", "right"))}
+    joints = {}
+    if poses is not None:
+        for i in range(twin.model.njnt):
+            joint = twin.model.joint(i)
+            if joint.type[0] == mj.mjtJoint.mjJNT_HINGE:
+                joints[joint.name] = int(joint.qposadr[0])
     wrench = np.zeros(6)
     airborne = [0, 0]
     touchdowns = []
@@ -51,6 +57,10 @@ def walk(twin: Twin, target_mps: float, balance_s: float = BALANCE_S) -> dict:
     for tick in range(1, round(WALK_S * CONTROL_HZ) + 1):
         twin.step()
         state = twin.state()
+        if poses is not None and tick % 2 == 0:
+            poses.append({"step": tick, "environments": 1,
+                          "root": twin.data.qpos[twin.root_q:twin.root_q + 7].tolist(),
+                          "joints": {name: float(twin.data.qpos[address]) for name, address in joints.items()}})
         positions.append(state["xyz_m"][:2])
         headings.append(state["yaw_rad"])
         upright.append(state["upright"])

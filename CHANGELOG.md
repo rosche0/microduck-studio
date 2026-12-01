@@ -1,5 +1,10 @@
 # Changelog
 
+## Sviluppo
+
+- Studio visualizza la posa reale dell'ambiente mjlab durante PPO e traccia la ricompensa RSL-RL.
+- Confronto grafico riapribile tra due checkpoint VelStand con prove a 0,15 e 0,25 m/s.
+
 ## 0.2.0 · 1 dicembre 2026
 
 - Assistente locale con comandi vocali italiani, risposta tramite quattro versi originali Pollen, cronologia ed etichette visive.

@@ -31,13 +31,43 @@ def training_trial(app, studio, out: Path) -> dict:
     training.smoke_button.click()
     assert training.envs.value() == 32 and training.iterations.value() == 3
     deadline = perf_counter() + 150
+    live_picture = False
     while not training.start_button.isEnabled() and perf_counter() < deadline:
         poll(app, 0.15)
+        if not live_picture and not training.start_button.isEnabled() and training.live_view.frames_shown >= 2:
+            live_picture = studio.grab().save(str(out / "training-live.png"))
     log = training.log.toPlainText()
     (out / "ppo.log").write_text(log, encoding="utf-8")
     assert training.status.text() == "Prova PPO completata", log
+    live = {"gpu": training.progress.gpu, "frames_received": training.progress.frames_received,
+            "frames_rendered": training.live_view.frames_shown,
+            "first_world_last_step": training.live_view.last_step,
+            "max_joint_delta_rad": training.live_view.max_joint_delta,
+            "iterations": list(training.progress.iterations.values())}
+    assert live_picture and live["frames_rendered"] >= 3 and live["max_joint_delta_rad"] > 0.01, live
+    assert "RTX 4050" in live["gpu"] and len(live["iterations"]) == 3 and live["iterations"][-1]["steps"] == 768
+    assert training.live_view.twin.tick_count == 0
     generated = set(training.runs().rglob("model_2.pt")) - before
     checkpoint = max(generated, key=lambda path: path.stat().st_mtime)
+    assert training.last_checkpoint == checkpoint and training.first_checkpoint.name == "model_0.pt"
+    assert training.compare_button.isEnabled()
+    training.compare_button.click()
+    deadline = perf_counter() + 135
+    while not training.start_button.isEnabled() and perf_counter() < deadline:
+        poll(app, 0.12)
+    comparison_log = training.log.toPlainText()
+    (out / "onnx-comparison.log").write_text(comparison_log, encoding="utf-8")
+    assert training.status.text() == "Confronto checkpoint completato", comparison_log
+    comparison = json.loads(training.comparison[2].read_text(encoding="utf-8"))
+    assert comparison["sha256"] != comparison["baseline"]["sha256"]
+    poll(app, 0.4)
+    replay = training.comparison_popup
+    assert all(view.frames_shown >= 3 and not view.viewport.image.isNull() for view in replay.views.values())
+    assert replay.grab().save(str(out / "training-comparison.png"))
+    replay.close()
+    assert training.open_comparison(training.comparison[2])
+    training.comparison_popup.close()
+    (out / "ppo-live.json").write_text(json.dumps(live, indent=2) + "\n", encoding="utf-8")
     training.train(checkpoint)
     deadline = perf_counter() + 150
     while not training.start_button.isEnabled() and perf_counter() < deadline:
@@ -58,7 +88,8 @@ def training_trial(app, studio, out: Path) -> dict:
     inputs = session.get_inputs()[0]
     action = session.run(None, {inputs.name: studio.twin.observation()[None, :]})[0]
     assert action.shape == (1, 14) and np.isfinite(action).all()
-    training.evaluate_onnx(candidate)
+    assert training.evaluate_last_button.isEnabled()
+    training.evaluate_last_button.click()
     deadline = perf_counter() + 55
     while not training.start_button.isEnabled() and perf_counter() < deadline:
         poll(app, 0.1)
@@ -78,7 +109,9 @@ def training_trial(app, studio, out: Path) -> dict:
     training.restore_button.click()
     assert studio.twin.gait == studio.reference_bank.walk and studio.twin.tick_count == 0
     return {"checkpoint": checkpoint.name, "onnx_shape": list(action.shape), "resume": True,
-            "candidate_tested_and_restored": True, "model_sha256": sha, "evaluation": evaluation["trials"]}
+            "candidate_tested_and_restored": True, "model_sha256": sha, "evaluation": evaluation["trials"],
+            "live": live, "first_vs_last": [{key: value for key, value in trial.items() if key != "poses"}
+                                            for trial in comparison["trials"]]}
 
 
 def main() -> None:

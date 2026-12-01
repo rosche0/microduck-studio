@@ -1,0 +1,15 @@
+{
+  "voice_command_travel_m": 0.26255499576837005,
+  "audition_frames": 38399,
+  "gates": [
+    "happy",
+    "disarmed_error",
+    "audio_file_to_motion",
+    "confirmation",
+    "expiry",
+    "stop",
+    "image_overlay",
+    "camera_overlay",
+    "curiosity"
+  ]
+}

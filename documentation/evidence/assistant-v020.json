@@ -1,0 +1,261 @@
+{
+  "python": "3.12.16",
+  "speech": [
+    {
+      "file": "fleurs-it-dev-10020283897811844164.wav",
+      "path": "dev/10020283897811844164.wav",
+      "reference": "Non appena usciti dalla corrente, tornare a nuoto non risulterà più difficile del normale.",
+      "sha256": "110ff2cf03c37e167eae3058a657814576de10601edccbc6cc2cb34433373380",
+      "hypothesis": "Non appena usciti dalla corrente, tornare a nuoto non risulterà più difficile del normale.",
+      "edits": 0,
+      "words": 14,
+      "audio_duration_s": 7.5,
+      "inference_wall_s": 4.331325499999366
+    },
+    {
+      "file": "fleurs-it-dev-10055650398672901952.wav",
+      "path": "dev/10055650398672901952.wav",
+      "reference": "Tutti sanno che l'Argentina vanta una delle migliori squadre e i migliori giocatori di polo al mondo.",
+      "sha256": "7a27af3eb6b8bb7104aa80d3226eab472a110a89d31a8d2a3269a4ba4b8e9c6b",
+      "hypothesis": "Tutti sanno che l'Argentina avanta una delle migliori squadre e i migliori giocatori di polo al mondo.",
+      "edits": 1,
+      "words": 18,
+      "audio_duration_s": 8.46,
+      "inference_wall_s": 3.2735546000003524
+    },
+    {
+      "file": "fleurs-it-dev-10165734210172752151.wav",
+      "path": "dev/10165734210172752151.wav",
+      "reference": "Nel giro di due ore sono esplose altre tre bombe nelle vicinanze degli edifici governativi.",
+      "sha256": "41e1bfdf7e59ebbd1f837f4a31a12abd4d528f03f895db313adde272aa9f1282",
+      "hypothesis": "Nel giro di due ore sono esplose altre tre bombe nelle vicinanze degli edifici governativi.",
+      "edits": 0,
+      "words": 15,
+      "audio_duration_s": 7.92,
+      "inference_wall_s": 2.7109810000001744
+    }
+  ],
+  "sample_word_error_rate": 0.02127659574468085,
+  "spoken_command": {
+    "text": "Vai avanti!",
+    "duration_s": 1.1755,
+    "inference_wall_s": 2.278168699998787,
+    "fixture": "comando-vai-avanti.mp3"
+  },
+  "original_audio_cues": {
+    "Conferma": {
+      "file": "yes.wav",
+      "sha256": "0831b5f9d6b80a1f8e5893a521ed6a557069860b81b0c21333ffb312e00d2736",
+      "duration_s": 0.7999791666666667,
+      "self_audio_motion_request": false,
+      "device_frames_written": 38399
+    },
+    "Errore": {
+      "file": "no.wav",
+      "sha256": "6ae280991fcbbe4acf2c68ddfd2dbf81d7ba6c1aef561b774e4a10d828ccf360",
+      "duration_s": 1.4699791666666666,
+      "self_audio_motion_request": false,
+      "device_frames_written": 70559
+    },
+    "Felicità": {
+      "file": "laugh.wav",
+      "sha256": "ecdf67431d502a20981ab1cfc74da6457f4c8ac59e810a4c2efc5ec28be07205",
+      "duration_s": 2.4219583333333334,
+      "self_audio_motion_request": false,
+      "device_frames_written": 116254
+    },
+    "Curiosità": {
+      "file": "curious.wav",
+      "sha256": "d137a4708ae0bdb342c0fd36aedb81ce2d96cdfbcc0ee5dfb00750567f6519a6",
+      "duration_s": 1.4235625,
+      "self_audio_motion_request": false,
+      "device_frames_written": 68331
+    }
+  },
+  "vision": {
+    "objects": {
+      "coco-cats.jpg": {
+        "detections": [
+          {
+            "label": "cat",
+            "score": 0.9265100359916687,
+            "xyxy": [
+              5,
+              55,
+              318,
+              471
+            ],
+            "source": "YOLOX"
+          },
+          {
+            "label": "cat",
+            "score": 0.9235705137252808,
+            "xyxy": [
+              341,
+              25,
+              636,
+              373
+            ],
+            "source": "YOLOX"
+          },
+          {
+            "label": "remote",
+            "score": 0.6405327916145325,
+            "xyxy": [
+              335,
+              78,
+              370,
+              187
+            ],
+            "source": "YOLOX"
+          },
+          {
+            "label": "remote",
+            "score": 0.6397143602371216,
+            "xyxy": [
+              40,
+              74,
+              174,
+              118
+            ],
+            "source": "YOLOX"
+          },
+          {
+            "label": "bed",
+            "score": 0.582021951675415,
+            "xyxy": [
+              0,
+              4,
+              636,
+              476
+            ],
+            "source": "YOLOX"
+          },
+          {
+            "label": "couch",
+            "score": 0.3252674639225006,
+            "xyxy": [
+              0,
+              2,
+              636,
+              478
+            ],
+            "source": "YOLOX"
+          }
+        ],
+        "wall_s": 0.4863031000022602
+      },
+      "street.jpg": {
+        "detections": [
+          {
+            "label": "bus",
+            "score": 0.9422615766525269,
+            "xyxy": [
+              18,
+              225,
+              806,
+              736
+            ],
+            "source": "YOLOX"
+          },
+          {
+            "label": "person",
+            "score": 0.9065588116645813,
+            "xyxy": [
+              670,
+              387,
+              810,
+              879
+            ],
+            "source": "YOLOX"
+          },
+          {
+            "label": "person",
+            "score": 0.8924048542976379,
+            "xyxy": [
+              222,
+              409,
+              347,
+              854
+            ],
+            "source": "YOLOX"
+          },
+          {
+            "label": "person",
+            "score": 0.8919268846511841,
+            "xyxy": [
+              47,
+              399,
+              241,
+              894
+            ],
+            "source": "YOLOX"
+          },
+          {
+            "label": "person",
+            "score": 0.537544846534729,
+            "xyxy": [
+              0,
+              554,
+              64,
+              881
+            ],
+            "source": "YOLOX"
+          }
+        ],
+        "wall_s": 0.22991739999997662
+      }
+    },
+    "face_threshold": 0.45,
+    "same_subject": 0.7609149813652039,
+    "different_subject": 0.1460612267255783,
+    "camera_palla": {
+      "frame_rgb": [
+        640,
+        360,
+        3
+      ],
+      "truth_box_px": [
+        126,
+        489,
+        248,
+        628
+      ],
+      "found": {
+        "label": "palla",
+        "score": 0.8915143588803711,
+        "xyxy": [
+          126,
+          489,
+          248,
+          629
+        ],
+        "source": "Colore e forma"
+      },
+      "box_iou": 0.9928571428571429
+    }
+  },
+  "simulated_motion": {
+    "accepted": "accepted",
+    "lease_end_sim_s": 1.7999999999999619,
+    "forward_distance_m": 0.2497485998674517,
+    "final_twist": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "upright": 0.9997314623991785
+  },
+  "microphone_capture_s": 0.25,
+  "gates": {
+    "human_audio": true,
+    "voice_motion_and_expiry": true,
+    "two_cats": true,
+    "person_and_bus": true,
+    "face_enrollment": true,
+    "simulated_camera_ball": true,
+    "command_persistence": true,
+    "four_distinct_original_cues": true,
+    "audio_devices": true
+  }
+}

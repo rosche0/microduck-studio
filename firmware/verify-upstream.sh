@@ -4,6 +4,8 @@ set -euo pipefail
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 upstream="${MICRODUCK_LINUX_ROOT:-/opt/microduck}"
+export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
+command -v cargo >/dev/null || { printf 'Toolchain Rust mancante nella distribuzione WSL.\n' >&2; exit 2; }
 export DUCK_SIM_RL="$upstream/microduck_rl"
 export DUCK_SIM_STATE="$upstream/twin-verification"
 export DUCK_SIM_VIEWER=0

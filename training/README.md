@@ -4,6 +4,12 @@ La distro WSL2 `Microduck-Ubuntu` usa il checkout Pollen in `/opt/microduck/micr
 
 Il task predefinito è `Mjlab-VelStand-Flat-Backlash-MicroDuck`, con domain randomization, BAM e ritardi come da configurazione Pollen. La prova ha eseguito il bootstrap con i checkpoint esperti Pollen pubblici. I log TensorBoard, i file di configurazione e i checkpoint della prova sono in `runs/mjlab` e nella distro. L'ONNX di prova incorpora il normalizzatore e ha superato un'inferenza CPU su osservazione MuJoCo [1,61] → [1,14]. La qualità dei pesi di prova richiede addestramento e valutazione ulteriori.
 
+## Esperienza, dimostrazioni e comandi
+
+Una sessione PPO aggiorna i pesi con le traiettorie raccolte nei mondi simulati e il sistema di ricompense del task. In Robotics Studio la pagina **Addestramento** avvia PPO e permette di riprendere un checkpoint o esportarlo in ONNX. La marcia durante un normale utilizzo di Studio usa il feedback sul movimento con pesi fissi. I comandi vocali chiedono azioni al controller con una scadenza.
+
+L'addestramento da dimostrazioni richiede una traccia sincronizzata di osservazioni e azioni dell'insegnante, un algoritmo di imitazione e prove di validazione distinte. La telemetria di Studio documenta il controllo eseguito. La pipeline di imitazione e l'aggiornamento dei pesi durante l'uso rimangono da sviluppare.
+
 ## Comandi
 
 Esegui questi comandi da una shell del progetto nella distro, come utente `ducklab`.

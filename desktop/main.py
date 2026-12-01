@@ -18,20 +18,27 @@ from desktop.assistant_panel import AssistantPanel
 from desktop.pages import References, Sensors, Training
 from desktop.viewport import Viewport
 from desktop.widgets import Plot, button, card, decimal, label
+from desktop.workspace import Diagnostics, Electronics, Environment, Manufacturing, Overview, PartsPanel, RuntimePanel
 from models.sources import ROOT, verify
 from simulation.policies import CONTROL_HZ, PolicyBank
 from simulation.twin import HOME_250_SCENES, SCENE_FILES, SHELL_COLORS, Twin
 
 
 PAGES = {
+    "Panoramica": (6, "Stato della sessione e misure del gemello"),
     "Gemello digitale": (0, "MuJoCo · asset Pollen Robotics · policy ONNX v10"),
+    "Controllo": (0, "Velocità, posa della testa, becco e comportamenti"),
+    "Ambiente": (7, "Tensione BAM, attrito, ritardo e gioco meccanico"),
     "Meccanica": (0, "Ispezione cinematica e componenti del modello pubblico"),
     "Sensori": (1, "Fotocamera, matrice di profondità e IMU alimentate da MuJoCo"),
     "Telemetria": (2, "Campioni del loop di controllo a 50 Hz"),
+    "Assistente": (5, "Comandi vocali, versi Pollen e visione con modelli locali"),
     "Addestramento": (3, "Task ufficiali Microduck RL · CUDA via WSL2"),
     "Elettronica": (4, "Distinta di riferimento e revisione della scheda HAT pubblica"),
-    "Diagnostica": (4, "Risultati riproducibili e tracciabilità delle fonti"),
-    "Assistente": (5, "Comandi vocali, versi Pollen e visione con modelli locali"),
+    "Diagnostica": (8, "Verifiche geometriche e dinamiche con report riproducibili"),
+    "Produzione": (9, "Assiemi FreeCAD e parti di riferimento"),
+    "Componenti": (10, "Distinta e provenienza"),
+    "Runtime": (11, "Collaudo dei demoni Pollen in simulazione WSL2"),
 }
 SCENE_LABELS = {
     "piano": "Piano · backlash", "appartamento": "Appartamento · backlash",
@@ -48,21 +55,23 @@ SKILLS = {
 class Studio(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("Microduck Studio")
+        self.setWindowTitle("Microduck Robotics Studio")
         self.resize(1340, 850)
         self.setMinimumSize(1010, 670)
         self.setStyleSheet(Path(__file__).with_name("style.qss").read_text(encoding="utf-8"))
         self.bank = PolicyBank()
         self.running = False
-        self.page = "Gemello digitale"
+        self.page = "Panoramica"
         self.recording = None
         self.writer = None
         self.prev_frame = 0.0
         self.prev_sensors = 0.0
+        self.prev_overview = 0.0
         self.accumulated = 0.0
         self.last = perf_counter()
         self.viewport = Viewport()
         self.setCentralWidget(self.layout_shell())
+        self.environment_parameters = self.environment.values()
         self.load_scene("piano")
         self.navigate(self.page)
         self.timer = QTimer(self)
@@ -83,18 +92,28 @@ class Studio(QMainWindow):
         side.setContentsMargins(16, 24, 16, 18)
         side.setSpacing(6)
         side.addWidget(label("Microduck", "brand"))
-        side.addWidget(label("Studio", "muted"))
+        side.addWidget(label("Robotics Studio", "muted"))
         side.addSpacing(19)
         self.navigation = QButtonGroup(self)
+        scrolling = QScrollArea()
+        scrolling.setWidgetResizable(True)
+        scrolling.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        menu = QWidget()
+        menu.setObjectName("navigation")
+        entries = QVBoxLayout(menu)
+        entries.setContentsMargins(0, 0, 4, 0)
+        entries.setSpacing(3)
         for title in PAGES:
             item = QPushButton(title)
             item.setCheckable(True)
             item.setObjectName("nav")
             item.clicked.connect(lambda _checked=False, page=title: self.navigate(page))
             self.navigation.addButton(item)
-            side.addWidget(item)
-        side.addStretch()
-        text = label("MuJoCo 3.10 · CPU\nPPO su CUDA", "muted")
+            entries.addWidget(item)
+        entries.addStretch()
+        scrolling.setWidget(menu)
+        side.addWidget(scrolling, 1)
+        text = label(f"MuJoCo {mj.__version__} · CPU\nPPO su CUDA via WSL2", "muted")
         side.addWidget(text)
         frame.addWidget(rail)
 
@@ -128,10 +147,23 @@ class Studio(QMainWindow):
         self.training = Training()
         self.stack.addWidget(self.training)
         self.references = References()
-        self.stack.addWidget(self.references)
+        self.electronics = Electronics(self.references)
+        self.stack.addWidget(self.electronics)
         self.assistant = AssistantPanel(capture=self.assistant_frame, seated=lambda: self.twin.sitting,
                                         drive=self.assistant_request, stop=self.zero_inputs, parent=self)
         self.stack.addWidget(self.assistant)
+        self.overview = Overview(self.navigate)
+        self.stack.addWidget(self.overview)
+        self.environment = Environment(self.apply_environment)
+        self.stack.addWidget(self.environment)
+        self.diagnostics = Diagnostics()
+        self.stack.addWidget(self.diagnostics)
+        self.manufacturing = Manufacturing()
+        self.stack.addWidget(self.manufacturing)
+        self.parts = PartsPanel()
+        self.stack.addWidget(self.parts)
+        self.runtime_panel = RuntimePanel()
+        self.stack.addWidget(self.runtime_panel)
         return shell
 
     def simulation_page(self) -> QWidget:
@@ -284,17 +316,20 @@ class Studio(QMainWindow):
             self.assist_drive.stop()
             self.new_preview()
             self.inspector.setCurrentIndex(1)
-        elif page == "Gemello digitale":
+        elif page in {"Gemello digitale", "Controllo"}:
             self.inspector.setCurrentIndex(0)
-        elif page == "Elettronica":
-            self.references.show_file("electronics/README.md")
-        elif page == "Diagnostica":
-            self.references.show_file("documentation/collaudo.md")
         self.refresh_status()
 
     def load_scene(self, scene: str) -> None:
         home_pose = "250mm" if scene in HOME_250_SCENES else "pollen"
-        candidate = Twin(scene, bank=self.bank, home_pose=home_pose)
+        params = dict(self.environment_parameters)
+        friction_scale = params.pop("sliding_friction_scale")
+        candidate = Twin(scene, bank=self.bank, home_pose=home_pose, **params)
+        if friction_scale != 1.0:
+            for name in ("left_foot_collision", "right_foot_collision", "floor"):
+                index = mj.mj_name2id(candidate.model, mj.mjtObj.mjOBJ_GEOM, name)
+                if index >= 0:
+                    candidate.model.geom_friction[index, 0] *= friction_scale
         self.stop_recording()
         self.running = False
         self.sensors.detach()
@@ -313,6 +348,7 @@ class Studio(QMainWindow):
         for entry in enabled:
             self.skill_selector.addItem(SKILLS[entry], entry)
         measurement = self.twin.measure()
+        self.home_measures = measurement
         x, y, z = (value*1000 for value in measurement["aabb_size_m"])
         self.mechanical_stats.setText(
             f"{measurement['mass_kg']*1000:.1f} g · {len(self.twin.motor_names)} attuatori simulati\n"
@@ -321,6 +357,17 @@ class Studio(QMainWindow):
         self.drive_form.setRowVisible(self.beak, scene == "becco")
         self.reset()
         self.show_message()
+
+    def apply_environment(self) -> None:
+        previous = self.environment_parameters
+        self.environment_parameters = self.environment.values()
+        try:
+            self.load_scene(self.twin.scene_name)
+        except (RuntimeError, ValueError, OSError) as exc:
+            self.environment_parameters = previous
+            self.environment.status.setText(str(exc))
+        else:
+            self.environment.status.setText("Parametri applicati. Scena ripristinata.")
 
     def change_scene(self) -> None:
         try:
@@ -524,6 +571,8 @@ class Studio(QMainWindow):
         self.step_button.setEnabled(not self.running)
         self.walk_button.setEnabled(self.twin.torque)
         self.skill_button.setEnabled(self.twin.torque)
+        if self.page == "Panoramica":
+            self.overview.refresh(SCENE_LABELS[self.twin.scene_name], self.twin, self.home_measures, self.running)
 
     def on_error(self, error) -> None:
         self.running = False
@@ -561,12 +610,19 @@ class Studio(QMainWindow):
             if self.page == "Sensori" and clock - self.prev_sensors >= 1/15:
                 self.prev_sensors = clock
                 self.sensors.refresh(self.twin)
+            if self.page == "Panoramica" and clock - self.prev_overview >= 0.25:
+                self.prev_overview = clock
+                self.refresh_status()
         except (RuntimeError, ValueError, OSError, FloatingPointError) as exc:
             self.on_error(exc)
 
     def closeEvent(self, event) -> None:
         if self.training.process.state() != self.training.process.ProcessState.NotRunning:
             self.show_message("Attendere la fine della prova PPO locale prima di chiudere Studio.")
+            event.ignore()
+            return
+        if any(panel.busy for panel in (self.diagnostics, self.manufacturing, self.runtime_panel, self.electronics)):
+            self.show_message("Attendere la fine della verifica o esportazione in corso.")
             event.ignore()
             return
         if self.assistant.busy:
@@ -586,7 +642,7 @@ class Studio(QMainWindow):
 
 def main() -> int:
     app = QApplication(sys.argv)
-    app.setApplicationName("Microduck Studio")
+    app.setApplicationName("Microduck Robotics Studio")
     try:
         verify()
         window = Studio()

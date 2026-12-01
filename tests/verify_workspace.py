@@ -1,0 +1,163 @@
+"""Verify the Robotics Studio pages and their real engineering jobs."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+from time import perf_counter
+
+import numpy as np
+import onnxruntime as ort
+from PySide6.QtWidgets import QApplication
+
+from desktop.main import PAGES, Studio
+from tests.verify_desktop import poll
+
+
+def await_job(app, panel, limit: float = 65) -> None:
+    deadline = perf_counter() + limit
+    while panel.busy and perf_counter() < deadline:
+        poll(app, 0.1)
+    assert panel.result == 0 and not panel.busy, panel.log.toPlainText()
+
+
+def training_trial(app, studio, out: Path) -> dict:
+    training = studio.training
+    before = {path for path in training.runs().rglob("model_2.pt")}
+    studio.navigate("Addestramento")
+    training.start_button.click()
+    deadline = perf_counter() + 150
+    while not training.start_button.isEnabled() and perf_counter() < deadline:
+        poll(app, 0.15)
+    log = training.log.toPlainText()
+    (out / "ppo.log").write_text(log, encoding="utf-8")
+    assert training.status.text() == "Prova PPO completata", log
+    generated = set(training.runs().rglob("model_2.pt")) - before
+    checkpoint = max(generated, key=lambda path: path.stat().st_mtime)
+    training.train(checkpoint)
+    deadline = perf_counter() + 150
+    while not training.start_button.isEnabled() and perf_counter() < deadline:
+        poll(app, 0.15)
+    log = training.log.toPlainText()
+    (out / "ppo-resume.log").write_text(log, encoding="utf-8")
+    assert training.status.text() == "Prova PPO completata", log
+    training.export_checkpoint(checkpoint)
+    deadline = perf_counter() + 90
+    while not training.start_button.isEnabled() and perf_counter() < deadline:
+        poll(app, 0.15)
+    log = training.log.toPlainText()
+    (out / "onnx-export.log").write_text(log, encoding="utf-8")
+    assert training.status.text() == "Esportazione ONNX completata", log
+    candidate = training.runs().parents[1] / "output.onnx"
+    session = ort.InferenceSession(str(candidate), providers=["CPUExecutionProvider"])
+    inputs = session.get_inputs()[0]
+    action = session.run(None, {inputs.name: studio.twin.observation()[None, :]})[0]
+    assert action.shape == (1, 14) and np.isfinite(action).all()
+    return {"checkpoint": checkpoint.name, "onnx_shape": list(action.shape), "resume": True}
+
+
+def main() -> None:
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--out", type=Path, default=Path("runs/workspace"))
+    cli.add_argument("--cad", action="store_true")
+    cli.add_argument("--runtime", action="store_true")
+    cli.add_argument("--training", action="store_true")
+    cli.add_argument("--electronics", action="store_true")
+    args = cli.parse_args()
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    os.environ["MICRODUCK_ASSISTANT_DATA"] = str(out / "assistant-data")
+    app = QApplication([])
+    studio = Studio()
+    try:
+        studio.show()
+        app.processEvents()
+        assert studio.page == "Panoramica" and studio.overview.values["Quota HOME"].text() == "250.000 mm"
+        studio.grab().save(str(out / "overview.png"))
+        for name, (index, _) in PAGES.items():
+            studio.navigate(name)
+            assert studio.stack.currentIndex() == index and studio.title.text() == name
+        studio.navigate("Ambiente")
+        world = studio.environment
+        nominal = float(studio.twin.model.geom("left_foot_collision").friction[0])
+        world.voltage.setValue(6.7)
+        world.sag.setValue(0.13)
+        world.delay.setValue(2)
+        world.sliding.setValue(0.8)
+        world.backlash.setChecked(True)
+        world.apply_button.click()
+        assert studio.twin.voltage == 6.7 and studio.twin.sag == 0.13
+        assert studio.twin.delay_ticks == 2 and studio.twin.encoder_backlash
+        applied = float(studio.twin.model.geom("left_foot_collision").friction[0])
+        assert np.isclose(applied, 0.8 * nominal)
+        assert studio.twin.data.time == 0.0
+        studio.grab().save(str(out / "environment.png"))
+        world.voltage.setValue(7.4)
+        world.sag.setValue(0.1)
+        world.delay.setValue(0)
+        world.sliding.setValue(1.0)
+        world.backlash.setChecked(False)
+        world.apply_button.click()
+
+        studio.navigate("Componenti")
+        studio.parts.search.setText("XL330")
+        found = [i for i in range(studio.parts.table.rowCount()) if not studio.parts.table.isRowHidden(i)]
+        assert len(found) >= 1
+        studio.parts.search.clear()
+        studio.grab().save(str(out / "parts.png"))
+
+        studio.navigate("Diagnostica")
+        studio.diagnostics.run_button.click()
+        await_job(app, studio.diagnostics)
+        diagnostic = studio.diagnostics.log.toPlainText()
+        assert "250.000 mm" in diagnostic and "0.2517 m/s" in diagnostic, diagnostic
+        (out / "diagnostics.log").write_text(diagnostic, encoding="utf-8")
+        studio.grab().save(str(out / "diagnostics.png"))
+        report = {"sections": list(PAGES), "filtered_XL330_rows": len(found),
+                  "environment": {"voltage": 6.7, "delay_ticks": 2, "sole_friction_before": nominal,
+                                  "sole_friction_after": applied}, "diagnostics": "completed"}
+        if args.cad:
+            studio.navigate("Produzione")
+            studio.manufacturing.export(out / "cad")
+            await_job(app, studio.manufacturing)
+            heights = []
+            solids = 0
+            for path in sorted((out / "cad").glob("*/verifica-cad.json")):
+                body = json.loads(path.read_text(encoding="utf-8"))
+                height = body["bounds_mm"][1][2] - body["bounds_mm"][0][2]
+                heights.append(height)
+                solids += len(body["step_roundtrip"])
+            assert len(heights) == 2 and np.allclose(heights, [250, 250], atol=0.001)
+            assert solids == 5
+            report["freecad_home_heights_mm"] = heights
+            report["step_roundtrips"] = solids
+        if args.runtime:
+            studio.navigate("Runtime")
+            studio.runtime_panel.runtime_button.click()
+            await_job(app, studio.runtime_panel, limit=115)
+            runtime = studio.runtime_panel.log.toPlainText()
+            assert "50.0" in runtime and "real time" in runtime, runtime
+            (out / "runtime.log").write_text(runtime, encoding="utf-8")
+            report["wsl_runtime"] = "completed"
+        if args.training:
+            report["training"] = training_trial(app, studio, out)
+        if args.electronics:
+            studio.navigate("Elettronica")
+            panel = studio.electronics
+            panel.verify_button.click()
+            await_job(app, panel)
+            schema = sorted((panel.report_dir / "schema").glob("*.svg"))
+            board = panel.report_dir / "pcb-d1.svg"
+            assert schema and board.is_file()
+            assert all("<svg" in path.read_text(encoding="utf-8")[:700] for path in [*schema, board])
+            assert (panel.report_dir / "erc-d1.json").is_file() and (panel.report_dir / "drc-d1.json").is_file()
+            assert (panel.report_dir / "stall.log").is_file()
+            report["electronics"] = {"schematic_svg_pages": len(schema), "pcb_svg": True}
+        (out / "studio.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"Robotics Studio verificato. {len(PAGES)} sezioni. Report {out / 'studio.json'}")
+    finally:
+        studio.close()
+
+
+if __name__ == "__main__":
+    main()

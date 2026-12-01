@@ -40,6 +40,7 @@ def main() -> None:
     studio = Studio()
     try:
         studio.show()
+        studio.navigate("Gemello digitale")
         app.processEvents()
         studio.update_loop()
         assert abs(studio.twin.measure()["aabb_size_m"][2] - 0.250) < 1e-5
@@ -112,7 +113,7 @@ def main() -> None:
         studio.navigate("Elettronica")
         assert "HAT" in studio.references.toPlainText()
         studio.navigate("Diagnostica")
-        assert "Collaudo" in studio.references.toPlainText()
+        assert studio.diagnostics.run_button.isVisible()
         if args.training:
             studio.navigate("Addestramento")
             studio.training.start_button.click()

@@ -2,12 +2,13 @@
 
 import os
 from pathlib import Path
+import re
 
 import mujoco as mj
 import numpy as np
 from PySide6.QtCore import QProcess, QProcessEnvironment, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap, QTextCursor
-from PySide6.QtWidgets import QComboBox, QFormLayout, QHBoxLayout, QLabel, QPlainTextEdit, QSpinBox, QTextBrowser, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFileDialog, QComboBox, QFormLayout, QHBoxLayout, QLabel, QPlainTextEdit, QSpinBox, QTextBrowser, QVBoxLayout, QWidget
 
 from desktop.viewport import image_from_rgb
 from desktop.widgets import DepthGrid, button, card, label
@@ -113,6 +114,10 @@ class Training(QWidget):
         command = QHBoxLayout()
         self.start_button = button("Avvia PPO", self.start, primary=True)
         command.addWidget(self.start_button)
+        self.resume_button = button("Riprendi checkpoint", lambda: self.choose_checkpoint("resume"))
+        self.export_button = button("Esporta ONNX", lambda: self.choose_checkpoint("export"))
+        command.addWidget(self.resume_button)
+        command.addWidget(self.export_button)
         command.addWidget(button("Apri log e checkpoint", self.open_runs))
         command.addStretch()
         self.status = label("TensorBoard locale", "muted")
@@ -125,22 +130,62 @@ class Training(QWidget):
         self.distro = os.environ.get("MICRODUCK_WSL_DISTRO", "Microduck-Ubuntu")
 
     def start(self) -> None:
+        self.train()
+
+    def train(self, checkpoint: Path | None = None) -> None:
+        short_run = self.iterations.value() <= 3
+        mode = "smoke" if short_run else "train"
+        count, steps = str(self.envs.value()), str(self.iterations.value())
+        arguments = ["--env.scene.num-envs", count, "--agent.max-iterations", steps]
+        if checkpoint is not None:
+            path = self.linux_checkpoint(checkpoint)
+            run = Path(path).parent.name
+            arguments += ["--agent.resume", "True", "--agent.load-run", f"^{re.escape(run)}$",
+                          "--agent.load-checkpoint", Path(path).name, "--agent.run-name", "studio_resume"]
+        self.launch(mode, arguments, "PPO")
+
+    def linux_checkpoint(self, checkpoint: Path) -> str:
+        name = checkpoint.as_posix()
+        share = f"//wsl.localhost/{self.distro}"
+        prefix = share + "/opt/microduck/microduck_rl/logs/rsl_rl/"
+        if not name.casefold().startswith(prefix.casefold()) or checkpoint.suffix != ".pt" or not checkpoint.is_file():
+            raise ValueError(f"Scegli un checkpoint .pt nelle sessioni WSL di {self.distro}.")
+        return name[len(share):]
+
+    def choose_checkpoint(self, action: str) -> None:
+        selected, _ = QFileDialog.getOpenFileName(self, "Scegli checkpoint",
+                                                  str(self.runs()), "Checkpoint mjlab (*.pt)")
+        if selected:
+            try:
+                checkpoint = Path(selected)
+                if action == "resume":
+                    self.train(checkpoint)
+                else:
+                    self.export_checkpoint(checkpoint)
+            except ValueError as exc:
+                self.status.setText(str(exc))
+
+    def export_checkpoint(self, checkpoint: Path) -> None:
+        self.launch("export", ["--checkpoint-file", self.linux_checkpoint(checkpoint)], "Esportazione ONNX")
+
+    def launch(self, mode: str, arguments: list[str], operation: str) -> None:
+        if self.process.state() != QProcess.ProcessState.NotRunning:
+            return
         self.log.clear()
         project = ROOT.as_posix()
         wsl_path = f"/mnt/{project[0].lower()}{project[2:]}"
-        self.start_button.setEnabled(False)
-        self.status.setText("Sessione PPO in corso")
+        self.operation = operation
+        self.enable_actions(False)
+        self.status.setText(f"{operation} in corso")
         self.process.setProgram("wsl.exe")
         environment = QProcessEnvironment.systemEnvironment()
         environment.insert("WSL_UTF8", "1")
         self.process.setProcessEnvironment(environment)
-        task, count, steps = self.tasks.currentData(), str(self.envs.value()), str(self.iterations.value())
-        short_run = self.iterations.value() <= 3
-        mode = "smoke" if short_run else "train"
+        task = self.tasks.currentData()
         self.process.setArguments([
             "-d", self.distro, "-u", "ducklab", "--cd", wsl_path, "--exec",
             "env", f"MICRODUCK_TASK={task}", "bash", "training/mjlab.sh", mode,
-            "--env.scene.num-envs", count, "--agent.max-iterations", steps,
+            *arguments,
         ])
         self.process.start()
 
@@ -151,15 +196,23 @@ class Training(QWidget):
 
     def finished(self, status, _reason) -> None:
         self.read()
-        self.start_button.setEnabled(True)
-        self.status.setText("Prova PPO completata" if status == 0 else f"Prova PPO terminata con codice {status}")
+        self.enable_actions(True)
+        success = "Prova PPO completata" if self.operation == "PPO" else "Esportazione ONNX completata"
+        self.status.setText(success if status == 0 else f"{self.operation} terminata con codice {status}")
 
     def error(self, _error) -> None:
-        self.start_button.setEnabled(True)
+        self.enable_actions(True)
         self.status.setText(self.process.errorString())
 
+    def enable_actions(self, enabled: bool) -> None:
+        for item in (self.start_button, self.resume_button, self.export_button):
+            item.setEnabled(enabled)
+
+    def runs(self) -> Path:
+        return Path(f"//wsl.localhost/{self.distro}/opt/microduck/microduck_rl/logs/rsl_rl")
+
     def open_runs(self) -> None:
-        path = Path(f"//wsl.localhost/{self.distro}/opt/microduck/microduck_rl/logs/rsl_rl")
+        path = self.runs()
         if path.is_dir():
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
         else:

@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import re
+from time import time_ns
 
 import mujoco as mj
 import numpy as np
@@ -12,6 +13,7 @@ from PySide6.QtWidgets import QFileDialog, QComboBox, QFormLayout, QHBoxLayout, 
 
 from desktop.viewport import image_from_rgb
 from desktop.widgets import DepthGrid, button, card, label
+from desktop.workspace import python_command
 from models.sources import ROOT
 from simulation.upstream import runtime
 
@@ -77,8 +79,11 @@ class Sensors(QWidget):
 
 
 class Training(QWidget):
-    def __init__(self) -> None:
+    def __init__(self, preview_policy) -> None:
         super().__init__()
+        self.preview_policy = preview_policy
+        self.preview_path: Path | None = None
+        self.export_path: Path | None = None
         self.process = QProcess(self)
         self.process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         self.process.readyReadStandardOutput.connect(self.read)
@@ -86,7 +91,7 @@ class Training(QWidget):
         self.process.errorOccurred.connect(self.error)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        heading = label("PPO locale tramite mjlab e MuJoCo Warp")
+        heading = label("Scegli un obiettivo, addestra sulla RTX e prova il tuo ONNX nel gemello.")
         heading.setWordWrap(True)
         layout.addWidget(heading)
         options, option_layout = card("Configurazione sessione")
@@ -112,16 +117,28 @@ class Training(QWidget):
         option_layout.addLayout(form)
         layout.addWidget(options)
         command = QHBoxLayout()
-        self.start_button = button("Avvia PPO", self.start, primary=True)
+        self.start_button = button("Avvia addestramento", self.start, primary=True)
         command.addWidget(self.start_button)
+        self.smoke_button = button("Prova rapida", self.start_smoke)
+        command.addWidget(self.smoke_button)
         self.resume_button = button("Riprendi checkpoint", lambda: self.choose_checkpoint("resume"))
         self.export_button = button("Esporta ONNX", lambda: self.choose_checkpoint("export"))
         command.addWidget(self.resume_button)
         command.addWidget(self.export_button)
         command.addWidget(button("Apri log e checkpoint", self.open_runs))
         command.addStretch()
-        self.status = label("TensorBoard locale", "muted")
+        self.status = label("La prova rapida usa VelStand, 32 ambienti e 3 iterazioni.", "muted")
         layout.addLayout(command)
+        evaluation = QHBoxLayout()
+        self.evaluate_button = button("Valuta ONNX VelStand", self.choose_onnx)
+        evaluation.addWidget(self.evaluate_button)
+        self.preview_button = button("Prova nel gemello", self.preview_candidate)
+        self.preview_button.setEnabled(False)
+        evaluation.addWidget(self.preview_button)
+        self.restore_button = button("Usa rete Pollen", lambda: self.preview_policy(None))
+        evaluation.addWidget(self.restore_button)
+        evaluation.addStretch()
+        layout.addLayout(evaluation)
         layout.addWidget(self.status)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
@@ -130,6 +147,12 @@ class Training(QWidget):
         self.distro = os.environ.get("MICRODUCK_WSL_DISTRO", "Microduck-Ubuntu")
 
     def start(self) -> None:
+        self.train()
+
+    def start_smoke(self) -> None:
+        self.tasks.setCurrentIndex(0)
+        self.envs.setValue(32)
+        self.iterations.setValue(3)
         self.train()
 
     def train(self, checkpoint: Path | None = None) -> None:
@@ -166,27 +189,59 @@ class Training(QWidget):
                 self.status.setText(str(exc))
 
     def export_checkpoint(self, checkpoint: Path) -> None:
-        self.launch("export", ["--checkpoint-file", self.linux_checkpoint(checkpoint)], "Esportazione ONNX")
+        linux_checkpoint = self.linux_checkpoint(checkpoint)
+        self.export_path = ROOT / "runs" / "trained" / f"{checkpoint.stem}-{time_ns()}.onnx"
+        self.export_path.parent.mkdir(parents=True, exist_ok=True)
+        linux_output = self.windows_path_in_wsl(self.export_path)
+        self.launch("export", ["--checkpoint-file", linux_checkpoint, "--onnx-file", linux_output], "Esportazione ONNX")
 
-    def launch(self, mode: str, arguments: list[str], operation: str) -> None:
+    @staticmethod
+    def windows_path_in_wsl(path: Path) -> str:
+        text = path.resolve().as_posix()
+        if not path.drive or text[1:3] != ":/":
+            raise ValueError("Il progetto deve essere su un'unità locale Windows.")
+        return f"/mnt/{text[0].lower()}{text[2:]}"
+
+    def choose_onnx(self) -> None:
+        folder = ROOT / "runs" / "trained"
+        selected, _ = QFileDialog.getOpenFileName(self, "Scegli rete VelStand", str(self.export_path or folder),
+                                                  "Policy ONNX (*.onnx)")
+        if selected:
+            self.evaluate_onnx(Path(selected))
+
+    def evaluate_onnx(self, path: Path) -> None:
         if self.process.state() != QProcess.ProcessState.NotRunning:
             return
-        self.log.clear()
-        project = ROOT.as_posix()
-        wsl_path = f"/mnt/{project[0].lower()}{project[2:]}"
-        self.operation = operation
-        self.enable_actions(False)
-        self.status.setText(f"{operation} in corso")
-        self.process.setProgram("wsl.exe")
-        environment = QProcessEnvironment.systemEnvironment()
-        environment.insert("WSL_UTF8", "1")
-        self.process.setProcessEnvironment(environment)
+        self.preview_path = path.resolve()
+        console, arguments = python_command("-m", "training.evaluate_onnx", str(self.preview_path))
+        self.start_job(console, arguments, "Valutazione ONNX")
+
+    def preview_candidate(self) -> None:
+        if self.preview_path is not None:
+            self.preview_policy(self.preview_path)
+
+    def launch(self, mode: str, arguments: list[str], operation: str) -> None:
+        wsl_path = self.windows_path_in_wsl(ROOT)
         task = self.tasks.currentData()
-        self.process.setArguments([
+        self.start_job("wsl.exe", [
             "-d", self.distro, "-u", "ducklab", "--cd", wsl_path, "--exec",
             "env", f"MICRODUCK_TASK={task}", "bash", "training/mjlab.sh", mode,
             *arguments,
-        ])
+        ], operation)
+
+    def start_job(self, program: str, arguments: list[str], operation: str) -> None:
+        if self.process.state() != QProcess.ProcessState.NotRunning:
+            return
+        self.log.clear()
+        self.operation = operation
+        self.enable_actions(False)
+        self.status.setText(f"{operation} in corso")
+        self.process.setProgram(program)
+        self.process.setWorkingDirectory(str(ROOT))
+        environment = QProcessEnvironment.systemEnvironment()
+        environment.insert("WSL_UTF8", "1")
+        self.process.setProcessEnvironment(environment)
+        self.process.setArguments(arguments)
         self.process.start()
 
     def read(self) -> None:
@@ -194,19 +249,29 @@ class Training(QWidget):
         self.log.moveCursor(QTextCursor.MoveOperation.End)
         self.log.insertPlainText(value)
 
-    def finished(self, status, _reason) -> None:
+    def finished(self, status, reason) -> None:
         self.read()
+        ok = status == 0 and reason == QProcess.ExitStatus.NormalExit
+        if self.operation == "Valutazione ONNX" and not ok:
+            self.preview_path = None
         self.enable_actions(True)
-        success = "Prova PPO completata" if self.operation == "PPO" else "Esportazione ONNX completata"
-        self.status.setText(success if status == 0 else f"{self.operation} terminata con codice {status}")
+        if ok and self.operation == "Esportazione ONNX" and not (self.export_path and self.export_path.is_file()):
+            self.status.setText("L'esportatore si è chiuso senza salvare il file ONNX.")
+            return
+        success = "Prova PPO completata" if self.operation == "PPO" else f"{self.operation} completata"
+        self.status.setText(success if ok else f"{self.operation} terminata con codice {status}")
 
     def error(self, _error) -> None:
+        if self.operation == "Valutazione ONNX":
+            self.preview_path = None
         self.enable_actions(True)
         self.status.setText(self.process.errorString())
 
     def enable_actions(self, enabled: bool) -> None:
-        for item in (self.start_button, self.resume_button, self.export_button):
+        for item in (self.start_button, self.smoke_button, self.resume_button, self.export_button,
+                     self.evaluate_button, self.restore_button):
             item.setEnabled(enabled)
+        self.preview_button.setEnabled(enabled and self.preview_path is not None)
 
     def runs(self) -> Path:
         return Path(f"//wsl.localhost/{self.distro}/opt/microduck/microduck_rl/logs/rsl_rl")

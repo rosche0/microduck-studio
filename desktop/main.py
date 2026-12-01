@@ -26,7 +26,7 @@ from simulation.twin import HOME_250_SCENES, SCENE_FILES, SHELL_COLORS, Twin
 
 PAGES = {
     "Panoramica": (6, "Stato della sessione e misure del gemello"),
-    "Gemello digitale": (0, "MuJoCo · asset Pollen Robotics · policy ONNX v10"),
+    "Gemello digitale": (0, "MuJoCo · asset Pollen Robotics · controllo ONNX"),
     "Controllo": (0, "Velocità, posa della testa, becco e comportamenti"),
     "Ambiente": (7, "Tensione BAM, attrito, ritardo e gioco meccanico"),
     "Meccanica": (0, "Ispezione cinematica e componenti del modello pubblico"),
@@ -59,7 +59,8 @@ class Studio(QMainWindow):
         self.resize(1340, 850)
         self.setMinimumSize(1010, 670)
         self.setStyleSheet(Path(__file__).with_name("style.qss").read_text(encoding="utf-8"))
-        self.bank = PolicyBank()
+        self.reference_bank = PolicyBank()
+        self.bank = self.reference_bank
         self.running = False
         self.page = "Panoramica"
         self.recording = None
@@ -149,7 +150,7 @@ class Studio(QMainWindow):
         self.sensors = Sensors()
         self.stack.addWidget(self.sensors)
         self.stack.addWidget(self.telemetry_page())
-        self.training = Training()
+        self.training = Training(self.use_training_policy)
         self.stack.addWidget(self.training)
         self.references = References()
         self.electronics = Electronics(self.references)
@@ -375,6 +376,21 @@ class Studio(QMainWindow):
             self.environment.status.setText(str(exc))
         else:
             self.environment.status.setText("Parametri applicati. Scena ripristinata.")
+
+    def use_training_policy(self, path: Path | None) -> None:
+        previous = self.bank
+        try:
+            self.bank = PolicyBank.with_walk_candidate(path) if path is not None else self.reference_bank
+            self.load_scene("becco")
+        except (RuntimeError, ValueError, OSError) as exc:
+            self.bank = previous
+            self.training.status.setText(str(exc))
+            return
+        with QSignalBlocker(self.scene_box):
+            self.scene_box.setCurrentIndex(self.scene_box.findData("becco"))
+        self.navigate("Controllo")
+        if path is not None:
+            self.show_message(f"Rete di prova in simulazione · {path.name}")
 
     def change_scene(self) -> None:
         try:

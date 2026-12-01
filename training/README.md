@@ -6,7 +6,7 @@ Il task predefinito è `Mjlab-VelStand-Flat-Backlash-MicroDuck`, con domain rand
 
 ## Esperienza, dimostrazioni e comandi
 
-Una sessione PPO aggiorna i pesi con le traiettorie raccolte nei mondi simulati e il sistema di ricompense del task. In Robotics Studio la pagina **Addestramento** avvia PPO e permette di riprendere un checkpoint o esportarlo in ONNX. La marcia durante un normale utilizzo di Studio usa il feedback sul movimento con pesi fissi. I comandi vocali chiedono azioni al controller con una scadenza.
+Una sessione PPO aggiorna i pesi con le traiettorie simulate e le ricompense del task. In **Addestramento**, **Prova rapida** avvia il profilo locale verificabile di VelStand. Dopo aver esportato un checkpoint, **Valuta ONNX VelStand** esegue entrambe le reti sul gemello Becco e salva il confronto con l'hash del file. Il pulsante **Prova nel gemello** permette di guidare la rete candidata. La marcia durante un normale utilizzo usa pesi fissi. I comandi vocali chiedono azioni al controller con una scadenza.
 
 L'addestramento da dimostrazioni richiede una traccia sincronizzata di osservazioni e azioni dell'insegnante, un algoritmo di imitazione e prove di validazione distinte. La telemetria di Studio documenta il controllo eseguito. La pipeline di imitazione e l'aggiornamento dei pesi durante l'uso rimangono da sviluppare.
 
@@ -24,3 +24,5 @@ bash training/mjlab.sh export --checkpoint-file /percorso/assoluto/model_2.pt
 `MICRODUCK_TASK` seleziona un task dell'[elenco Pollen](https://github.com/pollen-robotics/microduck_rl/tree/0daab160d3fb1c2cbaba16a4a19052f36709dd9e#tasks). Il launcher non invia risultati a W&B. L'esportatore ufficiale scrive `output.onnx` nel checkout RL.
 
 Il confronto offline tra due revisioni ufficiali si esegue su Windows con `python -m training.compare_official`. Al primo uso scarica il solo grafo v8 con SHA-256 fissato. Le prove usano comandi e condizioni geometriche identiche.
+
+Il confronto della rete locale si ripete con `python -m training.evaluate_onnx percorso/al/modello.onnx`. Il risultato registra i contatti dei due piedi, la velocità media e gli scostamenti dopo cinque secondi. Il superamento del contratto ONNX abilita l'ispezione del modello. La qualità della marcia si valuta con le metriche della prova.

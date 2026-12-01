@@ -12,6 +12,8 @@ from PySide6.QtWidgets import QApplication
 
 from desktop.main import PAGES, Studio
 from manufacturing.bom import SOURCE
+from models.sources import ROOT, digest
+from simulation.policies import LOCAL_WALK
 from tests.verify_desktop import poll
 
 
@@ -26,7 +28,8 @@ def training_trial(app, studio, out: Path) -> dict:
     training = studio.training
     before = {path for path in training.runs().rglob("model_2.pt")}
     studio.navigate("Addestramento")
-    training.start_button.click()
+    training.smoke_button.click()
+    assert training.envs.value() == 32 and training.iterations.value() == 3
     deadline = perf_counter() + 150
     while not training.start_button.isEnabled() and perf_counter() < deadline:
         poll(app, 0.15)
@@ -49,12 +52,33 @@ def training_trial(app, studio, out: Path) -> dict:
     log = training.log.toPlainText()
     (out / "onnx-export.log").write_text(log, encoding="utf-8")
     assert training.status.text() == "Esportazione ONNX completata", log
-    candidate = training.runs().parents[1] / "output.onnx"
+    candidate = training.export_path
+    assert candidate is not None and candidate.is_file()
     session = ort.InferenceSession(str(candidate), providers=["CPUExecutionProvider"])
     inputs = session.get_inputs()[0]
     action = session.run(None, {inputs.name: studio.twin.observation()[None, :]})[0]
     assert action.shape == (1, 14) and np.isfinite(action).all()
-    return {"checkpoint": checkpoint.name, "onnx_shape": list(action.shape), "resume": True}
+    training.evaluate_onnx(candidate)
+    deadline = perf_counter() + 55
+    while not training.start_button.isEnabled() and perf_counter() < deadline:
+        poll(app, 0.1)
+    evaluation_log = training.log.toPlainText()
+    (out / "onnx-evaluation.log").write_text(evaluation_log, encoding="utf-8")
+    assert training.status.text() == "Valutazione ONNX completata", evaluation_log
+    assert training.preview_button.isEnabled()
+    sha = digest(candidate.read_bytes())
+    evidence = ROOT / "runs" / "policy-evaluation" / sha[:12] / "result.json"
+    evaluation = json.loads(evidence.read_text(encoding="utf-8"))
+    assert evaluation["sha256"] == sha and len(evaluation["trials"]) == 2
+    training.preview_button.click()
+    assert studio.page == "Controllo" and studio.twin.gait == LOCAL_WALK and not studio.running
+    studio.step_button.click()
+    assert studio.twin.tick_count == 1 and studio.twin.state()["policy"] == LOCAL_WALK
+    studio.navigate("Addestramento")
+    training.restore_button.click()
+    assert studio.twin.gait == studio.reference_bank.walk and studio.twin.tick_count == 0
+    return {"checkpoint": checkpoint.name, "onnx_shape": list(action.shape), "resume": True,
+            "candidate_tested_and_restored": True, "model_sha256": sha, "evaluation": evaluation["trials"]}
 
 
 def main() -> None:

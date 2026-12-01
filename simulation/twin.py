@@ -14,6 +14,7 @@ from models.sources import SCENES
 from mechanical.home_pose import home_250
 from simulation.forward_tracking import TRACKING_SCENES, ForwardTracker
 from simulation.jaw import MOUTH_RANGE, model_with_mouth
+from simulation.maneuver_tracking import ManeuverTracker
 from simulation.policies import CONTROL_HZ, PolicyBank
 from simulation.upstream import inference, runtime
 
@@ -85,6 +86,7 @@ class Twin:
         self.bank = bank or PolicyBank()
         self.gait = "roller" if scene == "roller" else self.bank.walk
         self.forward_tracker = ForwardTracker() if forward_tracking and scene in TRACKING_SCENES else None
+        self.maneuver_tracker = ManeuverTracker() if self.forward_tracker is not None else None
         self.bank.session(self.gait)
         self.voltage = voltage
         self.sag = sag
@@ -157,6 +159,7 @@ class Twin:
         self.last_policy_twist = np.zeros(3, dtype=np.float32)
         if self.forward_tracker is not None:
             self.forward_tracker.reset()
+            self.maneuver_tracker.reset()
         self.head = np.zeros(4)
         self.mouth_target = 0.0
         self.policy = self.gait
@@ -180,6 +183,8 @@ class Twin:
         self.twist[:] = np.clip(velocity, (-forward, -0.3, -1.5), (forward, 0.3, 1.5))
         if self.forward_tracker is not None and not self.forward_tracker.accepts(self.twist):
             self.forward_tracker.reset()
+        if self.maneuver_tracker is not None and not self.maneuver_tracker.accepts(self.twist):
+            self.maneuver_tracker.reset()
         caps = np.array([1.1, 1.1, 1.4, 0.31])
         self.head[:] = np.clip(pose, -caps, caps)
 
@@ -196,6 +201,7 @@ class Twin:
         self.last_policy_twist[:] = 0.0
         if self.forward_tracker is not None:
             self.forward_tracker.reset()
+            self.maneuver_tracker.reset()
 
     def trigger(self, name: str) -> None:
         entry = self.bank.metadata[name]
@@ -211,6 +217,7 @@ class Twin:
         self.twist[:] = 0.0
         if self.forward_tracker is not None:
             self.forward_tracker.reset()
+            self.maneuver_tracker.reset()
         self.release_after = None
         if entry["kind"] == "scripted":
             self.sitting = not self.sitting
@@ -253,7 +260,8 @@ class Twin:
             twist[:] = [cos(tau * phase), sin(tau * phase), 0.0]
         if track_forward and self.forward_tracker is not None and self.policy == self.gait:
             rotation = self.data.xmat[self.trunk].reshape(3, 3)
-            twist = self.forward_tracker.update(
+            tracker = self.forward_tracker if self.forward_tracker.accepts(twist) else self.maneuver_tracker
+            twist = tracker.update(
                 twist, self.data.xpos[self.trunk, :2], self.data.qvel[self.root_v:self.root_v+2],
                 atan2(rotation[1, 0], rotation[0, 0]), self.data.sensor("imu_ang_vel").data[2],
                 rotation[2, 2],

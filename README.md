@@ -9,6 +9,7 @@ Apri **Apri-Microduck.cmd**. L'ambiente Python e le risorse ufficiali sono già 
 La panoramica collega i controlli, i sensori e i flussi di verifica, esportazione e addestramento. [Manuale di Robotics Studio](documentation/robotics-studio.md) · [Verifiche 0.2.0](documentation/verifica-v020.md) · [Distinta costi](manufacturing/distinta-costi.md)
 
 - **Gemello digitale**. Premi **Cammina** per la prova a 0,25 m/s. In Piano e Becco il comando **Avanti** supporta il controllo della velocità e della direzione in marcia rettilinea. Per la prova lenta imposta **Avanti** a 0,15 m/s e premi **Avvia**. **Fermo** azzera il comando mantenendo l'equilibrio e **Passo** avanza di 20 ms.
+- **Manovre direzionali**. In Piano e Becco, [rotazione, laterale, retromarcia e curva](documentation/manovre.md) usano il feedback del gemello agli intervalli indicati.
 - **Meccanica**. Ruota la vista, scosta le parti e modifica i giunti nella posa di ispezione. La scocca può essere nascosta per osservare la struttura pubblicata.
 - **HOME 250 mm**. In Piano e Becco la posa iniziale e il ripristino portano la scocca a 250 mm dal pavimento con la geometria Pollen. La [verifica dimensionale](documentation/correzioni-home-marcia.md) riporta anche l'altezza con la policy attiva.
 - **FreeCAD**. Apri **Apri-CAD.cmd** per il modello di studio separato. Gli STEP e le STL verificati sono raccolti in `mechanical/reference`.
@@ -25,6 +26,7 @@ La panoramica collega i controlli, i sensori e i flussi di verifica, esportazion
 & .\.venv\Scripts\python.exe -m simulation.robustness
 & .\.venv\Scripts\python.exe -m mechanical.verify_home
 & .\.venv\Scripts\python.exe -m simulation.verify_gait
+& .\.venv\Scripts\python.exe -m simulation.verify_maneuvers
 & .\.venv\Scripts\python.exe -m pytest -q
 ```
 

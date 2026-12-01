@@ -33,3 +33,17 @@ def test_manual_twist_stop_and_torque_cut_bypass_tracking():
     twin.step()
     assert twin.state()["policy_twist"] == [0, 0, 0]
     assert not twin.data.ctrl.any()
+
+
+def test_studio_maneuver_uses_signed_input_and_stops_cleanly():
+    twin = Twin(home_pose="250mm")
+    twin.command((0, 0, 0.60))
+    twin.step()
+    assert twin.state()["requested_twist"] == [0, 0, 0.6]
+    assert twin.state()["policy_twist"][2] > 1.3
+    twin.command((0, 0, -0.60))
+    twin.step()
+    assert twin.state()["policy_twist"][2] < -1.1
+    twin.command()
+    twin.step()
+    assert twin.state()["policy_twist"] == [0, 0, 0]

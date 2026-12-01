@@ -69,6 +69,15 @@ def main() -> None:
         assert studio.twin.state()["policy_twist"] == [0, 0, 0]
         studio.stop_recording()
 
+        studio.reset()
+        studio.axes[2].setValue(0.60)
+        studio.step_button.click()
+        assert studio.twin.state()["requested_twist"] == [0, 0, 0.60]
+        assert studio.twin.state()["policy_twist"][2] > 1.3
+        studio.halt_button.click()
+        studio.step_button.click()
+        assert studio.twin.state()["policy_twist"] == [0, 0, 0]
+
         studio.navigate("Meccanica")
         qpos = studio.twin.data.qpos.copy()
         studio.preview_joint(0, 10.0)

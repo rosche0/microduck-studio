@@ -29,7 +29,7 @@ def main() -> None:
     checks = [
         ("models.sources", "--verify"), ("pytest", "-q"),
         ("mechanical.verify_home",), ("simulation.verify",), ("simulation.robustness",),
-        ("training.compare_official",), ("simulation.verify_gait",),
+        ("training.compare_official",), ("simulation.verify_gait",), ("simulation.verify_maneuvers",),
         ("ai.verify_assistant", "--fixtures", fixtures, *audio),
         ("tests.verify_desktop",),
         ("tests.verify_assistant_desktop", "--fixtures", fixtures, *audio),

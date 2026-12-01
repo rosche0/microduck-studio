@@ -24,3 +24,5 @@ Il preventivo assume quindici M288-T della famiglia XL330, due breakout IMU, una
 Restano **6 voci senza prezzo** nella stima prototipo. Sono PCB commerciale e assemblaggio, bridge IMU, alimentazione e protezioni, cablaggi, ferramenta e leveraggi, stampa e montaggio. L'interfaccia di banco **U2D2 è quotata 55,95 €** a parte. [MYBOTSHOP U2D2](https://www.mybotshop.de/ROBOTIS-DYNAMIXEL-U2D2_1)
 
 In Robotics Studio apri **Componenti** per cercare le voci, vedere le note di provenienza, aprire la fonte e salvare il CSV. `python -m manufacturing.bom` ricalcola il subtotale in decimali e conserva l'elenco delle righe aperte.
+
+Il [preventivo standard aggiornato](preventivo-standard.md) riporta i listini dello stesso assortimento e il prezzo di un secondo fornitore per i Dynamixel.

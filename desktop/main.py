@@ -1,0 +1,535 @@
+"""Launch the Microduck Studio desktop."""
+
+import csv
+from math import degrees, radians
+from pathlib import Path
+import sys
+from time import perf_counter
+
+import mujoco as mj
+from PySide6.QtCore import QSignalBlocker, Qt, QTimer
+from PySide6.QtWidgets import (
+    QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout,
+    QMainWindow, QMessageBox, QPushButton, QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget,
+)
+
+from desktop.pages import References, Sensors, Training
+from desktop.viewport import Viewport
+from desktop.widgets import Plot, button, card, decimal, label
+from models.sources import ROOT, verify
+from simulation.policies import CONTROL_HZ, PolicyBank
+from simulation.twin import SCENE_FILES, SHELL_COLORS, Twin
+
+
+PAGES = {
+    "Gemello digitale": (0, "MuJoCo · asset Pollen Robotics · policy ONNX v10"),
+    "Meccanica": (0, "Ispezione cinematica e componenti del modello pubblico"),
+    "Sensori": (1, "Fotocamera, matrice di profondità e IMU alimentate da MuJoCo"),
+    "Telemetria": (2, "Campioni del loop di controllo a 50 Hz"),
+    "Addestramento": (3, "Task ufficiali Microduck RL · CUDA via WSL2"),
+    "Elettronica": (4, "Distinta di riferimento e revisione della scheda HAT pubblica"),
+    "Diagnostica": (4, "Risultati riproducibili e tracciabilità delle fonti"),
+}
+SCENE_LABELS = {
+    "piano": "Piano · backlash", "appartamento": "Appartamento · backlash",
+    "palla": "Palla · backlash", "roller": "Roller", "contatti": "Tutti i contatti",
+    "becco": "Becco ricostruito · 15 attuatori",
+}
+SKILLS = {
+    "alpha_sitstand": "Siediti / Alzati", "alpha_ground_pick": "Presa a terra",
+    "roulade": "Rotolata", "ball_kick_left": "Calcio SX", "ball_kick_right": "Calcio DX",
+    "roller_crouch": "Accovacciati",
+}
+
+
+class Studio(QMainWindow):
+    def __init__(self) -> None:
+        super().__init__()
+        self.setWindowTitle("Microduck Studio")
+        self.resize(1340, 850)
+        self.setMinimumSize(1010, 670)
+        self.setStyleSheet(Path(__file__).with_name("style.qss").read_text(encoding="utf-8"))
+        self.bank = PolicyBank()
+        self.running = False
+        self.page = "Gemello digitale"
+        self.recording = None
+        self.writer = None
+        self.prev_frame = 0.0
+        self.prev_sensors = 0.0
+        self.accumulated = 0.0
+        self.last = perf_counter()
+        self.viewport = Viewport()
+        self.setCentralWidget(self.layout_shell())
+        self.load_scene("piano")
+        self.navigate(self.page)
+        self.timer = QTimer(self)
+        self.timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self.timer.setInterval(12)
+        self.timer.timeout.connect(self.update_loop)
+        self.timer.start()
+
+    def layout_shell(self) -> QWidget:
+        shell = QWidget()
+        frame = QHBoxLayout(shell)
+        frame.setContentsMargins(0, 0, 0, 0)
+        frame.setSpacing(0)
+        rail = QWidget()
+        rail.setObjectName("sidebar")
+        rail.setFixedWidth(202)
+        side = QVBoxLayout(rail)
+        side.setContentsMargins(16, 24, 16, 18)
+        side.setSpacing(6)
+        side.addWidget(label("Microduck", "brand"))
+        side.addWidget(label("Studio", "muted"))
+        side.addSpacing(19)
+        self.navigation = QButtonGroup(self)
+        for title in PAGES:
+            item = QPushButton(title)
+            item.setCheckable(True)
+            item.setObjectName("nav")
+            item.clicked.connect(lambda _checked=False, page=title: self.navigate(page))
+            self.navigation.addButton(item)
+            side.addWidget(item)
+        side.addStretch()
+        text = label("MuJoCo 3.10 · CPU\nPPO su CUDA", "muted")
+        side.addWidget(text)
+        frame.addWidget(rail)
+
+        body = QWidget()
+        body_layout = QVBoxLayout(body)
+        body_layout.setContentsMargins(25, 22, 23, 18)
+        body_layout.setSpacing(16)
+        heading = QHBoxLayout()
+        titles = QVBoxLayout()
+        titles.setSpacing(4)
+        self.title = label("", "pageTitle")
+        self.subtitle = label("", "muted")
+        titles.addWidget(self.title)
+        titles.addWidget(self.subtitle)
+        heading.addLayout(titles, 1)
+        self.status = label("Pausa", "status")
+        self.status.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        heading.addWidget(self.status)
+        body_layout.addLayout(heading)
+        self.message = label("", "error")
+        self.message.setWordWrap(True)
+        self.message.setVisible(False)
+        body_layout.addWidget(self.message)
+        self.stack = QStackedWidget()
+        body_layout.addWidget(self.stack, 1)
+        frame.addWidget(body, 1)
+        self.stack.addWidget(self.simulation_page())
+        self.sensors = Sensors()
+        self.stack.addWidget(self.sensors)
+        self.stack.addWidget(self.telemetry_page())
+        self.training = Training()
+        self.stack.addWidget(self.training)
+        self.references = References()
+        self.stack.addWidget(self.references)
+        return shell
+
+    def simulation_page(self) -> QWidget:
+        widget = QWidget()
+        layout = QHBoxLayout(widget)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(13)
+        stage, stage_layout = card("")
+        top = QHBoxLayout()
+        top.addWidget(label("Vista 3D", "section"), 1)
+        top.addWidget(button("Centra camera", lambda: self.viewport.recenter()))
+        stage_layout.addLayout(top)
+        stage_layout.addWidget(self.viewport, 1)
+        hint = label("Trascina per ruotare  ·  Tasto destro per spostare  ·  Rotella per zoom", "muted")
+        stage_layout.addWidget(hint)
+        self.live = label("", "metric")
+        stage_layout.addWidget(self.live)
+        layout.addWidget(stage, 1)
+        self.inspector = QStackedWidget()
+        self.inspector.setFixedWidth(312)
+        self.inspector.addWidget(self.control_panel())
+        self.inspector.addWidget(self.mechanics_panel())
+        layout.addWidget(self.inspector)
+        return widget
+
+    def control_panel(self) -> QWidget:
+        shell = QScrollArea()
+        shell.setWidgetResizable(True)
+        controls = QWidget()
+        outer = QVBoxLayout(controls)
+        outer.setContentsMargins(0, 0, 3, 0)
+        world, world_layout = card("Ambiente")
+        self.scene_box = QComboBox()
+        for key in SCENE_FILES:
+            self.scene_box.addItem(SCENE_LABELS[key], key)
+        self.scene_box.currentIndexChanged.connect(lambda _: self.change_scene())
+        world_layout.addWidget(self.scene_box)
+        execution = QHBoxLayout()
+        self.play_button = button("Avvia", self.toggle_run, primary=True)
+        self.step_button = button("Passo", self.step_once)
+        reset = button("Ripristina", self.reset)
+        execution.addWidget(self.play_button)
+        execution.addWidget(self.step_button)
+        execution.addWidget(reset)
+        world_layout.addLayout(execution)
+        outer.addWidget(world)
+
+        drive, drive_layout = card("Comandi di movimento")
+        self.drive_form = form = QFormLayout()
+        self.axes = [decimal(-0.3, 0.3, 0.05, " m/s"), decimal(-0.3, 0.3, 0.05, " m/s"),
+                     decimal(-1.5, 1.5, 0.1, " rad/s")]
+        for name, value in zip(("Avanti", "Laterale", "Imbardata"), self.axes):
+            form.addRow(name, value)
+            value.valueChanged.connect(self.update_command)
+        self.head_yaw = decimal(-80, 80, 5, "°", 0)
+        self.head_yaw.valueChanged.connect(self.update_command)
+        form.addRow("Rotazione testa", self.head_yaw)
+        self.beak = decimal(0, 100, 5, " %", 0)
+        self.beak.valueChanged.connect(self.update_mouth)
+        form.addRow("Apertura becco", self.beak)
+        drive_layout.addLayout(form)
+        self.walk_button = button("Cammina", self.walk)
+        self.halt_button = button("Fermo", self.zero_inputs)
+        drive_row = QHBoxLayout()
+        drive_row.addWidget(self.walk_button)
+        drive_row.addWidget(self.halt_button)
+        drive_layout.addLayout(drive_row)
+        outer.addWidget(drive)
+
+        skills, skills_layout = card("Comportamenti ufficiali")
+        self.skill_selector = QComboBox()
+        self.skill_selector.setToolTip("I comportamenti iniziano con la simulazione in marcia.")
+        skills_layout.addWidget(self.skill_selector)
+        self.skill_button = button("Esegui comportamento", self.run_skill)
+        skills_layout.addWidget(self.skill_button)
+        outer.addWidget(skills)
+
+        safety, safety_layout = card("")
+        stop = button("Disinserisci coppia simulata", self.cut_torque)
+        stop.setObjectName("cut")
+        safety_layout.addWidget(stop)
+        outer.addWidget(safety)
+        outer.addStretch()
+        shell.setWidget(controls)
+        return shell
+
+    def mechanics_panel(self) -> QWidget:
+        scroller = QScrollArea()
+        scroller.setWidgetResizable(True)
+        body = QWidget()
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(0, 0, 3, 0)
+        frame, section = card("Ispezione del modello")
+        self.mechanical_stats = label("", "muted")
+        self.mechanical_stats.setWordWrap(True)
+        section.addWidget(self.mechanical_stats)
+        shell = QCheckBox("Nascondi scocca")
+        shell.toggled.connect(lambda checked: setattr(self.viewport, "open_shell", checked))
+        section.addWidget(shell)
+        section.addWidget(label("Separazione delle parti"))
+        explosion = QSlider(Qt.Orientation.Horizontal)
+        explosion.setRange(0, 150)
+        explosion.valueChanged.connect(lambda value: setattr(self.viewport, "explosion", value / 100))
+        section.addWidget(explosion)
+        self.color = QComboBox()
+        self.color.addItems(["Materiali MJCF", *SHELL_COLORS])
+        self.color.currentTextChanged.connect(self.apply_color)
+        section.addWidget(self.color)
+        layout.addWidget(frame)
+        joints, joints_layout = card("Articolazioni · posa di ispezione")
+        self.joint_form = QFormLayout()
+        joints_layout.addLayout(self.joint_form)
+        joints_layout.addWidget(button("Ripristina posa di ispezione", self.new_preview))
+        layout.addWidget(joints)
+        scroller.setWidget(body)
+        return scroller
+
+    def telemetry_page(self) -> QWidget:
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 0, 0, 0)
+        self.plots = [Plot("Altezza del tronco", "m", "#8ce2d0", (0.0, 0.2)),
+                      Plot("Velocità longitudinale", "m/s", "#8cb9f2", (-0.3, 0.3)),
+                      Plot("Coppia massima istantanea", "N·m", "#f0bf81", (0.0, 1.0))]
+        self.record_toggle = button("Registra CSV", self.toggle_record, primary=True)
+        self.record_status = label("Campionamento alla frequenza del controller", "muted")
+        row = QHBoxLayout()
+        row.addWidget(self.record_toggle)
+        row.addWidget(self.record_status, 1)
+        layout.addLayout(row)
+        for plot in self.plots:
+            layout.addWidget(plot, 1)
+        return page
+
+    def show_message(self, issue=None) -> None:
+        self.message.setText(str(issue) if issue else "")
+        self.message.setVisible(issue is not None)
+
+    def navigate(self, page: str) -> None:
+        self.page = page
+        index, caption = PAGES[page]
+        self.title.setText(page)
+        self.subtitle.setText(caption)
+        self.stack.setCurrentIndex(index)
+        for item in self.navigation.buttons():
+            item.setChecked(item.text() == page)
+        if page == "Meccanica":
+            self.running = False
+            self.new_preview()
+            self.inspector.setCurrentIndex(1)
+        elif page == "Gemello digitale":
+            self.inspector.setCurrentIndex(0)
+        elif page == "Elettronica":
+            self.references.show_file("electronics/README.md")
+        elif page == "Diagnostica":
+            self.references.show_file("documentation/collaudo.md")
+        self.refresh_status()
+
+    def load_scene(self, scene: str) -> None:
+        candidate = Twin(scene, bank=self.bank)
+        self.stop_recording()
+        self.running = False
+        self.sensors.detach()
+        self.viewport.use(candidate)
+        self.twin = candidate
+        self.shell_materials = candidate.model.mat_rgba.copy()
+        self.apply_color(self.color.currentText())
+        self.axes[0].setRange(-0.6 if scene == "roller" else -0.3, 0.6 if scene == "roller" else 0.3)
+        self.skill_selector.clear()
+        enabled = ["alpha_sitstand", "alpha_ground_pick", "roulade"]
+        if scene == "palla":
+            enabled = ["ball_kick_left", "ball_kick_right", *enabled]
+        elif scene == "roller":
+            enabled = ["roller_crouch"]
+        for entry in enabled:
+            self.skill_selector.addItem(SKILLS[entry], entry)
+        measurement = self.twin.measure()
+        x, y, z = (value*1000 for value in measurement["aabb_size_m"])
+        self.mechanical_stats.setText(
+            f"{measurement['mass_kg']*1000:.1f} g · {len(self.twin.motor_names)} attuatori simulati\n"
+            f"Ingombro X/Y/Z {x:.0f} / {y:.0f} / {z:.0f} mm"
+        )
+        self.drive_form.setRowVisible(self.beak, scene == "becco")
+        self.reset()
+        self.show_message()
+
+    def change_scene(self) -> None:
+        try:
+            self.load_scene(self.scene_box.currentData())
+        except (RuntimeError, ValueError, OSError) as exc:
+            with QSignalBlocker(self.scene_box):
+                self.scene_box.setCurrentIndex(self.scene_box.findData(self.twin.scene_name))
+            self.show_message(exc)
+
+    def apply_color(self, name: str) -> None:
+        model = self.twin.model
+        for geom in self.viewport.shells:
+            material = model.geom_matid[geom]
+            if material < 0:
+                continue
+            if name in SHELL_COLORS:
+                color = SHELL_COLORS[name].lstrip("#")
+                model.mat_rgba[material, :3] = [int(color[i:i+2], 16)/255 for i in (0, 2, 4)]
+            else:
+                model.mat_rgba[material] = self.shell_materials[material]
+
+    def reset(self) -> None:
+        self.twin.reset()
+        self.accumulated = 0.0
+        self.last = perf_counter()
+        self.zero_inputs()
+        self.beak.setValue(0)
+        self.update_mouth()
+        for plot in self.plots:
+            plot.samples.clear()
+            plot.update()
+        self.sensors.frame_key = None
+        if self.recording is not None:
+            self.stop_recording()
+        if self.page == "Meccanica":
+            self.new_preview()
+        self.show_message()
+        self.refresh_status()
+
+    def new_preview(self) -> None:
+        self.preview = mj.MjData(self.twin.model)
+        self.preview.qpos[:] = self.twin.data.qpos
+        mj.mj_forward(self.twin.model, self.preview)
+        while self.joint_form.rowCount():
+            self.joint_form.removeRow(0)
+        for index, name in enumerate(self.twin.motor_names):
+            low, high = map(degrees, self.twin.model.joint(name).range)
+            value = decimal(low, high, 1, "°", 1)
+            value.setValue(degrees(self.preview.qpos[self.twin.motor_q[index]]))
+            value.valueChanged.connect(lambda angle, index=index: self.preview_joint(index, angle))
+            self.joint_form.addRow(name.replace("_", " "), value)
+
+    def preview_joint(self, index: int, angle: float) -> None:
+        self.preview.qpos[self.twin.motor_q[index]] = radians(angle)
+        mj.mj_forward(self.twin.model, self.preview)
+
+    def update_command(self, _value=None) -> None:
+        self.twin.command(tuple(axis.value() for axis in self.axes),
+                          (0, 0, radians(self.head_yaw.value()), 0))
+
+    def update_mouth(self, _value=None) -> None:
+        if self.twin.mouth_slot is not None:
+            self.twin.command_mouth(self.beak.value() / 100)
+
+    def zero_inputs(self) -> None:
+        for axis in self.axes:
+            axis.setValue(0)
+        self.head_yaw.setValue(0)
+        self.update_command()
+
+    def walk(self) -> None:
+        self.zero_inputs()
+        self.axes[0].setValue(0.35 if self.twin.scene_name == "roller" else 0.25)
+        if self.twin.torque and not self.running:
+            self.toggle_run()
+
+    def run_skill(self) -> None:
+        try:
+            self.zero_inputs()
+            self.twin.trigger(self.skill_selector.currentData())
+        except (ValueError, KeyError) as exc:
+            self.show_message(exc)
+        else:
+            self.show_message()
+            if self.twin.torque and not self.running:
+                self.toggle_run()
+
+    def cut_torque(self) -> None:
+        self.zero_inputs()
+        self.twin.cut_torque()
+        self.refresh_status()
+
+    def toggle_run(self) -> None:
+        self.running = not self.running
+        self.last = perf_counter()
+        self.accumulated = 0.0
+        self.refresh_status()
+
+    def step_once(self) -> None:
+        try:
+            self.twin.step()
+            self.capture_state()
+        except (RuntimeError, ValueError, FloatingPointError) as exc:
+            self.on_error(exc)
+
+    def capture_state(self) -> None:
+        state = self.twin.state()
+        peak = max(abs(value) for value in state["torque_nm"])
+        t = state["time_s"]
+        for plot, value in zip(self.plots, (state["xyz_m"][2], state["velocity_trunk_mps"][0], peak)):
+            plot.append(t, value)
+        if self.writer:
+            self.writer.writerow([
+                t, self.twin.scene_name, state["policy"], *state["xyz_m"], *state["center_of_mass_m"],
+                *state["velocity_trunk_mps"], state["upright"], state["contacts"],
+                state["positive_mechanical_work_j"], state["negative_mechanical_work_j"],
+                *state["joint_rad"], *state["joint_rad_s"], *state["torque_nm"],
+            ])
+
+    def toggle_record(self) -> None:
+        if self.recording is not None:
+            self.stop_recording()
+            return
+        name, _ = QFileDialog.getSaveFileName(self, "Registra telemetria", str(ROOT / "telemetria.csv"),
+                                            "Fogli CSV (*.csv)")
+        if name:
+            try:
+                self.start_recording(Path(name))
+            except OSError as exc:
+                self.show_message(exc)
+
+    def start_recording(self, path: Path) -> None:
+        self.recording = path.open("w", newline="", encoding="utf-8")
+        self.writer = csv.writer(self.recording)
+        self.writer.writerow([
+            "time_s", "scene", "policy", "root_x_m", "root_y_m", "root_z_m", "com_x_m", "com_y_m",
+            "com_z_m", "vx_mps", "vy_mps", "vz_mps", "upright", "contacts",
+            "positive_mechanical_work_j", "negative_mechanical_work_j",
+            *(f"{name}_{unit}" for unit in ("rad", "rad_s", "Nm") for name in self.twin.motor_names),
+        ])
+        self.record_toggle.setText("Termina registrazione")
+        self.record_status.setText(str(path))
+
+    def stop_recording(self) -> None:
+        if self.recording is not None:
+            self.recording.close()
+            self.recording, self.writer = None, None
+            self.record_toggle.setText("Registra CSV")
+            self.record_status.setText("Registrazione salvata")
+
+    def refresh_status(self) -> None:
+        status = "Coppia disinserita" if not self.twin.torque else "In esecuzione" if self.running else "Pausa"
+        self.status.setText(status)
+        self.play_button.setText("Pausa" if self.running else "Avvia")
+        self.step_button.setEnabled(not self.running)
+        self.walk_button.setEnabled(self.twin.torque)
+        self.skill_button.setEnabled(self.twin.torque)
+
+    def on_error(self, error) -> None:
+        self.running = False
+        self.stop_recording()
+        self.show_message(error)
+        self.refresh_status()
+
+    def update_loop(self) -> None:
+        clock = perf_counter()
+        increment = clock - self.last
+        self.last = clock
+        try:
+            if self.running:
+                self.accumulated = min(0.16, self.accumulated + increment)
+                step_time = 1.0 / CONTROL_HZ
+                while self.accumulated >= step_time:
+                    self.twin.step()
+                    self.capture_state()
+                    self.accumulated -= step_time
+            if self.stack.currentIndex() == 0 and clock - self.prev_frame >= 1/35:
+                self.prev_frame = clock
+                view = self.preview if self.page == "Meccanica" else self.twin.data
+                self.viewport.render(view, inspection=self.page == "Meccanica")
+                state = self.twin.state()
+                if self.page == "Meccanica":
+                    self.live.setText("Posa di ispezione · modifiche isolate dalla dinamica")
+                else:
+                    self.live.setText(
+                        f"{state['policy']}    {state['time_s']:.2f} s    "
+                        f"Z {state['xyz_m'][2]:.3f} m    {state['contacts']} contatti    "
+                        f"Lavoro + {state['positive_mechanical_work_j']:.2f} J"
+                    )
+            if self.page == "Sensori" and clock - self.prev_sensors >= 1/15:
+                self.prev_sensors = clock
+                self.sensors.refresh(self.twin)
+        except (RuntimeError, ValueError, OSError, FloatingPointError) as exc:
+            self.on_error(exc)
+
+    def closeEvent(self, event) -> None:
+        if self.training.process.state() != self.training.process.ProcessState.NotRunning:
+            self.show_message("Attendere la fine della prova PPO locale prima di chiudere Studio.")
+            event.ignore()
+            return
+        self.timer.stop()
+        self.stop_recording()
+        self.sensors.detach()
+        self.viewport.close_renderer()
+        super().closeEvent(event)
+
+
+def main() -> int:
+    app = QApplication(sys.argv)
+    app.setApplicationName("Microduck Studio")
+    try:
+        verify()
+        window = Studio()
+    except (ValueError, RuntimeError, OSError) as exc:
+        QMessageBox.critical(None, "Microduck Studio", str(exc))
+        return 1
+    window.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

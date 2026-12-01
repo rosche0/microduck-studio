@@ -1,0 +1,114 @@
+"""Interactive MuJoCo rendering using the original STL meshes."""
+
+import mujoco as mj
+import numpy as np
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QColor, QImage, QPainter
+from PySide6.QtWidgets import QWidget
+
+
+def image_from_rgb(pixels: np.ndarray) -> QImage:
+    rgb = np.ascontiguousarray(pixels)
+    height, width, _ = rgb.shape
+    return QImage(rgb.data, width, height, rgb.strides[0], QImage.Format.Format_RGB888).copy()
+
+
+class Viewport(QWidget):
+    def __init__(self) -> None:
+        super().__init__()
+        self.setMinimumSize(420, 345)
+        self.image = QImage()
+        self.previous: QPointF | None = None
+        self.renderer: mj.Renderer | None = None
+        self.camera = mj.MjvCamera()
+        self.options = mj.MjvOption()
+        self.options.geomgroup[3] = 0  # Collision hulls, not the visual meshes.
+        self.follow = True
+        self.open_shell = False
+        self.explosion = 0.0
+        self.shells: set[int] = set()
+
+    def use(self, twin) -> None:
+        self.close_renderer()
+        self.twin = twin
+        self.model = model = twin.model
+        model.vis.global_.offwidth = 960
+        model.vis.global_.offheight = 640
+        model.vis.quality.offsamples = 4
+        self.renderer = mj.Renderer(model, height=640, width=960)
+        self.shells = set()
+        for geom in twin.visual_geoms:
+            mesh = model.mesh(model.geom_dataid[geom]).name
+            if "shell" in mesh:
+                self.shells.add(int(geom))
+        self.recenter()
+
+    def close_renderer(self) -> None:
+        if self.renderer is not None:
+            self.renderer.close()
+            self.renderer = None
+
+    def recenter(self) -> None:
+        self.follow = True
+        self.camera.lookat[:] = self.twin.data.xpos[self.twin.trunk] + [0.0, 0.0, 0.025]
+        self.camera.azimuth = 139
+        self.camera.elevation = -16
+        self.camera.distance = 0.60
+
+    def render(self, data, *, inspection=False) -> None:
+        if self.follow:
+            self.camera.lookat[:] = data.xpos[self.twin.trunk] + [0.0, 0.0, 0.025]
+        self.renderer.update_scene(data, camera=self.camera, scene_option=self.options)
+        if inspection and (self.open_shell or self.explosion):
+            self._apply_exploded_view(data)
+        self.image = image_from_rgb(self.renderer.render())
+        self.update()
+
+    def _apply_exploded_view(self, data) -> None:
+        origin = data.xpos[self.twin.trunk]
+        for render_index in range(self.renderer.scene.ngeom):
+            entry = self.renderer.scene.geoms[render_index]
+            if entry.objtype != mj.mjtObj.mjOBJ_GEOM or entry.objid < 0:
+                continue
+            if entry.objid in self.shells and self.open_shell:
+                # Move only the render copy. Physics, contact and sensor frames stay intact.
+                entry.pos[:] = [0.0, 0.0, -100.0]
+            elif entry.objid in self.twin.visual_geoms:
+                entry.pos[:] += self.explosion * (entry.pos - origin)
+
+    def paintEvent(self, _event) -> None:
+        painter = QPainter(self)
+        painter.fillRect(self.rect(), QColor("#121b25"))
+        if self.image.isNull():
+            return
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        # Preserve perspective when the window is resized.
+        scaled = self.image.size().scaled(self.size(), Qt.AspectRatioMode.KeepAspectRatio)
+        x, y = (self.width() - scaled.width()) / 2, (self.height() - scaled.height()) / 2
+        painter.drawImage(QRectF(x, y, scaled.width(), scaled.height()), self.image)
+
+    def mousePressEvent(self, event) -> None:
+        self.previous = event.position()
+        self.setCursor(Qt.CursorShape.ClosedHandCursor)
+
+    def mouseReleaseEvent(self, _event) -> None:
+        self.previous = None
+        self.unsetCursor()
+
+    def mouseMoveEvent(self, event) -> None:
+        if self.previous is None:
+            return
+        delta = event.position() - self.previous
+        self.previous = event.position()
+        if event.buttons() & Qt.MouseButton.RightButton:
+            self.follow = False
+            theta = np.radians(self.camera.azimuth)
+            right = np.array([-np.sin(theta), np.cos(theta), 0])
+            self.camera.lookat[:] += (-right * delta.x() + [0, 0, delta.y()]) * self.camera.distance / 700
+        else:
+            self.camera.azimuth -= delta.x() * 0.50
+            self.camera.elevation = np.clip(self.camera.elevation + delta.y() * 0.5, -85, 85)
+
+    def wheelEvent(self, event) -> None:
+        self.camera.distance = float(np.clip(self.camera.distance * (0.999 ** event.angleDelta().y()), 0.17, 7.0))
+        event.accept()

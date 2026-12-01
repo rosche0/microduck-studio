@@ -1,0 +1,14 @@
+Sistema,Componente,Quantita,Provenienza,Stato
+Calcolo,SoC Rockchip RK3566,1,Press kit Pollen,Confermato come famiglia SoC
+Memoria,RAM 1 GB e memoria 32 GB,1,Press kit Pollen,Identificazione PCB da completare
+Dinamo,ROBOTIS Dynamixel XL330,15,Firmware Pollen e press kit,Suffisso servo e tensione del rail da verificare
+IMU tronco,LSM6DSV16X e bridge imu_to_dxl v2,1,Runtime Pollen,Schema e MCU bridge da acquisire
+IMU testa,LSM6DSV16X oppure BMI088,1,Varianti beta e zero3 del runtime,Revisione prodotto da identificare
+Distanza,VL53L5CX oppure VL53L8CX,1,Driver ToF Pollen,Chip di produzione da identificare
+Vista,Camera frontale,1,Press kit Pollen,Ottica e modello sensore da verificare
+NFC,Antenne testa e becco,2,Press kit Pollen,Modello e connessione da verificare
+Audio,Microfoni,,Press kit Pollen,Quantita e modulo da verificare
+Audio,Altoparlante,1,Press kit Pollen,Modello e impedenza da verificare
+Radio,Wi-Fi e Bluetooth,,Press kit Pollen,Varianti fisiche da identificare
+Batteria,NP-F550 2600 mAh,1,Press kit Pollen,Modello batteria e protezioni da verificare
+Scheda di riferimento,RPI Robot HAT D1,1,Repository Pollen separato,Progetto pubblico di riferimento

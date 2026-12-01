@@ -1,0 +1,12 @@
+* Static XL330-M288-T rail bound at 5 V. 15 x locked motors. Ideal rail.
+* ROBOTIS stall current 1.47 A per servo at 5 V.
+Vservo rail 0 5
+Rbank rail 0 {5/(15*1.47)}
+.control
+op
+let load_a = -i(Vservo)
+let load_w = v(rail) * load_a
+print v(rail) load_a load_w
+quit
+.endc
+.end

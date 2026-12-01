@@ -6,7 +6,7 @@ Gemello ingegneristico del Microduck di Pollen Robotics e Hugging Face, con mode
 
 Apri **Apri-Microduck.cmd**. L'ambiente Python e le risorse ufficiali sono già presenti in questa cartella. In una nuova copia esegui **Installa-Microduck.cmd** con Python Launcher o `uv` e la rete disponibile per la prima installazione.
 
-La panoramica collega i controlli, i sensori e i flussi di verifica, esportazione e addestramento. [Manuale di Robotics Studio](documentation/robotics-studio.md)
+La panoramica collega i controlli, i sensori e i flussi di verifica, esportazione e addestramento. [Manuale di Robotics Studio](documentation/robotics-studio.md) · [Verifiche 0.2.0](documentation/verifica-v020.md) · [Distinta costi](manufacturing/distinta-costi.md)
 
 - **Gemello digitale**. Premi **Cammina** per la prova a 0,25 m/s. In Piano e Becco il comando **Avanti** supporta il controllo della velocità e della direzione in marcia rettilinea. Per la prova lenta imposta **Avanti** a 0,15 m/s e premi **Avvia**. **Fermo** azzera il comando mantenendo l'equilibrio e **Passo** avanza di 20 ms.
 - **Meccanica**. Ruota la vista, scosta le parti e modifica i giunti nella posa di ispezione. La scocca può essere nascosta per osservare la struttura pubblicata.

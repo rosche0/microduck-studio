@@ -1,9 +1,9 @@
 """Engineering workspace panels for the Windows desktop."""
 
 from collections import deque
-import csv
 import os
 from pathlib import Path
+import shutil
 import sys
 
 from PySide6.QtCore import QProcess, QProcessEnvironment, Qt, QUrl
@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 )
 
 from desktop.widgets import button, card, decimal, label
+from manufacturing.bom import SOURCE, estimate, load, money
 from models.sources import ROOT, SOURCES
 from simulation.upstream import inference
 
@@ -286,11 +287,13 @@ class PartsPanel(QWidget):
         super().__init__()
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        source = ROOT / "electronics" / "bom-reference.csv"
-        with source.open(encoding="utf-8", newline="") as stream:
-            reader = csv.reader(stream)
-            fields = next(reader)
-            self.parts = list(reader)
+        self.quote = load()
+        fields = ("Sistema", "Componente", "Qtà", "Unitario", "Subtotale", "Fornitore")
+        self.parts = [
+            (p.category, p.component, str(p.quantity) if p.quantity else "Da definire", money(p.unit_eur),
+             money(p.line_eur), p.supplier or p.evidence)
+            for p in self.quote
+        ]
         self.search = QLineEdit()
         self.search.setPlaceholderText("Filtra per sistema, componente o provenienza")
         self.search.textChanged.connect(self.filter)
@@ -304,18 +307,63 @@ class PartsPanel(QWidget):
         for row, values in enumerate(self.parts):
             for col, value in enumerate(values):
                 cell = QTableWidgetItem(value)
-                cell.setToolTip(value)
+                item = self.quote[row]
+                cell.setToolTip(f"{item.evidence}\n{item.note}")
+                if col in (2, 3, 4):
+                    cell.setTextAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight)
                 self.table.setItem(row, col, cell)
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        self.table.horizontalHeader().setStretchLastSection(True)
+        header = self.table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.table, 1)
         row = QHBoxLayout()
-        self.status = label(f"{len(self.parts)} gruppi descritti dalle fonti.", "muted")
-        row.addWidget(self.status, 1)
-        row.addWidget(button("Apri distinta di riferimento", lambda: open_path(source)))
+        totals = estimate(self.quote, "prototipo")
+        bench = estimate(self.quote, "banco")
+        self.status = label(
+            f"Subtotale prototipo {money(totals['subtotal_eur'])} · {totals['priced_lines']} voci prezzate · "
+            f"{len(totals['open_lines'])} aperte. Banco {money(bench['subtotal_eur'])}. "
+            "Listini del 1 dicembre 2026, spedizione esclusa.", "muted",
+        )
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.row_details = label("", "muted")
+        self.row_details.setWordWrap(True)
+        row.addWidget(self.row_details, 1)
+        self.source_button = button("Apri fonte", self.open_source)
+        self.source_button.setEnabled(False)
+        row.addWidget(self.source_button)
+        row.addWidget(button("Esporta CSV", self.export))
+        row.addWidget(button("Riferimento Pollen", lambda: open_path(ROOT / "electronics" / "bom-reference.csv")))
         layout.addLayout(row)
+        self.table.currentCellChanged.connect(self.update_selection)
 
     def filter(self, text: str) -> None:
         value = text.strip().casefold()
         for row, fields in enumerate(self.parts):
-            self.table.setRowHidden(row, value not in " ".join(fields).casefold())
+            item = self.quote[row]
+            self.table.setRowHidden(row, value not in " ".join((*fields, item.evidence, item.note)).casefold())
+        current = self.table.currentRow()
+        if current >= 0 and self.table.isRowHidden(current):
+            self.table.setCurrentCell(-1, -1)
+
+    def update_selection(self, row, _col, _old_row, _old_col) -> None:
+        part = self.quote[row] if row >= 0 else None
+        self.source_button.setEnabled(bool(part and part.source_url))
+        self.row_details.setText(f"{part.evidence}. {part.note}" if part else "")
+
+    def open_source(self) -> None:
+        row = self.table.currentRow()
+        if row >= 0 and self.quote[row].source_url:
+            QDesktopServices.openUrl(QUrl(self.quote[row].source_url))
+
+    def export(self) -> None:
+        filename, _ = QFileDialog.getSaveFileName(self, "Esporta distinta costi", "Microduck-distinta.csv", "CSV (*.csv)")
+        if filename:
+            try:
+                self.export_to(Path(filename))
+                self.row_details.setText(f"Distinta salvata in {filename}")
+            except OSError as exc:
+                self.row_details.setText(str(exc))
+
+    def export_to(self, destination: Path) -> None:
+        shutil.copyfile(SOURCE, destination)

@@ -1,0 +1,38 @@
+{
+  "banco": {
+    "subtotal_eur": "55.95",
+    "priced_lines": 1,
+    "open_lines": []
+  },
+  "prototipo": {
+    "subtotal_eur": "916.93",
+    "priced_lines": 13,
+    "open_lines": [
+      "PCB",
+      "BRIDGE",
+      "POWER",
+      "WIRE",
+      "FAST",
+      "PRINT"
+    ]
+  },
+  "line_totals_eur": {
+    "ACT": "629.25",
+    "SBC": "69.50",
+    "SD": "26.90",
+    "IMU": "52.40",
+    "TOF": "34.90",
+    "CAM": "16.90",
+    "NFC": "14.00",
+    "MIC": "5.45",
+    "AMP": "7.60",
+    "SPK": "5.50",
+    "BAT": "21.95",
+    "PETG": "14.29",
+    "TPU": "18.29",
+    "U2D2": "55.95"
+  },
+  "price_dates": [
+    "2026-12-01"
+  ]
+}

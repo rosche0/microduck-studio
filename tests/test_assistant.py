@@ -4,7 +4,8 @@ import numpy as np
 
 from ai.assistant import AssistDrive, request_for
 from ai.memory import Memory
-from ai.sounds import Cue
+from ai.sounds import Cue, clip
+from ai.voice import wav_duration
 from ai.verify_assistant import word_errors
 from simulation.twin import Twin
 
@@ -38,3 +39,9 @@ def test_command_and_enrolled_embeddings_persist_and_clear(tmp_path: Path):
     reopened.clear_faces()
     assert reopened.faces() == {} and reopened.recent() == []
     assert word_errors("Cammina avanti.", "Cammina vanti") == (1, 2)
+
+
+def test_original_feedback_clips_are_four_distinct_wav_files():
+    sounds = [clip(cue) for cue in Cue]
+    assert len(set(sounds)) == 4
+    assert all(audio[:4] == b"RIFF" and 0.1 < wav_duration(audio) < 3.0 for audio in sounds)

@@ -1,6 +1,6 @@
 # Assistente Microduck
 
-Apri **Assistente** in Studio. **Installa modelli** installa le dipendenze Windows e controlla i pesi con SHA-256. Lo stesso percorso si avvia con **Installa-Assistente.cmd**. Il download dei modelli occupa circa 563 MB. I modelli si riusano anche senza connessione.
+Apri **Assistente** in Studio. **Installa modelli** installa le dipendenze Windows e controlla i pesi con SHA-256. Lo stesso percorso si avvia con **Installa-Assistente.cmd**. Il download dei modelli occupa circa 561 MB. I modelli si riusano anche senza connessione.
 
 | Funzione | Motore |
 |---|---|

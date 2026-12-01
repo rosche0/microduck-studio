@@ -37,7 +37,7 @@ PAGES = {
     "Elettronica": (4, "Distinta di riferimento e revisione della scheda HAT pubblica"),
     "Diagnostica": (8, "Verifiche geometriche e dinamiche con report riproducibili"),
     "Produzione": (9, "Assiemi FreeCAD e parti di riferimento"),
-    "Componenti": (10, "Distinta e provenienza"),
+    "Componenti": (10, "Distinta, prezzi retail e fonti di approvvigionamento"),
     "Runtime": (11, "Collaudo dei demoni Pollen in simulazione WSL2"),
 }
 SCENE_LABELS = {
@@ -643,6 +643,7 @@ class Studio(QMainWindow):
 def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName("Microduck Robotics Studio")
+    app.setApplicationVersion("0.2.0")
     try:
         verify()
         window = Studio()

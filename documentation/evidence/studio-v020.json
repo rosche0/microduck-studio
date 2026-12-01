@@ -1,0 +1,44 @@
+{
+  "sections": [
+    "Panoramica",
+    "Gemello digitale",
+    "Controllo",
+    "Ambiente",
+    "Meccanica",
+    "Sensori",
+    "Telemetria",
+    "Assistente",
+    "Addestramento",
+    "Elettronica",
+    "Diagnostica",
+    "Produzione",
+    "Componenti",
+    "Runtime"
+  ],
+  "filtered_XL330_rows": 1,
+  "environment": {
+    "voltage": 6.7,
+    "delay_ticks": 2,
+    "sole_friction_before": 1.0,
+    "sole_friction_after": 0.8
+  },
+  "diagnostics": "completed",
+  "freecad_home_heights_mm": [
+    250.000000489157,
+    250.000000489157
+  ],
+  "step_roundtrips": 5,
+  "wsl_runtime": "completed",
+  "training": {
+    "checkpoint": "model_2.pt",
+    "onnx_shape": [
+      1,
+      14
+    ],
+    "resume": true
+  },
+  "electronics": {
+    "schematic_svg_pages": 6,
+    "pcb_svg": true
+  }
+}

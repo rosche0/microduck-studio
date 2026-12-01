@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 · 1 dicembre 2026
+
+- Assistente locale con comandi vocali italiani, risposta tramite quattro versi originali Pollen, cronologia ed etichette visive.
+- Robotics Studio con panoramica, configurazione dinamica, export CAD, collaudo KiCad/SPICE e runtime virtuale WSL2.
+- Avvio PPO, ripresa da checkpoint ed esportazione ONNX dai controlli desktop.
+- Distinta costi con prezzi retail, fornitori, export CSV e voci aperte. Collaudo integrato di rilascio.
+
 ## 0.1.2 · 1 dicembre 2026
 
 - HOME a 250 mm in Studio e negli assiemi FreeCAD Alpha e Becco. La verifica misura anche la postura di equilibrio dopo l'avvio.

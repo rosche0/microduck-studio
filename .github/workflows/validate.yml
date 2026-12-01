@@ -16,14 +16,18 @@ jobs:
           python-version: "3.12"
       - name: Dipendenze
         run: python -m pip install -r requirements-win.lock.txt
-      - name: Fonti e test
-        run: |
-          python -m models.sources
-          python -m pytest -q
-          python -m simulation.verify
-          python -m simulation.robustness
-          python -m mechanical.verify_home
-          python -m simulation.verify_gait
+      - name: Fonti Pollen
+        run: python -m models.sources
+      - name: Test automatici
+        run: python -m pytest -q
+      - name: Collaudo del riferimento Alpha
+        run: python -m simulation.verify
+      - name: Sensibilità del riferimento Alpha
+        run: python -m simulation.robustness
+      - name: Metrologia HOME Studio
+        run: python -m mechanical.verify_home
+      - name: Marcia Studio
+        run: python -m simulation.verify_gait
       - uses: actions/upload-artifact@v4
         with:
           name: collaudo-alpha

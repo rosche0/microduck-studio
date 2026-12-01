@@ -9,6 +9,7 @@ class Controller(Protocol):
     torque: bool
 
     def command(self, twist=..., head=...) -> None: ...
+    def command_mouth(self, opening: float) -> None: ...
     def state(self) -> dict: ...
     def trigger(self, name: str) -> None: ...
 
@@ -17,6 +18,7 @@ SLOTS = {
     "move": {"vx", "vy", "yaw_rate"},
     "look": {"yaw", "pitch"},
     "sit_stand": set(),
+    "mouth": {"opening"},
     "stop": set(),
 }
 
@@ -77,6 +79,15 @@ class IntentGate:
         if not safe:
             return self.stop("posture_blocked")
         args = intent.arguments
+        if intent.action == "mouth":
+            if not 0 <= args["opening"] <= 1:
+                return self.stop("invalid_opening")
+            try:
+                self.controller.command_mouth(args["opening"])
+            except ValueError:
+                return self.stop("mouth_unavailable")
+            self.active = None
+            return "accepted"
         if intent.action == "move":
             twist = (args["vx"], args["vy"], args["yaw_rate"])
             self.controller.command(twist=twist)

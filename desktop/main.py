@@ -13,6 +13,8 @@ from PySide6.QtWidgets import (
     QMainWindow, QMessageBox, QPushButton, QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
+from ai.assistant import AssistDrive
+from desktop.assistant_panel import AssistantPanel
 from desktop.pages import References, Sensors, Training
 from desktop.viewport import Viewport
 from desktop.widgets import Plot, button, card, decimal, label
@@ -29,6 +31,7 @@ PAGES = {
     "Addestramento": (3, "Task ufficiali Microduck RL · CUDA via WSL2"),
     "Elettronica": (4, "Distinta di riferimento e revisione della scheda HAT pubblica"),
     "Diagnostica": (4, "Risultati riproducibili e tracciabilità delle fonti"),
+    "Assistente": (5, "Conversazione, voce e visione con modelli locali"),
 }
 SCENE_LABELS = {
     "piano": "Piano · backlash", "appartamento": "Appartamento · backlash",
@@ -126,6 +129,9 @@ class Studio(QMainWindow):
         self.stack.addWidget(self.training)
         self.references = References()
         self.stack.addWidget(self.references)
+        self.assistant = AssistantPanel(capture=self.assistant_frame, context=self.assistant_context,
+                                        drive=self.assistant_request, stop=self.zero_inputs, parent=self)
+        self.stack.addWidget(self.assistant)
         return shell
 
     def simulation_page(self) -> QWidget:
@@ -188,7 +194,7 @@ class Studio(QMainWindow):
         form.addRow("Apertura becco", self.beak)
         drive_layout.addLayout(form)
         self.walk_button = button("Cammina", self.walk)
-        self.halt_button = button("Fermo", self.zero_inputs)
+        self.halt_button = button("Fermo", lambda: self.assistant.halt())
         drive_row = QHBoxLayout()
         drive_row.addWidget(self.walk_button)
         drive_row.addWidget(self.halt_button)
@@ -274,6 +280,8 @@ class Studio(QMainWindow):
             item.setChecked(item.text() == page)
         if page == "Meccanica":
             self.running = False
+            self.assistant.disarm()
+            self.assist_drive.stop()
             self.new_preview()
             self.inspector.setCurrentIndex(1)
         elif page == "Gemello digitale":
@@ -292,6 +300,7 @@ class Studio(QMainWindow):
         self.sensors.detach()
         self.viewport.use(candidate)
         self.twin = candidate
+        self.assist_drive = AssistDrive(candidate)
         self.shell_materials = candidate.model.mat_rgba.copy()
         self.apply_color(self.color.currentText())
         self.axes[0].setRange(-0.6 if scene == "roller" else -0.3, 0.6 if scene == "roller" else 0.3)
@@ -335,6 +344,7 @@ class Studio(QMainWindow):
 
     def reset(self) -> None:
         self.running = False
+        self.assistant.disarm()
         self.twin.reset()
         self.accumulated = 0.0
         self.last = perf_counter()
@@ -370,6 +380,8 @@ class Studio(QMainWindow):
         mj.mj_forward(self.twin.model, self.preview)
 
     def update_command(self, _value=None) -> None:
+        if self.assist_drive.request is not None:
+            self.assist_drive.stop()
         self.twin.command(tuple(axis.value() for axis in self.axes),
                           (0, 0, radians(self.head_yaw.value()), 0))
 
@@ -378,10 +390,52 @@ class Studio(QMainWindow):
             self.twin.command_mouth(self.beak.value() / 100)
 
     def zero_inputs(self) -> None:
+        self.assist_drive.stop()
         for axis in self.axes:
             axis.setValue(0)
         self.head_yaw.setValue(0)
         self.update_command()
+
+    def assistant_context(self) -> tuple[str, bool]:
+        state = self.twin.state()
+        return (
+            f"Ambiente {SCENE_LABELS[self.twin.scene_name]}. Tempo simulato {state['time_s']:.2f} s. "
+            f"Policy {state['policy']}. Velocità longitudinale del tronco {state['velocity_trunk_mps'][0]:.3f} m/s. "
+            f"Coppia {'attiva' if self.twin.torque else 'disinserita'}.",
+            self.twin.sitting,
+        )
+
+    def assistant_frame(self):
+        state = self.twin.state()
+        scene = self.twin.scene_name
+        return self.sensors.capture(self.twin), f"{SCENE_LABELS[scene]} a {state['time_s']:.2f} s", scene == "palla"
+
+    def assistant_request(self, request, armed: bool) -> str:
+        if request.action == "stop":
+            self.assistant.halt()
+            return "Ho azzerato i comandi di movimento."
+        if not armed:
+            return "Abilita i comandi del simulatore per eseguire questa azione."
+        self.zero_inputs()
+        try:
+            status = self.assist_drive.start(request)
+        except ValueError as exc:
+            return str(exc)
+        if status == "mouth_unavailable":
+            return "Seleziona la scena Becco per azionare la mandibola."
+        if status != "accepted":
+            return "Comando bloccato dal controller. Controlla coppia e postura del gemello."
+        if not self.running:
+            self.toggle_run()
+        if request.action == "mouth":
+            with QSignalBlocker(self.beak):
+                self.beak.setValue(100 * dict(request.args)["opening"])
+        return {
+            "move": "Ho richiesto un breve tratto in avanti.",
+            "look": "Ho richiesto una rotazione della testa.",
+            "sit_stand": "Ho avviato il comportamento di seduta o rialzata.",
+            "mouth": "Ho inviato il comando alla mandibola.",
+        }[request.action]
 
     def walk(self) -> None:
         self.zero_inputs()
@@ -402,18 +456,23 @@ class Studio(QMainWindow):
                 self.toggle_run()
 
     def cut_torque(self) -> None:
-        self.zero_inputs()
+        self.assistant.halt()
         self.twin.cut_torque()
         self.refresh_status()
 
     def toggle_run(self) -> None:
         self.running = not self.running
+        if not self.running:
+            self.assistant.disarm()
+            if self.assist_drive.request is not None:
+                self.zero_inputs()
         self.last = perf_counter()
         self.accumulated = 0.0
         self.refresh_status()
 
     def step_once(self) -> None:
         try:
+            self.assist_drive.tick()
             self.twin.step()
             self.capture_state()
         except (RuntimeError, ValueError, FloatingPointError) as exc:
@@ -477,6 +536,7 @@ class Studio(QMainWindow):
 
     def on_error(self, error) -> None:
         self.running = False
+        self.assistant.disarm()
         self.stop_recording()
         self.show_message(error)
         self.refresh_status()
@@ -490,6 +550,7 @@ class Studio(QMainWindow):
                 self.accumulated = min(0.16, self.accumulated + increment)
                 step_time = 1.0 / CONTROL_HZ
                 while self.accumulated >= step_time:
+                    self.assist_drive.tick()
                     self.twin.step()
                     self.capture_state()
                     self.accumulated -= step_time
@@ -517,7 +578,15 @@ class Studio(QMainWindow):
             self.show_message("Attendere la fine della prova PPO locale prima di chiudere Studio.")
             event.ignore()
             return
+        if self.assistant.busy:
+            self.assistant.disarm()
+            if self.assistant.recording_stop is not None:
+                self.assistant.recording_stop.set()
+            self.show_message("Attendere la fine del compito corrente dell'assistente.")
+            event.ignore()
+            return
         self.timer.stop()
+        self.assistant.shutdown()
         self.stop_recording()
         self.sensors.detach()
         self.viewport.close_renderer()

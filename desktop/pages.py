@@ -50,14 +50,8 @@ class Sensors(QWidget):
         key = (twin.tick_count, self.width(), self.height())
         if key == self.frame_key:
             return
-        if self.camera is None:
-            self.camera = runtime()[1].Camera(twin.model, "head_camera")
-            mj.mj_forward(twin.model, twin.data)
-            self.frame_key = None
+        rendered = image_from_rgb(self.capture(twin))
         self.frame_key = key
-        self.camera.renderer.update_scene(twin.data, camera=self.camera.camera)
-        # robotd's consumer rotates the same raw sensor image 90 degrees clockwise.
-        rendered = image_from_rgb(np.rot90(self.camera.renderer.render(), k=-1))
         target = self.image.size().boundedTo(self.view.size())
         self.image.setPixmap(QPixmap.fromImage(rendered).scaled(
             target, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation,
@@ -70,6 +64,15 @@ class Sensors(QWidget):
             accel = "  ".join(f"{n:+.3f}" for n in imu[key]["acceleration_m_s2"])
             values.append(f"{name}    giroscopio {gyro} rad/s     accelerometro {accel} m/s²")
         self.imu.setText("\n".join(values))
+
+    def capture(self, twin) -> np.ndarray:
+        """One upstream camera mount and RGB orientation shared by Sensors and AI."""
+        if self.camera is None:
+            self.camera = runtime()[1].Camera(twin.model, "head_camera")
+            mj.mj_forward(twin.model, twin.data)
+        self.camera.renderer.update_scene(twin.data, camera=self.camera.camera)
+        # robotd's consumer rotates the same raw sensor image 90 degrees clockwise.
+        return np.ascontiguousarray(np.rot90(self.camera.renderer.render(), k=-1))
 
 
 class Training(QWidget):

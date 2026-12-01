@@ -1,0 +1,133 @@
+{
+  "rtx_without_pose_interpolation": {
+    "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+    "monitor_hz": 144.0031648150867,
+    "scene": "becco",
+    "fps": 49.87231250575267,
+    "frames": 399,
+    "duplicate_poses": 10,
+    "step_jumps_gt30ms": 9,
+    "sim_ms_distribution": {
+      "0.0": 10,
+      "20.0": 379,
+      "40.0": 8,
+      "60.0": 1
+    },
+    "real_frame_gap_p95_ms": 20.739035000497097,
+    "render_p95_ms": 6.054330000006302
+  },
+  "intel_after_python_reinstall": {
+    "gpu": {
+      "vendor": "Intel",
+      "renderer": "Intel(R) UHD Graphics"
+    },
+    "scene": "becco",
+    "viewport_px": [
+      960,
+      640
+    ],
+    "msaa_samples": 4,
+    "monitor_hz": 144.0031648150867,
+    "elapsed_s": 6.088518299999123,
+    "sim_s": 6.0399999999998935,
+    "fps": 7.883691505042682,
+    "sim_ratio": 0.9920311810511867,
+    "duplicate_poses": 0,
+    "step_jumps_gt30ms": 47,
+    "timings_ms": {
+      "physics": {
+        "samples": 302,
+        "p50": 0.9204500011037453,
+        "p95": 1.7156499995508054,
+        "max": 2.8793000001314795
+      },
+      "viewport": {
+        "samples": 48,
+        "p50": 115.04480000076,
+        "p95": 150.4173000010269,
+        "max": 162.42680000141263
+      },
+      "mjr_render": {
+        "samples": 48,
+        "p50": 69.92535000063071,
+        "p95": 87.95907499961686,
+        "max": 107.28430000017397
+      },
+      "read_pixels": {
+        "samples": 48,
+        "p50": 38.704499999766995,
+        "p95": 66.15784000023268,
+        "max": 71.94100000015169
+      },
+      "frame_spacing": {
+        "samples": 47,
+        "p50": 125.78229999962787,
+        "p95": 163.6725299998943,
+        "max": 171.08990000087942
+      },
+      "pose_spacing": {
+        "samples": 47,
+        "p50": 125.58769999850216,
+        "p95": 156.63992999893173,
+        "max": 166.97039999882347
+      }
+    }
+  },
+  "rtx_interpolated": {
+    "gpu": {
+      "vendor": "NVIDIA Corporation",
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2"
+    },
+    "scene": "becco",
+    "viewport_px": [
+      960,
+      640
+    ],
+    "msaa_samples": 4,
+    "monitor_hz": 144.0031648150867,
+    "elapsed_s": 7.999144499999602,
+    "sim_s": 7.979999999999852,
+    "fps": 71.50764684898847,
+    "sim_ratio": 0.9976066815645409,
+    "duplicate_poses": 1,
+    "step_jumps_gt30ms": 0,
+    "timings_ms": {
+      "physics": {
+        "samples": 399,
+        "p50": 1.503499999671476,
+        "p95": 2.5146199999653613,
+        "max": 3.7224999996396946
+      },
+      "viewport": {
+        "samples": 572,
+        "p50": 3.895400000146765,
+        "p95": 5.042724999930215,
+        "max": 7.492400000046473
+      },
+      "mjr_render": {
+        "samples": 572,
+        "p50": 0.35304999983054586,
+        "p95": 0.5786050002825494,
+        "max": 3.485299999738345
+      },
+      "read_pixels": {
+        "samples": 572,
+        "p50": 1.7153500002677902,
+        "p95": 2.2443650002969657,
+        "max": 3.796900000452297
+      },
+      "frame_spacing": {
+        "samples": 571,
+        "p50": 14.015400000062073,
+        "p95": 15.88979999996809,
+        "max": 17.090100000132225
+      },
+      "pose_spacing": {
+        "samples": 571,
+        "p50": 14.01379999879282,
+        "p95": 14.692149999973037,
+        "max": 17.155999999886262
+      }
+    }
+  }
+}

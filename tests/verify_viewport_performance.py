@@ -24,6 +24,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seconds", type=float, default=8)
     parser.add_argument("--min-fps", type=float, default=0)
+    parser.add_argument("--max-pose-jumps", type=int)
     parser.add_argument("--expect-renderer", default="")
     parser.add_argument("--out", type=Path, default=Path("runs/reference/desktop-performance.json"))
     args = parser.parse_args()
@@ -39,7 +40,7 @@ def main() -> None:
     renderer._gl_context.make_current()
     gpu = {"vendor": glGetString(GL_VENDOR).decode(), "renderer": glGetString(GL_RENDERER).decode()}
     report = {"gpu": gpu, "scene": studio.twin.scene_name, "viewport_px": [renderer.width, renderer.height],
-              "msaa_samples": studio.twin.model.vis.quality.offsamples}
+              "msaa_samples": studio.twin.model.vis.quality.offsamples, "monitor_hz": studio.screen().refreshRate()}
     series = {key: [] for key in ("physics", "viewport", "mjr_render", "read_pixels")}
     frames = []
 
@@ -49,7 +50,7 @@ def main() -> None:
             result = fn(*values, **kwargs)
             series[key].append((perf_counter() - now) * 1000)
             if key == "viewport":
-                frames.append(now)
+                frames.append((now, values[0].time))
             return result
         return run
 
@@ -81,13 +82,20 @@ def main() -> None:
         raise SystemExit("Nessun movimento o rendering sufficiente per la misura.")
     report["fps"] = len(frames) / report["elapsed_s"]
     report["sim_ratio"] = report["sim_s"] / report["elapsed_s"]
+    wall, poses = np.asarray(frames).T
+    pose_spacing = 1000 * np.diff(poses)
+    report["duplicate_poses"] = int(np.sum(np.abs(pose_spacing) < 0.001))
+    report["step_jumps_gt30ms"] = int(np.sum(pose_spacing > 30))
     report["timings_ms"] = {key: timings(values) for key, values in series.items()}
-    report["timings_ms"]["frame_spacing"] = timings(1000 * np.diff(frames))
+    report["timings_ms"]["frame_spacing"] = timings(1000 * np.diff(wall))
+    report["timings_ms"]["pose_spacing"] = timings(pose_spacing)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"{gpu['renderer']} | {report['fps']:.1f} fps, tempo simulato {report['sim_ratio']:.3f}×")
+    print(f"{gpu['renderer']} | {report['fps']:.1f} fps, tempo simulato {report['sim_ratio']:.3f}x | "
+          f"{report['duplicate_poses']} pose ripetute, {report['step_jumps_gt30ms']} salti oltre 30 ms")
     if (args.expect_renderer.casefold() not in gpu["renderer"].casefold()
-            or report["fps"] < args.min_fps or report["sim_ratio"] < 0.95):
+            or report["fps"] < args.min_fps or report["sim_ratio"] < 0.95
+            or (args.max_pose_jumps is not None and report["step_jumps_gt30ms"] > args.max_pose_jumps)):
         raise SystemExit(1)
 
 

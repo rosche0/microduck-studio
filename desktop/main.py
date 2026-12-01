@@ -1,7 +1,7 @@
 """Launch the Microduck Studio desktop."""
 
 import csv
-from math import degrees, radians
+from math import ceil, degrees, isfinite, radians
 from pathlib import Path
 import sys
 from time import perf_counter
@@ -50,6 +50,13 @@ SKILLS = {
     "roulade": "Rotolata", "ball_kick_left": "Calcio SX", "ball_kick_right": "Calcio DX",
     "roller_crouch": "Accovacciati",
 }
+STEP_SECONDS = 1.0 / CONTROL_HZ
+
+
+def viewport_interval_ms(refresh_hz: float) -> int:
+    refresh_hz = refresh_hz if isfinite(refresh_hz) and refresh_hz > 0 else 60.0
+    divisor = max(1, ceil(refresh_hz / 75))
+    return round(1000 * divisor / refresh_hz)
 
 
 class Studio(QMainWindow):
@@ -82,7 +89,7 @@ class Studio(QMainWindow):
         self.timer.start()
         self.frame_timer = QTimer(self)
         self.frame_timer.setTimerType(Qt.TimerType.PreciseTimer)
-        self.frame_timer.setInterval(round(1000 / CONTROL_HZ))
+        self.frame_timer.setInterval(viewport_interval_ms(self.screen().refreshRate()))
         self.frame_timer.timeout.connect(self.update_viewport)
         self.frame_timer.start()
 
@@ -533,6 +540,7 @@ class Studio(QMainWindow):
                 self.zero_inputs()
         self.last = perf_counter()
         self.accumulated = 0.0
+        self.viewport.remember_pose(self.twin.data)
         self.refresh_status()
 
     def step_once(self) -> None:
@@ -608,19 +616,22 @@ class Studio(QMainWindow):
         self.show_message(error)
         self.refresh_status()
 
-    def update_loop(self) -> None:
-        clock = perf_counter()
+    def advance_simulation(self, clock: float) -> None:
         increment = clock - self.last
         self.last = clock
+        if self.running:
+            self.accumulated = min(0.16, self.accumulated + increment)
+            while self.accumulated >= STEP_SECONDS:
+                self.viewport.remember_pose(self.twin.data)
+                self.assist_drive.tick()
+                self.twin.step()
+                self.capture_state()
+                self.accumulated -= STEP_SECONDS
+
+    def update_loop(self) -> None:
+        clock = perf_counter()
         try:
-            if self.running:
-                self.accumulated = min(0.16, self.accumulated + increment)
-                step_time = 1.0 / CONTROL_HZ
-                while self.accumulated >= step_time:
-                    self.assist_drive.tick()
-                    self.twin.step()
-                    self.capture_state()
-                    self.accumulated -= step_time
+            self.advance_simulation(clock)
             if self.page == "Sensori" and clock - self.prev_sensors >= 1/15:
                 self.prev_sensors = clock
                 self.sensors.refresh(self.twin)
@@ -631,12 +642,19 @@ class Studio(QMainWindow):
             self.on_error(exc)
 
     def update_viewport(self) -> None:
-        if self.stack.currentIndex() != 0 or not self.viewport.isVisible():
+        if self.stack.currentIndex() != 0 or not self.viewport.isVisible() or self.isMinimized():
             return
         inspection = self.page == "Meccanica"
         try:
-            self.viewport.render(self.preview if inspection else self.twin.data, inspection=inspection)
             clock = perf_counter()
+            interval = viewport_interval_ms(self.screen().refreshRate())
+            if self.frame_timer.interval() != interval:
+                self.frame_timer.setInterval(interval)
+            self.advance_simulation(clock)
+            view = self.preview if inspection else self.twin.data
+            if self.running and not inspection:
+                view = self.viewport.between_steps(view, self.accumulated / STEP_SECONDS)
+            self.viewport.render(view, inspection=inspection)
             if clock - self.prev_view_status >= 0.1:
                 self.prev_view_status = clock
                 if inspection:

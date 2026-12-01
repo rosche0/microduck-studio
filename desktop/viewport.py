@@ -2,6 +2,7 @@
 
 import mujoco as mj
 import numpy as np
+from OpenGL.GL import GL_RENDERER, glGetString
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtWidgets import QWidget
@@ -36,12 +37,32 @@ class Viewport(QWidget):
         model.vis.global_.offheight = 640
         model.vis.quality.offsamples = 4
         self.renderer = mj.Renderer(model, height=640, width=960)
+        name = glGetString(GL_RENDERER)
+        self.renderer_name = name.decode() if name else "Renderer OpenGL sconosciuto"
+        print(f"Renderer Studio: {self.renderer_name}")
+        self.visual = mj.MjData(model)
+        self.previous_qpos = twin.data.qpos.copy()
+        self.previous_time = twin.data.time
+        self.pose_delta = np.empty(model.nv)
         self.shells = set()
         for geom in twin.visual_geoms:
             mesh = model.mesh(model.geom_dataid[geom]).name
             if "shell" in mesh:
                 self.shells.add(int(geom))
         self.recenter()
+
+    def remember_pose(self, data: mj.MjData) -> None:
+        self.previous_qpos[:] = data.qpos
+        self.previous_time = data.time
+
+    def between_steps(self, current: mj.MjData, fraction: float) -> mj.MjData:
+        # A separate MjData keeps visual interpolation out of policy and contact calculations.
+        mj.mj_differentiatePos(self.model, self.pose_delta, 1.0, self.previous_qpos, current.qpos)
+        self.visual.qpos[:] = self.previous_qpos
+        mj.mj_integratePos(self.model, self.visual.qpos, self.pose_delta, fraction)
+        self.visual.time = self.previous_time + fraction * (current.time - self.previous_time)
+        mj.mj_fwdPosition(self.model, self.visual)
+        return self.visual
 
     def close_renderer(self) -> None:
         if self.renderer is not None:

@@ -1,0 +1,8 @@
+better-actuator-models @ git+https://github.com/Rhoban/bam.git@62bd8ce12154340be97e06f7f41a0ca8f116d967
+mujoco==3.10.0
+onnxruntime==1.24.4
+numpy==2.4.1
+scipy==1.16.3
+PySide6-Essentials==6.10.2
+pytest==9.0.2
+pillow==12.2.0

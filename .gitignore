@@ -1,0 +1,10 @@
+.venv/
+.sources/
+.runtime/
+runs/
+mechanical/reference/
+electronics/upstream/
+/Microduck-CAD-riferimento.zip
+__pycache__/
+.pytest_cache/
+*.py[cod]

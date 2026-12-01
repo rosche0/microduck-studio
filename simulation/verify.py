@@ -86,6 +86,7 @@ def activity(twin: Twin, policy: str, duration: float, rows: list) -> dict:
     twin.reset()
     before = advance(twin, 1.5)[-1]
     twin.trigger(policy)
+    ball_start = twin.data.body("ball").xpos.copy() if twin.scene_name == "palla" else None
     active = advance(twin, duration, rows, policy)
     value = {
         "policy_observed": policy in {entry["policy"] for entry in active},
@@ -95,6 +96,12 @@ def activity(twin: Twin, policy: str, duration: float, rows: list) -> dict:
         "upright_final": active[-1]["upright"],
         "return_policy": active[-1]["policy"],
     }
+    if ball_start is not None:
+        movement_xy = twin.data.body("ball").xpos[:2] - ball_start[:2]
+        value["ball_displacement_xy_m"] = movement_xy.tolist()
+        value["ball_travel_m"] = float(np.linalg.norm(movement_xy))
+    if policy == "alpha_ground_pick":
+        value["minimum_mouth_tip_height_m"] = min(s["mouth_tip_height_m"] for s in active)
     if policy == "alpha_sitstand":
         twin.trigger(policy)
         final = advance(twin, 4, rows, "stand_after_sit")[-1]

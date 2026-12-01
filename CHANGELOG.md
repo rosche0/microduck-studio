@@ -5,6 +5,7 @@
 - Sweep riproducibile di sensibilità della marcia su 12 semi, con latenza, attrito e parametri BAM.
 - Chiusura del simulatore WSL2 senza prompt e con verifica della porta.
 - Workflow GitHub con Python 3.12 disponibile sui runner e sweep di sensibilità.
+- Camera corretta già in pausa. Aggiunte le misure di contatto mancato nella presa a terra e di spostamento della palla.
 
 ## 0.1.0 · 1 dicembre 2026
 

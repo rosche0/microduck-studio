@@ -331,6 +331,7 @@ class Twin:
             "policy": self.policy,
             "xyz_m": root.tolist(),
             "center_of_mass_m": self.data.subtree_com[self.trunk].tolist(),
+            "mouth_tip_height_m": float(self.data.site("mouth_tip").xpos[2]),
             "velocity_trunk_mps": (transform.T @ self.data.qvel[self.root_v:self.root_v+3]).tolist(),
             "upright": float(transform[2, 2]),
             "yaw_rad": float(np.arctan2(transform[1, 0], transform[0, 0])),

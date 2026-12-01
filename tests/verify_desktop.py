@@ -58,6 +58,10 @@ def main() -> None:
         app.processEvents()
         assert len(studio.sensors.depth.distances) == 64
         assert not studio.sensors.image.pixmap().isNull()
+        camera = studio.sensors.camera.camera
+        axis = -studio.twin.data.cam_xmat[camera].reshape(3, 3)[:, 2]
+        tof = studio.twin.data.site("tof").xmat.reshape(3, 3)[:, 0]
+        assert axis @ tof > 0.95
         studio.grab().save(str(out / "sensori.png"))
         studio.navigate("Telemetria")
         app.processEvents()

@@ -242,7 +242,7 @@
       "peak_absolute_torque_nm": 0.14954199151788575,
       "positive_mechanical_work_j": 0.004834400397869851,
       "negative_mechanical_work_j": -0.0034039011812077233,
-      "real_time_factor_headless": 16.419277413847844
+      "real_time_factor_headless": 17.310106401806653
     },
     "walk_015": {
       "command": [
@@ -263,7 +263,7 @@
       "peak_absolute_torque_nm": 0.17706267455480043,
       "positive_mechanical_work_j": 0.008008924811761815,
       "negative_mechanical_work_j": -0.0031157925144944063,
-      "real_time_factor_headless": 14.808781607462096
+      "real_time_factor_headless": 19.171712981081633
     },
     "walk_025": {
       "command": [
@@ -284,7 +284,7 @@
       "peak_absolute_torque_nm": 0.526714283804414,
       "positive_mechanical_work_j": 5.196860986216145,
       "negative_mechanical_work_j": -0.8988006863549258,
-      "real_time_factor_headless": 16.56293301719146
+      "real_time_factor_headless": 20.549341434647896
     },
     "turn": {
       "command": [
@@ -305,7 +305,7 @@
       "peak_absolute_torque_nm": 0.24752299766021477,
       "positive_mechanical_work_j": 0.02725990839995227,
       "negative_mechanical_work_j": -0.006417248075752925,
-      "real_time_factor_headless": 16.364041001726584
+      "real_time_factor_headless": 19.428023447344906
     },
     "delay_1_tick": {
       "command": [
@@ -326,7 +326,7 @@
       "peak_absolute_torque_nm": 0.5115510895918711,
       "positive_mechanical_work_j": 5.539542839898297,
       "negative_mechanical_work_j": -0.9291476283676823,
-      "real_time_factor_headless": 16.81706730534275
+      "real_time_factor_headless": 17.612579608863957
     },
     "lower_bam_voltage": {
       "command": [
@@ -347,7 +347,7 @@
       "peak_absolute_torque_nm": 0.5157802631677659,
       "positive_mechanical_work_j": 4.423293596742531,
       "negative_mechanical_work_j": -0.7563475781998831,
-      "real_time_factor_headless": 17.15823288043503
+      "real_time_factor_headless": 16.457464859164844
     },
     "backlash_encoder": {
       "command": [
@@ -368,7 +368,7 @@
       "peak_absolute_torque_nm": 0.42852475397662926,
       "positive_mechanical_work_j": 3.4197037641462,
       "negative_mechanical_work_j": -0.5009226978181754,
-      "real_time_factor_headless": 13.811029211705506
+      "real_time_factor_headless": 17.581508753642115
     },
     "apartment": {
       "command": [
@@ -389,7 +389,7 @@
       "peak_absolute_torque_nm": 0.5053699546725237,
       "positive_mechanical_work_j": 4.925259495590285,
       "negative_mechanical_work_j": -0.8958835913926259,
-      "real_time_factor_headless": 11.925856473313976
+      "real_time_factor_headless": 12.127088982062626
     },
     "roller": {
       "command": [
@@ -410,7 +410,7 @@
       "peak_absolute_torque_nm": 0.3972588520484231,
       "positive_mechanical_work_j": 3.6402316980031997,
       "negative_mechanical_work_j": -0.33238416969987816,
-      "real_time_factor_headless": 17.376901163231583
+      "real_time_factor_headless": 10.754355675352862
     }
   },
   "skills": {
@@ -430,7 +430,8 @@
       "minimum_height_m": 0.08760020173168287,
       "height_final_m": 0.11528614436950141,
       "upright_final": 0.999452628883899,
-      "return_policy": "velstand"
+      "return_policy": "velstand",
+      "minimum_mouth_tip_height_m": 0.020847741042630485
     },
     "roulade": {
       "policy_observed": true,
@@ -446,7 +447,12 @@
       "minimum_height_m": 0.1095928817897574,
       "height_final_m": 0.11514139474054942,
       "upright_final": 0.9994459521802722,
-      "return_policy": "velstand"
+      "return_policy": "velstand",
+      "ball_displacement_xy_m": [
+        0.9725521419521033,
+        0.15534830798088842
+      ],
+      "ball_travel_m": 0.9848810921162763
     },
     "ball_kick_right": {
       "policy_observed": true,
@@ -454,7 +460,12 @@
       "minimum_height_m": 0.10931816115457921,
       "height_final_m": 0.1144534387109967,
       "upright_final": 0.99923215377358,
-      "return_policy": "velstand"
+      "return_policy": "velstand",
+      "ball_displacement_xy_m": [
+        1.01482239750986,
+        -0.2172249848540703
+      ],
+      "ball_travel_m": 1.037810769134967
     },
     "roller_crouch": {
       "policy_observed": true,

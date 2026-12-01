@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 
+import mujoco as mj
 import numpy as np
 from PySide6.QtCore import QProcess, QProcessEnvironment, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap, QTextCursor
@@ -51,6 +52,7 @@ class Sensors(QWidget):
             return
         if self.camera is None:
             self.camera = runtime()[1].Camera(twin.model, "head_camera")
+            mj.mj_forward(twin.model, twin.data)
             self.frame_key = None
         self.frame_key = key
         self.camera.renderer.update_scene(twin.data, camera=self.camera.camera)

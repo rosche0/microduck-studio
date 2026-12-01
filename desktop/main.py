@@ -383,7 +383,8 @@ class Studio(QMainWindow):
 
     def walk(self) -> None:
         self.zero_inputs()
-        self.axes[0].setValue(0.35 if self.twin.scene_name == "roller" else 0.25)
+        speed = {"roller": 0.55, "contatti": 0.30}.get(self.twin.scene_name, 0.25)
+        self.axes[0].setValue(speed)
         if self.twin.torque and not self.running:
             self.toggle_run()
 

@@ -26,7 +26,7 @@ Il CAD FreeCAD riaperto riproduce le quote dell'MJCF entro 0,002 mm e il collo h
 | Marcia a 0,15 m/s richiesti | +0,005 m in 5 s su Windows. Circa 0,01 m in 8 s sul runtime ufficiale |
 | Sensibilità della marcia | In 12 prove con attrito, caduta di tensione virtuale e ritardi variati, 12/12 avanzano almeno 30 cm in 5 s. 0/12 rientrano nella soglia di tracking del 25%. Distanza mediana 58,4 cm |
 | Imbardata a 1 rad/s per 5 s | v10 +8,5°. Stesse condizioni con v8 +255,6°, con maggiore deriva durante la marcia lineare. v10 resta il riferimento del firmware |
-| Comportamenti episodici | Seduta e rialzata completate. Presa a terra abbassa il tronco e torna in piedi. Nella prova di rotolata v10 il robot termina a terra |
+| Comportamenti episodici | Seduta e rialzata completate. Nella presa a terra la punta del becco scende a 20,8 mm dal pavimento e il robot torna in piedi. I calci spostano la palla di 0,98 m e 1,04 m. Nella prova di rotolata v10 il robot termina a terra |
 | Variante becco | Apertura simulata +29,29°, chiusura −3,29° dopo 2 s per comando. Massa e baricentro a 0° invariati entro precisione numerica |
 | Telemetria | Coppia di picco 0,527 N·m per servo nella prova Windows a 0,25 m/s. Il lavoro meccanico si integra da coppia e velocità a 200 Hz. Camera renderizzata, 64 zone ToF e due IMU cinetiche |
 | PPO | 3 iterazioni su 32 ambienti CUDA, 3 checkpoint. Ripresa da `model_2.pt` ed esportazione ONNX con normalizzatore. Inferenza CPU finita [1,61] → [1,14] |

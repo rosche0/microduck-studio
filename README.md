@@ -6,12 +6,12 @@ Gemello ingegneristico del Microduck di Pollen Robotics e Hugging Face, con mode
 
 Apri **Apri-Microduck.cmd**. L'ambiente Python e le risorse ufficiali sono già presenti in questa cartella. In una nuova copia esegui **Installa-Microduck.cmd** con Python Launcher o `uv` e la rete disponibile per la prima installazione.
 
-- **Gemello digitale**. Premi **Cammina** per la prova a 0,25 m/s. Usa **Fermo** per azzerare il comando mantenendo l'equilibrio. **Passo** avanza di 20 ms.
+- **Gemello digitale**. Premi **Cammina** per la prova a 0,25 m/s. In Piano e Becco il comando **Avanti** supporta il controllo della velocità e della direzione in marcia rettilinea. Per la prova lenta imposta **Avanti** a 0,15 m/s e premi **Avvia**. **Fermo** azzera il comando mantenendo l'equilibrio e **Passo** avanza di 20 ms.
 - **Meccanica**. Ruota la vista, scosta le parti e modifica i giunti nella posa di ispezione. La scocca può essere nascosta per osservare la struttura pubblicata.
 - **HOME 250 mm**. In Piano e Becco la posa iniziale e il ripristino portano la scocca a 250 mm dal pavimento con la geometria Pollen. La [verifica dimensionale](documentation/correzioni-home-marcia.md) riporta anche l'altezza con la policy attiva.
 - **FreeCAD**. Apri **Apri-CAD.cmd** per il modello di studio separato. Gli STEP e le STL verificati sono raccolti in `mechanical/reference`.
 - **Becco ricostruito**. Seleziona l'ambiente dedicato per aprire o chiudere la mandibola con un quindicesimo attuatore. Il riferimento Alpha resta disponibile nell'ambiente **Piano · backlash**.
-- **Sensori** e **Telemetria**. Ispeziona camera, ToF, IMU e tracce del controller. L'esportatore CSV registra i campioni a 50 Hz di simulazione.
+- **Sensori** e **Telemetria**. Ispeziona camera, ToF, IMU e tracce del controller. Il CSV registra a 50 Hz la velocità misurata, il comando richiesto e l'ingresso effettivo della policy.
 - **Addestramento**. Avvia la prova PPO locale oppure passa i parametri del task allo script mjlab. Checkpoint e file TensorBoard restano nella distro `Microduck-Ubuntu`.
 
 ## Riproduzione delle prove
@@ -20,10 +20,12 @@ Apri **Apri-Microduck.cmd**. L'ambiente Python e le risorse ufficiali sono già 
 & .\.venv\Scripts\python.exe -m models.sources --verify
 & .\.venv\Scripts\python.exe -m simulation.verify
 & .\.venv\Scripts\python.exe -m simulation.robustness
+& .\.venv\Scripts\python.exe -m mechanical.verify_home
+& .\.venv\Scripts\python.exe -m simulation.verify_gait
 & .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Il report completo comprende anche verifiche con esito negativo. `runs/reference/reference.json` contiene le metriche e `runs/reference/samples.csv` contiene i campioni grezzi. La [roadmap](documentation/roadmap.md) definisce i passaggi tra simulazione, validazione, prototipo, assemblaggio e identificazione fisica.
+Il collaudo del riferimento Alpha in `runs/reference/reference.json` comprende anche verifiche con esito negativo. Per le misure di Studio consulta [Verifica della HOME e della marcia](documentation/correzioni-home-marcia.md). La [roadmap](documentation/roadmap.md) definisce i passaggi tra simulazione, validazione, prototipo, assemblaggio e identificazione fisica.
 
 ## Cartelle
 

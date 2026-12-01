@@ -1,0 +1,4291 @@
+{
+  "versions": {
+    "python": "3.12.16",
+    "mujoco": "3.10.0",
+    "onnxruntime": "1.24.4",
+    "numpy": "2.4.1"
+  },
+  "policy": "velstand",
+  "protocol": {
+    "walk_s": 5.0,
+    "balance_s": 1.5,
+    "control_hz": 50,
+    "minimum_touchdown_normal_force_n": 0.04,
+    "minimum_swing_before_touchdown_s": 0.06
+  },
+  "limits": {
+    "absolute_speed_error_mps": 0.02,
+    "touchdowns_per_foot": 4,
+    "alternating_touchdowns": 6,
+    "minimum_upright": 0.95,
+    "maximum_cross_track_m": 0.2,
+    "maximum_heading_error_deg": 25.0
+  },
+  "trials": {
+    "pollen_home_raw": [
+      {
+        "target_mps": 0.15,
+        "elapsed_sim_s": 4.999999999999893,
+        "distance_forward_m": 0.005352265138935584,
+        "forward_speed_mps": 0.0010704530277871396,
+        "world_x_speed_mps": 0.0010707392379499705,
+        "heading_change_deg": -1.0102488611633325,
+        "maximum_heading_error_deg": 1.027050309898812,
+        "cross_track_at_end_m": -0.0001436921570191916,
+        "maximum_cross_track_m": 0.0006195930323911983,
+        "minimum_upright": 0.999091544116739,
+        "peak_abs_torque_nm": 0.17706267455479985,
+        "peak_abs_policy_twist": [
+          0.15000000596046448,
+          0.0,
+          0.0
+        ],
+        "touchdowns": {
+          "left": 0,
+          "right": 0
+        },
+        "alternating_touchdowns": 0,
+        "touchdown_events": []
+      },
+      {
+        "target_mps": 0.25,
+        "elapsed_sim_s": 4.999999999999893,
+        "distance_forward_m": 0.4638415373266462,
+        "forward_speed_mps": 0.09276830746533121,
+        "world_x_speed_mps": 0.09270089284597538,
+        "heading_change_deg": -1.8607174607208037,
+        "maximum_heading_error_deg": 4.537973203118096,
+        "cross_track_at_end_m": 0.022455848401281387,
+        "maximum_cross_track_m": 0.023094600297888575,
+        "minimum_upright": 0.998210043820889,
+        "peak_abs_torque_nm": 0.526714283804414,
+        "peak_abs_policy_twist": [
+          0.25,
+          0.0,
+          0.0
+        ],
+        "touchdowns": {
+          "left": 15,
+          "right": 15
+        },
+        "alternating_touchdowns": 29,
+        "touchdown_events": [
+          {
+            "t_s": 0.44,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.58,
+            "foot": "left"
+          },
+          {
+            "t_s": 0.74,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.9,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.06,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.2,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.36,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.52,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.66,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.82,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.98,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.14,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.3,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.46,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.62,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.76,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.92,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.1,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.26,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.42,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.58,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.74,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.9,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.04,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.2,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.36,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.52,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.68,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.84,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.98,
+            "foot": "left"
+          }
+        ]
+      }
+    ],
+    "studio_home_raw": [
+      {
+        "target_mps": 0.15,
+        "elapsed_sim_s": 4.999999999999893,
+        "distance_forward_m": 0.005996502035661985,
+        "forward_speed_mps": 0.0011993004071324225,
+        "world_x_speed_mps": 0.0012040982336355903,
+        "heading_change_deg": -0.9706816895723452,
+        "maximum_heading_error_deg": 0.9750316107650029,
+        "cross_track_at_end_m": -0.0015599815599561407,
+        "maximum_cross_track_m": 0.001559981559956141,
+        "minimum_upright": 0.9989491975888655,
+        "peak_abs_torque_nm": 0.45733047564944507,
+        "peak_abs_policy_twist": [
+          0.15000000596046448,
+          0.0,
+          0.0
+        ],
+        "touchdowns": {
+          "left": 0,
+          "right": 0
+        },
+        "alternating_touchdowns": 0,
+        "touchdown_events": []
+      },
+      {
+        "target_mps": 0.25,
+        "elapsed_sim_s": 4.999999999999893,
+        "distance_forward_m": 0.4694109630686201,
+        "forward_speed_mps": 0.09388219261372603,
+        "world_x_speed_mps": 0.09379435026374627,
+        "heading_change_deg": 2.292867348248964,
+        "maximum_heading_error_deg": 5.775122156886902,
+        "cross_track_at_end_m": 0.02396761189980325,
+        "maximum_cross_track_m": 0.028743784633240062,
+        "minimum_upright": 0.9980658983558967,
+        "peak_abs_torque_nm": 0.5395838748567457,
+        "peak_abs_policy_twist": [
+          0.25,
+          0.0,
+          0.0
+        ],
+        "touchdowns": {
+          "left": 14,
+          "right": 15
+        },
+        "alternating_touchdowns": 28,
+        "touchdown_events": [
+          {
+            "t_s": 0.44,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.58,
+            "foot": "left"
+          },
+          {
+            "t_s": 0.74,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.9,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.06,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.22,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.38,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.52,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.7,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.86,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.02,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.18,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.34,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.5,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.66,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.82,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.98,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.14,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.3,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.44,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.6,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.76,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.92,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.08,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.24,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.4,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.56,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.72,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.88,
+            "foot": "right"
+          }
+        ]
+      }
+    ],
+    "studio_tracked": [
+      {
+        "target_mps": 0.15,
+        "elapsed_sim_s": 4.999999999999893,
+        "distance_forward_m": 0.7318525200568916,
+        "forward_speed_mps": 0.14637050401138144,
+        "world_x_speed_mps": 0.14634586478288064,
+        "heading_change_deg": -0.03528082026359426,
+        "maximum_heading_error_deg": 5.031383296697718,
+        "cross_track_at_end_m": 0.0019625727457171036,
+        "maximum_cross_track_m": 0.016419273475252082,
+        "minimum_upright": 0.9974201297173984,
+        "peak_abs_torque_nm": 0.5400207782052309,
+        "peak_abs_policy_twist": [
+          0.40775173902511597,
+          0.011493491008877754,
+          0.3739771246910095
+        ],
+        "touchdowns": {
+          "left": 14,
+          "right": 15
+        },
+        "alternating_touchdowns": 28,
+        "touchdown_events": [
+          {
+            "t_s": 0.42,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.58,
+            "foot": "left"
+          },
+          {
+            "t_s": 0.76,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.92,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.08,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.24,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.4,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.56,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.72,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.88,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.04,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.2,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.38,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.54,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.7,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.84,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.02,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.18,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.36,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.5,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.68,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.84,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.0,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.16,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.32,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.48,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.64,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.8,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.96,
+            "foot": "right"
+          }
+        ]
+      },
+      {
+        "target_mps": 0.25,
+        "elapsed_sim_s": 4.999999999999893,
+        "distance_forward_m": 1.2582699345138821,
+        "forward_speed_mps": 0.2516539869027818,
+        "world_x_speed_mps": 0.2515450560566724,
+        "heading_change_deg": 2.8811568563121637,
+        "maximum_heading_error_deg": 4.516755432994795,
+        "cross_track_at_end_m": 0.024358755355391518,
+        "maximum_cross_track_m": 0.03624303411405093,
+        "minimum_upright": 0.9975837625138622,
+        "peak_abs_torque_nm": 0.517990516082062,
+        "peak_abs_policy_twist": [
+          0.6000000238418579,
+          0.025370124727487564,
+          0.9431975483894348
+        ],
+        "touchdowns": {
+          "left": 14,
+          "right": 14
+        },
+        "alternating_touchdowns": 27,
+        "touchdown_events": [
+          {
+            "t_s": 0.3,
+            "foot": "left"
+          },
+          {
+            "t_s": 0.48,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.66,
+            "foot": "left"
+          },
+          {
+            "t_s": 0.84,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.0,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.18,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.34,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.5,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.68,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.86,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.02,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.18,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.36,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.54,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.7,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.86,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.04,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.2,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.38,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.54,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.7,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.88,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.04,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.22,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.38,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.56,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.72,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.9,
+            "foot": "right"
+          }
+        ]
+      }
+    ],
+    "studio_from_reset": [
+      {
+        "target_mps": 0.15,
+        "elapsed_sim_s": 4.999999999999916,
+        "distance_forward_m": 0.7314469571686814,
+        "forward_speed_mps": 0.14628939143373873,
+        "world_x_speed_mps": 0.14628939143373873,
+        "heading_change_deg": 0.2219385950164555,
+        "maximum_heading_error_deg": 4.431332880718589,
+        "cross_track_at_end_m": 0.00010226929308972806,
+        "maximum_cross_track_m": 0.01381615138165247,
+        "minimum_upright": 0.9971283513516008,
+        "peak_abs_torque_nm": 0.42955121085531695,
+        "peak_abs_policy_twist": [
+          0.3971410095691681,
+          0.009671306237578392,
+          0.4446600377559662
+        ],
+        "touchdowns": {
+          "left": 15,
+          "right": 15
+        },
+        "alternating_touchdowns": 29,
+        "touchdown_events": [
+          {
+            "t_s": 0.26,
+            "foot": "left"
+          },
+          {
+            "t_s": 0.44,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.6,
+            "foot": "left"
+          },
+          {
+            "t_s": 0.76,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.94,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.1,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.26,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.44,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.6,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.76,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.92,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.08,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.24,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.42,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.58,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.74,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.88,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.04,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.2,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.36,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.52,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.68,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.84,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.0,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.16,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.32,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.48,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.64,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.8,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.96,
+            "foot": "right"
+          }
+        ]
+      },
+      {
+        "target_mps": 0.25,
+        "elapsed_sim_s": 4.999999999999916,
+        "distance_forward_m": 1.2543584493982274,
+        "forward_speed_mps": 0.2508716898796497,
+        "world_x_speed_mps": 0.2508716898796497,
+        "heading_change_deg": 1.4160823438770385,
+        "maximum_heading_error_deg": 9.870970654682322,
+        "cross_track_at_end_m": 0.004455694325873799,
+        "maximum_cross_track_m": 0.03895667729108202,
+        "minimum_upright": 0.9938368683941714,
+        "peak_abs_torque_nm": 0.46836169333847927,
+        "peak_abs_policy_twist": [
+          0.6000000238418579,
+          0.027269674465060234,
+          0.949999988079071
+        ],
+        "touchdowns": {
+          "left": 14,
+          "right": 15
+        },
+        "alternating_touchdowns": 28,
+        "touchdown_events": [
+          {
+            "t_s": 0.14,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.34,
+            "foot": "left"
+          },
+          {
+            "t_s": 0.54,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.74,
+            "foot": "left"
+          },
+          {
+            "t_s": 0.92,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.08,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.26,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.42,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.58,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.76,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.92,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.08,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.26,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.42,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.6,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.76,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.94,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.1,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.26,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.44,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.6,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.78,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.94,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.1,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.28,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.44,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.62,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.78,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.94,
+            "foot": "right"
+          }
+        ]
+      }
+    ],
+    "studio_beak": [
+      {
+        "target_mps": 0.15,
+        "elapsed_sim_s": 4.999999999999893,
+        "distance_forward_m": 0.7261482467149711,
+        "forward_speed_mps": 0.1452296493429973,
+        "world_x_speed_mps": 0.14519843099725804,
+        "heading_change_deg": 1.0360117166814715,
+        "maximum_heading_error_deg": 5.055138602721808,
+        "cross_track_at_end_m": 0.00318443559199527,
+        "maximum_cross_track_m": 0.016703294593202685,
+        "minimum_upright": 0.9979418830775867,
+        "peak_abs_torque_nm": 0.497075532599682,
+        "peak_abs_policy_twist": [
+          0.4076708257198334,
+          0.011692306026816368,
+          0.35555437207221985
+        ],
+        "touchdowns": {
+          "left": 14,
+          "right": 15
+        },
+        "alternating_touchdowns": 28,
+        "touchdown_events": [
+          {
+            "t_s": 0.42,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.6,
+            "foot": "left"
+          },
+          {
+            "t_s": 0.78,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.92,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.08,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.24,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.4,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.56,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.72,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.88,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.04,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.2,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.36,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.52,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.7,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.84,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.02,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.16,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.32,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.48,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.66,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.82,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.98,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.14,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.3,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.44,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.6,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.76,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.94,
+            "foot": "right"
+          }
+        ]
+      },
+      {
+        "target_mps": 0.25,
+        "elapsed_sim_s": 4.999999999999893,
+        "distance_forward_m": 1.2521777681934798,
+        "forward_speed_mps": 0.2504355536387013,
+        "world_x_speed_mps": 0.2503373613044641,
+        "heading_change_deg": 1.703240008270897,
+        "maximum_heading_error_deg": 4.41269276639766,
+        "cross_track_at_end_m": 0.018687669692062512,
+        "maximum_cross_track_m": 0.031373366230713434,
+        "minimum_upright": 0.9975907344400187,
+        "peak_abs_torque_nm": 0.5298389468184506,
+        "peak_abs_policy_twist": [
+          0.6000000238418579,
+          0.021961355581879616,
+          0.9332041144371033
+        ],
+        "touchdowns": {
+          "left": 14,
+          "right": 14
+        },
+        "alternating_touchdowns": 27,
+        "touchdown_events": [
+          {
+            "t_s": 0.3,
+            "foot": "left"
+          },
+          {
+            "t_s": 0.5,
+            "foot": "right"
+          },
+          {
+            "t_s": 0.66,
+            "foot": "left"
+          },
+          {
+            "t_s": 0.84,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.02,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.18,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.36,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.52,
+            "foot": "right"
+          },
+          {
+            "t_s": 1.7,
+            "foot": "left"
+          },
+          {
+            "t_s": 1.86,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.02,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.2,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.36,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.54,
+            "foot": "right"
+          },
+          {
+            "t_s": 2.72,
+            "foot": "left"
+          },
+          {
+            "t_s": 2.88,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.06,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.22,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.4,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.56,
+            "foot": "right"
+          },
+          {
+            "t_s": 3.74,
+            "foot": "left"
+          },
+          {
+            "t_s": 3.9,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.08,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.24,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.42,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.58,
+            "foot": "right"
+          },
+          {
+            "t_s": 4.76,
+            "foot": "left"
+          },
+          {
+            "t_s": 4.92,
+            "foot": "right"
+          }
+        ]
+      }
+    ]
+  },
+  "validation": [
+    {
+      "seed": 12,
+      "voltage_v": 6.9264015787843585,
+      "sag_gain": 0.18935058857188491,
+      "sliding_friction": 0.8135922307238568,
+      "delay_ticks": 0,
+      "runs": [
+        {
+          "target_mps": 0.15,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 0.7020899269494336,
+          "forward_speed_mps": 0.14041798538988973,
+          "world_x_speed_mps": 0.14033400227529455,
+          "heading_change_deg": -3.0216368035872376,
+          "maximum_heading_error_deg": 3.595573193111696,
+          "cross_track_at_end_m": 0.0053912890430990665,
+          "maximum_cross_track_m": 0.015667035008449313,
+          "minimum_upright": 0.9976920232621583,
+          "peak_abs_torque_nm": 0.5449754517055804,
+          "peak_abs_policy_twist": [
+            0.39949581027030945,
+            0.010966924950480461,
+            0.4267752170562744
+          ],
+          "touchdowns": {
+            "left": 15,
+            "right": 14
+          },
+          "alternating_touchdowns": 28,
+          "touchdown_events": [
+            {
+              "t_s": 0.3,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.46,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.64,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.8,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.96,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.12,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.28,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.44,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.6,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.78,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.94,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.1,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.26,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.42,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.58,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.74,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.9,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.06,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.22,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.38,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.54,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.7,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.88,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.04,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.2,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.36,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.54,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.7,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.86,
+              "foot": "left"
+            }
+          ]
+        },
+        {
+          "target_mps": 0.25,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 1.2365382531585851,
+          "forward_speed_mps": 0.2473076506317223,
+          "world_x_speed_mps": 0.24718617306291832,
+          "heading_change_deg": -2.9851588915854244,
+          "maximum_heading_error_deg": 9.616784661898476,
+          "cross_track_at_end_m": 0.0047316122837922844,
+          "maximum_cross_track_m": 0.029396462675095932,
+          "minimum_upright": 0.9962247630333876,
+          "peak_abs_torque_nm": 0.5654760593891492,
+          "peak_abs_policy_twist": [
+            0.6000000238418579,
+            0.020577523857355118,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 14,
+            "right": 14
+          },
+          "alternating_touchdowns": 27,
+          "touchdown_events": [
+            {
+              "t_s": 0.16,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.34,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.52,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.7,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.88,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.04,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.22,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.4,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.56,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.74,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.92,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.1,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.28,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.44,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.62,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.78,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.96,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.14,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.32,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.48,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.66,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.82,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.0,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.16,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.34,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.52,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.68,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.86,
+              "foot": "left"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 13,
+      "voltage_v": 7.970155897928196,
+      "sag_gain": 0.17106050298641182,
+      "sliding_friction": 1.1866140392706053,
+      "delay_ticks": 2,
+      "runs": [
+        {
+          "target_mps": 0.15,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 0.8010858628673935,
+          "forward_speed_mps": 0.16021717257348211,
+          "world_x_speed_mps": 0.1602624850305421,
+          "heading_change_deg": -2.0779344017338315,
+          "maximum_heading_error_deg": 13.82846083446962,
+          "cross_track_at_end_m": -0.01924621304219715,
+          "maximum_cross_track_m": 0.041492448039711596,
+          "minimum_upright": 0.9957302199608636,
+          "peak_abs_torque_nm": 0.5491010431898601,
+          "peak_abs_policy_twist": [
+            0.3905579745769501,
+            0.02904471382498741,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 10,
+            "right": 11
+          },
+          "alternating_touchdowns": 20,
+          "touchdown_events": [
+            {
+              "t_s": 0.34,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.58,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.82,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.04,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.26,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.5,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.72,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.94,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.16,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.4,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.62,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.84,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.08,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.3,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.54,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.76,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.0,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.22,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.46,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.68,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.92,
+              "foot": "right"
+            }
+          ]
+        },
+        {
+          "target_mps": 0.25,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 1.2810348834492977,
+          "forward_speed_mps": 0.25620697668986503,
+          "world_x_speed_mps": 0.25620804278147713,
+          "heading_change_deg": -1.69108133501567,
+          "maximum_heading_error_deg": 13.18276197775144,
+          "cross_track_at_end_m": -0.013473868846274177,
+          "maximum_cross_track_m": 0.0493487539060976,
+          "minimum_upright": 0.9933102814157105,
+          "peak_abs_torque_nm": 0.5491010431898601,
+          "peak_abs_policy_twist": [
+            0.5963666439056396,
+            0.03454412892460823,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 10,
+            "right": 11
+          },
+          "alternating_touchdowns": 20,
+          "touchdown_events": [
+            {
+              "t_s": 0.26,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.52,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.76,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.0,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.24,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.46,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.7,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.92,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.16,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.38,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.62,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.84,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.08,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.32,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.56,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.78,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.0,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.24,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.48,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.7,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.94,
+              "foot": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 14,
+      "voltage_v": 7.912671642111489,
+      "sag_gain": 0.07218933336685132,
+      "sliding_friction": 1.121643583349233,
+      "delay_ticks": 1,
+      "runs": [
+        {
+          "target_mps": 0.15,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 0.7841482044167515,
+          "forward_speed_mps": 0.15682964088335363,
+          "world_x_speed_mps": 0.15681590079409635,
+          "heading_change_deg": -0.1556629589673007,
+          "maximum_heading_error_deg": 4.476006958368714,
+          "cross_track_at_end_m": -0.003995201403487933,
+          "maximum_cross_track_m": 0.020673169716380616,
+          "minimum_upright": 0.9978678404227408,
+          "peak_abs_torque_nm": 0.5397671534420383,
+          "peak_abs_policy_twist": [
+            0.3989548683166504,
+            0.014471218921244144,
+            0.4179181754589081
+          ],
+          "touchdowns": {
+            "left": 12,
+            "right": 12
+          },
+          "alternating_touchdowns": 23,
+          "touchdown_events": [
+            {
+              "t_s": 0.32,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.54,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.74,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.94,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.14,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.34,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.54,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.74,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.94,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.14,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.34,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.54,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.74,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.94,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.14,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.36,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.54,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.76,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.96,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.16,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.36,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.56,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.74,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.96,
+              "foot": "right"
+            }
+          ]
+        },
+        {
+          "target_mps": 0.25,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 1.2680046030161867,
+          "forward_speed_mps": 0.25360092060324274,
+          "world_x_speed_mps": 0.2535704694302761,
+          "heading_change_deg": 0.3804409754434561,
+          "maximum_heading_error_deg": 9.083360887227917,
+          "cross_track_at_end_m": -0.004325099889516473,
+          "maximum_cross_track_m": 0.035473349236003114,
+          "minimum_upright": 0.9953882009867868,
+          "peak_abs_torque_nm": 0.5330914429898869,
+          "peak_abs_policy_twist": [
+            0.5921639800071716,
+            0.024831345304846764,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 12,
+            "right": 12
+          },
+          "alternating_touchdowns": 23,
+          "touchdown_events": [
+            {
+              "t_s": 0.18,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.38,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.62,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.84,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.04,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.24,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.44,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.64,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.86,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.08,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.28,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.48,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.7,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.9,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.12,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.3,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.52,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.72,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.92,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.12,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.32,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.52,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.74,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.94,
+              "foot": "left"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 15,
+      "voltage_v": 7.677663725540759,
+      "sag_gain": 0.1631634222672115,
+      "sliding_friction": 0.906644054675714,
+      "delay_ticks": 0,
+      "runs": [
+        {
+          "target_mps": 0.15,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 0.7358776169498892,
+          "forward_speed_mps": 0.14717552338998097,
+          "world_x_speed_mps": 0.14712753279750826,
+          "heading_change_deg": 0.19923078145415005,
+          "maximum_heading_error_deg": 3.9776156043404414,
+          "cross_track_at_end_m": 0.007723416999446354,
+          "maximum_cross_track_m": 0.02119658451759341,
+          "minimum_upright": 0.9979479032880357,
+          "peak_abs_torque_nm": 0.5256306645935864,
+          "peak_abs_policy_twist": [
+            0.3976755738258362,
+            0.014837609604001045,
+            0.3339254558086395
+          ],
+          "touchdowns": {
+            "left": 15,
+            "right": 15
+          },
+          "alternating_touchdowns": 29,
+          "touchdown_events": [
+            {
+              "t_s": 0.3,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.48,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.64,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.82,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.96,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.12,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.28,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.46,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.6,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.76,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.92,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.08,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.24,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.4,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.56,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.74,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.9,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.06,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.22,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.38,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.54,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.7,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.86,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.02,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.18,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.34,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.5,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.66,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.82,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.98,
+              "foot": "right"
+            }
+          ]
+        },
+        {
+          "target_mps": 0.25,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 1.2687864010046597,
+          "forward_speed_mps": 0.25375728020093735,
+          "world_x_speed_mps": 0.25367908147285806,
+          "heading_change_deg": 3.0524762982975386,
+          "maximum_heading_error_deg": 4.989915797092432,
+          "cross_track_at_end_m": 0.011988495750939163,
+          "maximum_cross_track_m": 0.0220533640654341,
+          "minimum_upright": 0.9974840698151055,
+          "peak_abs_torque_nm": 0.5421953496303177,
+          "peak_abs_policy_twist": [
+            0.6000000238418579,
+            0.015437355265021324,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 14,
+            "right": 14
+          },
+          "alternating_touchdowns": 27,
+          "touchdown_events": [
+            {
+              "t_s": 0.32,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.52,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.68,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.86,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.04,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.2,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.36,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.54,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.7,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.86,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.04,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.2,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.36,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.54,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.7,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.88,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.04,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.2,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.38,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.54,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.7,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.88,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.04,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.22,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.38,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.56,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.72,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.9,
+              "foot": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 16,
+      "voltage_v": 7.46375862609492,
+      "sag_gain": 0.08614882909803712,
+      "sliding_friction": 0.7564442952769147,
+      "delay_ticks": 1,
+      "runs": [
+        {
+          "target_mps": 0.15,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 0.7835549950692512,
+          "forward_speed_mps": 0.15671099901385357,
+          "world_x_speed_mps": 0.1565236155356679,
+          "heading_change_deg": -2.1012166697898507,
+          "maximum_heading_error_deg": 5.879388458042216,
+          "cross_track_at_end_m": 0.024258663449685663,
+          "maximum_cross_track_m": 0.02830539735425504,
+          "minimum_upright": 0.9973512420246008,
+          "peak_abs_torque_nm": 0.600605560791907,
+          "peak_abs_policy_twist": [
+            0.39355984330177307,
+            0.0198137778788805,
+            0.6523419618606567
+          ],
+          "touchdowns": {
+            "left": 12,
+            "right": 11
+          },
+          "alternating_touchdowns": 22,
+          "touchdown_events": [
+            {
+              "t_s": 0.36,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.58,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.8,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.0,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.2,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.42,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.62,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.82,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.02,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.22,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.42,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.64,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.82,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.04,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.24,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.44,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.64,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.84,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.04,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.26,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.46,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.66,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.86,
+              "foot": "left"
+            }
+          ]
+        },
+        {
+          "target_mps": 0.25,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 1.2581582251541135,
+          "forward_speed_mps": 0.2516316450308281,
+          "world_x_speed_mps": 0.25159338287466204,
+          "heading_change_deg": -0.9393239220338087,
+          "maximum_heading_error_deg": 9.836596531402368,
+          "cross_track_at_end_m": -0.009829403760457898,
+          "maximum_cross_track_m": 0.03468545223420667,
+          "minimum_upright": 0.9966280123319222,
+          "peak_abs_torque_nm": 0.5103708814541866,
+          "peak_abs_policy_twist": [
+            0.5903894305229187,
+            0.024279816076159477,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 12,
+            "right": 12
+          },
+          "alternating_touchdowns": 23,
+          "touchdown_events": [
+            {
+              "t_s": 0.18,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.38,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.62,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.84,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.06,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.26,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.48,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.68,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.9,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.1,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.3,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.5,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.7,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.9,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.1,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.3,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.52,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.72,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.92,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.12,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.34,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.56,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.76,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.96,
+              "foot": "left"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 17,
+      "voltage_v": 7.9366271477564325,
+      "sag_gain": 0.032194618233821394,
+      "sliding_friction": 1.0346467284194154,
+      "delay_ticks": 2,
+      "runs": [
+        {
+          "target_mps": 0.15,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 0.7957389768744971,
+          "forward_speed_mps": 0.1591477953749028,
+          "world_x_speed_mps": 0.15915357584751336,
+          "heading_change_deg": -3.0117937504923846,
+          "maximum_heading_error_deg": 14.748862034866585,
+          "cross_track_at_end_m": -0.008294176073182894,
+          "maximum_cross_track_m": 0.03402835702449433,
+          "minimum_upright": 0.9950735499131265,
+          "peak_abs_torque_nm": 0.5829671640054922,
+          "peak_abs_policy_twist": [
+            0.38793009519577026,
+            0.023819850757718086,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 10,
+            "right": 10
+          },
+          "alternating_touchdowns": 19,
+          "touchdown_events": [
+            {
+              "t_s": 0.48,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.72,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.94,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.18,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.4,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.62,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.84,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.08,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.32,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.56,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.78,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.02,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.24,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.48,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.7,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.94,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.18,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.42,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.64,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.88,
+              "foot": "right"
+            }
+          ]
+        },
+        {
+          "target_mps": 0.25,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 1.2854971871790914,
+          "forward_speed_mps": 0.25709943743582375,
+          "world_x_speed_mps": 0.2571011395828251,
+          "heading_change_deg": -3.8014342072484157,
+          "maximum_heading_error_deg": 11.847607547366138,
+          "cross_track_at_end_m": -0.01107406449185535,
+          "maximum_cross_track_m": 0.0446384811189954,
+          "minimum_upright": 0.9924480507103421,
+          "peak_abs_torque_nm": 0.5688527114673639,
+          "peak_abs_policy_twist": [
+            0.5968417525291443,
+            0.031246935948729515,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 10,
+            "right": 11
+          },
+          "alternating_touchdowns": 20,
+          "touchdown_events": [
+            {
+              "t_s": 0.22,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.48,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.76,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.0,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.22,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.46,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.68,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.92,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.14,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.36,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.6,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.84,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.08,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.3,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.52,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.76,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.0,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.24,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.48,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.7,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.92,
+              "foot": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 18,
+      "voltage_v": 7.178819807669873,
+      "sag_gain": 0.14348293585764324,
+      "sliding_friction": 0.868493996821602,
+      "delay_ticks": 1,
+      "runs": [
+        {
+          "target_mps": 0.15,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 0.764983887739898,
+          "forward_speed_mps": 0.15299677754798285,
+          "world_x_speed_mps": 0.15283332110151956,
+          "heading_change_deg": -2.2605864739066805,
+          "maximum_heading_error_deg": 9.26577204358518,
+          "cross_track_at_end_m": 0.015283058679831815,
+          "maximum_cross_track_m": 0.024265922711272984,
+          "minimum_upright": 0.9973072985656406,
+          "peak_abs_torque_nm": 0.48427497197691405,
+          "peak_abs_policy_twist": [
+            0.3877248466014862,
+            0.016986146569252014,
+            0.8245339393615723
+          ],
+          "touchdowns": {
+            "left": 12,
+            "right": 12
+          },
+          "alternating_touchdowns": 23,
+          "touchdown_events": [
+            {
+              "t_s": 0.26,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.46,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.68,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.88,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.1,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.3,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.5,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.7,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.9,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.1,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.3,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.5,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.7,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.9,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.1,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.3,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.5,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.7,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.9,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.1,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.3,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.5,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.7,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.9,
+              "foot": "left"
+            }
+          ]
+        },
+        {
+          "target_mps": 0.25,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 1.2372324010827007,
+          "forward_speed_mps": 0.24744648021654542,
+          "world_x_speed_mps": 0.247646901633546,
+          "heading_change_deg": -1.3099340573450668,
+          "maximum_heading_error_deg": 9.935897513614009,
+          "cross_track_at_end_m": -0.05178507061679517,
+          "maximum_cross_track_m": 0.05380981605218861,
+          "minimum_upright": 0.996472168496267,
+          "peak_abs_torque_nm": 0.4805541621576759,
+          "peak_abs_policy_twist": [
+            0.5927855372428894,
+            0.03766687214374542,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 11,
+            "right": 12
+          },
+          "alternating_touchdowns": 22,
+          "touchdown_events": [
+            {
+              "t_s": 0.2,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.42,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.64,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.86,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.08,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.3,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.52,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.72,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.94,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.14,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.38,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.58,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.8,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.0,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.22,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.42,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.64,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.86,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.06,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.28,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.48,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.68,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.9,
+              "foot": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 19,
+      "voltage_v": 7.214643952739743,
+      "sag_gain": 0.18517386896334076,
+      "sliding_friction": 0.8643219927389693,
+      "delay_ticks": 2,
+      "runs": [
+        {
+          "target_mps": 0.15,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 0.7821148350595439,
+          "forward_speed_mps": 0.15642296701191213,
+          "world_x_speed_mps": 0.15643366034738967,
+          "heading_change_deg": -3.9479741244667816,
+          "maximum_heading_error_deg": 14.341205570598948,
+          "cross_track_at_end_m": -0.01200003480205521,
+          "maximum_cross_track_m": 0.034745275752320524,
+          "minimum_upright": 0.9955791255904729,
+          "peak_abs_torque_nm": 0.5081325147973552,
+          "peak_abs_policy_twist": [
+            0.3873343765735626,
+            0.024321693927049637,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 10,
+            "right": 10
+          },
+          "alternating_touchdowns": 19,
+          "touchdown_events": [
+            {
+              "t_s": 0.3,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.54,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.8,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.02,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.26,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.5,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.74,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.98,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.24,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.48,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.72,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.94,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.18,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.42,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.66,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.9,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.14,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.36,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.6,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.82,
+              "foot": "left"
+            }
+          ]
+        },
+        {
+          "target_mps": 0.25,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 1.255701900007413,
+          "forward_speed_mps": 0.251140380001488,
+          "world_x_speed_mps": 0.2513643763024958,
+          "heading_change_deg": 3.925610691393229,
+          "maximum_heading_error_deg": 14.428242271400723,
+          "cross_track_at_end_m": -0.06018665751963588,
+          "maximum_cross_track_m": 0.07852610819356776,
+          "minimum_upright": 0.9902505258920095,
+          "peak_abs_torque_nm": 0.5081325147973552,
+          "peak_abs_policy_twist": [
+            0.599619448184967,
+            0.054968275129795074,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 10,
+            "right": 10
+          },
+          "alternating_touchdowns": 19,
+          "touchdown_events": [
+            {
+              "t_s": 0.24,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.5,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.78,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.02,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.28,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.5,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.74,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.96,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.2,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.42,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.66,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.88,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.12,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.36,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.6,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.84,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.08,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.3,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.54,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.76,
+              "foot": "left"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20,
+      "voltage_v": 6.976129136471271,
+      "sag_gain": 0.09222934196058843,
+      "sliding_friction": 0.7730318155458651,
+      "delay_ticks": 0,
+      "runs": [
+        {
+          "target_mps": 0.15,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 0.7050112816839144,
+          "forward_speed_mps": 0.14100225633678587,
+          "world_x_speed_mps": 0.14094708926901994,
+          "heading_change_deg": -1.5898399056377266,
+          "maximum_heading_error_deg": 4.4597325252783016,
+          "cross_track_at_end_m": 0.0011148988520419886,
+          "maximum_cross_track_m": 0.018876630383142527,
+          "minimum_upright": 0.9976937897345378,
+          "peak_abs_torque_nm": 0.5148149978072268,
+          "peak_abs_policy_twist": [
+            0.3945777118206024,
+            0.01321364101022482,
+            0.42208293080329895
+          ],
+          "touchdowns": {
+            "left": 15,
+            "right": 15
+          },
+          "alternating_touchdowns": 29,
+          "touchdown_events": [
+            {
+              "t_s": 0.28,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.46,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.62,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.8,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.96,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.12,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.28,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.44,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.6,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.76,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.92,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.08,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.22,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.4,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.56,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.74,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.9,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.06,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.22,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.4,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.56,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.72,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.88,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.04,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.2,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.36,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.52,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.68,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.84,
+              "foot": "left"
+            },
+            {
+              "t_s": 5.0,
+              "foot": "right"
+            }
+          ]
+        },
+        {
+          "target_mps": 0.25,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 1.2409558668896001,
+          "forward_speed_mps": 0.24819117337792532,
+          "world_x_speed_mps": 0.24803823422426655,
+          "heading_change_deg": 0.48483538047883196,
+          "maximum_heading_error_deg": 9.49296405787396,
+          "cross_track_at_end_m": 0.012523434902759666,
+          "maximum_cross_track_m": 0.03101346417886888,
+          "minimum_upright": 0.9970026353830264,
+          "peak_abs_torque_nm": 0.5602756221824182,
+          "peak_abs_policy_twist": [
+            0.6000000238418579,
+            0.021709425374865532,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 14,
+            "right": 15
+          },
+          "alternating_touchdowns": 28,
+          "touchdown_events": [
+            {
+              "t_s": 0.16,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.34,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.52,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.7,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.88,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.06,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.22,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.4,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.56,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.74,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.9,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.08,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.26,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.42,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.58,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.76,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.92,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.1,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.26,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.44,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.62,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.78,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.96,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.14,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.32,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.48,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.64,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.82,
+              "foot": "left"
+            },
+            {
+              "t_s": 5.0,
+              "foot": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 21,
+      "voltage_v": 7.8278999009897,
+      "sag_gain": 0.12116940591419362,
+      "sliding_friction": 1.125880714245055,
+      "delay_ticks": 1,
+      "runs": [
+        {
+          "target_mps": 0.15,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 0.7866741427734858,
+          "forward_speed_mps": 0.15733482855470052,
+          "world_x_speed_mps": 0.15724570032809382,
+          "heading_change_deg": -1.9265362023305257,
+          "maximum_heading_error_deg": 5.783538111027014,
+          "cross_track_at_end_m": 0.015800374497976975,
+          "maximum_cross_track_m": 0.022378117567599026,
+          "minimum_upright": 0.9976931300687857,
+          "peak_abs_torque_nm": 0.5219662088750764,
+          "peak_abs_policy_twist": [
+            0.38507431745529175,
+            0.015664681792259216,
+            0.5777586698532104
+          ],
+          "touchdowns": {
+            "left": 12,
+            "right": 12
+          },
+          "alternating_touchdowns": 23,
+          "touchdown_events": [
+            {
+              "t_s": 0.28,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.5,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.72,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.92,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.12,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.3,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.52,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.72,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.92,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.12,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.32,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.52,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.72,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.92,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.12,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.3,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.5,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.7,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.9,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.1,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.3,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.48,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.68,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.88,
+              "foot": "left"
+            }
+          ]
+        },
+        {
+          "target_mps": 0.25,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 1.2634654287314917,
+          "forward_speed_mps": 0.2526930857463037,
+          "world_x_speed_mps": 0.25265354790773226,
+          "heading_change_deg": -0.7685109536081655,
+          "maximum_heading_error_deg": 11.216908192343785,
+          "cross_track_at_end_m": -0.0017302051449350452,
+          "maximum_cross_track_m": 0.04394122415032577,
+          "minimum_upright": 0.9959324417756543,
+          "peak_abs_torque_nm": 0.5219662088750764,
+          "peak_abs_policy_twist": [
+            0.592054009437561,
+            0.03075885772705078,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 12,
+            "right": 12
+          },
+          "alternating_touchdowns": 23,
+          "touchdown_events": [
+            {
+              "t_s": 0.2,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.42,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.66,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.86,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.08,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.26,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.48,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.68,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.9,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.1,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.3,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.5,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.7,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.9,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.12,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.32,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.54,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.72,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.94,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.12,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.34,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.52,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.74,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.94,
+              "foot": "left"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 22,
+      "voltage_v": 7.122789756234529,
+      "sag_gain": 0.03985907587501658,
+      "sliding_friction": 0.7531350239567673,
+      "delay_ticks": 0,
+      "runs": [
+        {
+          "target_mps": 0.15,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 0.7201872359263575,
+          "forward_speed_mps": 0.14403744718527456,
+          "world_x_speed_mps": 0.1439123927646256,
+          "heading_change_deg": -3.2758590720229592,
+          "maximum_heading_error_deg": 3.390388473841142,
+          "cross_track_at_end_m": 0.013927590563013938,
+          "maximum_cross_track_m": 0.01793035069771896,
+          "minimum_upright": 0.9979124753340434,
+          "peak_abs_torque_nm": 0.5153556748666693,
+          "peak_abs_policy_twist": [
+            0.3931347131729126,
+            0.012551245279610157,
+            0.34954845905303955
+          ],
+          "touchdowns": {
+            "left": 15,
+            "right": 14
+          },
+          "alternating_touchdowns": 28,
+          "touchdown_events": [
+            {
+              "t_s": 0.28,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.44,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.62,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.8,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.96,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.12,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.28,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.44,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.6,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.78,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.94,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.1,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.28,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.44,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.6,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.76,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.92,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.08,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.24,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.42,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.58,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.76,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.92,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.08,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.24,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.4,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.56,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.72,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.9,
+              "foot": "left"
+            }
+          ]
+        },
+        {
+          "target_mps": 0.25,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 1.2537535122378245,
+          "forward_speed_mps": 0.25075070244757025,
+          "world_x_speed_mps": 0.250623194616316,
+          "heading_change_deg": 1.3937521180525367,
+          "maximum_heading_error_deg": 9.323712337250418,
+          "cross_track_at_end_m": 0.0072913691176936316,
+          "maximum_cross_track_m": 0.028600406679183985,
+          "minimum_upright": 0.9971520723743984,
+          "peak_abs_torque_nm": 0.5690841880210472,
+          "peak_abs_policy_twist": [
+            0.6000000238418579,
+            0.02002028375864029,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 14,
+            "right": 14
+          },
+          "alternating_touchdowns": 27,
+          "touchdown_events": [
+            {
+              "t_s": 0.34,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.52,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.7,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.88,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.04,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.22,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.38,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.56,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.72,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.9,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.06,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.24,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.4,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.58,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.74,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.92,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.1,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.26,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.44,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.6,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.78,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.94,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.1,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.28,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.44,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.62,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.8,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.96,
+              "foot": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 23,
+      "voltage_v": 7.679686237117519,
+      "sag_gain": 0.12829164417564612,
+      "sliding_friction": 0.7771865345905817,
+      "delay_ticks": 1,
+      "runs": [
+        {
+          "target_mps": 0.15,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 0.78874378538863,
+          "forward_speed_mps": 0.15774875707772937,
+          "world_x_speed_mps": 0.15766071600817108,
+          "heading_change_deg": -1.0568776973740102,
+          "maximum_heading_error_deg": 3.167421376968425,
+          "cross_track_at_end_m": 0.007897254311394774,
+          "maximum_cross_track_m": 0.02841420332333777,
+          "minimum_upright": 0.9982493515052148,
+          "peak_abs_torque_nm": 0.5521283538218822,
+          "peak_abs_policy_twist": [
+            0.39307916164398193,
+            0.019889941439032555,
+            0.4065711200237274
+          ],
+          "touchdowns": {
+            "left": 12,
+            "right": 12
+          },
+          "alternating_touchdowns": 23,
+          "touchdown_events": [
+            {
+              "t_s": 0.34,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.54,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.74,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.96,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.16,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.36,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.56,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.76,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.94,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.14,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.34,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.54,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.74,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.96,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.14,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.36,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.56,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.76,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.96,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.16,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.36,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.56,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.76,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.96,
+              "foot": "right"
+            }
+          ]
+        },
+        {
+          "target_mps": 0.25,
+          "elapsed_sim_s": 4.999999999999893,
+          "distance_forward_m": 1.254794560360575,
+          "forward_speed_mps": 0.25095891207212034,
+          "world_x_speed_mps": 0.25092906869124165,
+          "heading_change_deg": -0.46950943228485487,
+          "maximum_heading_error_deg": 8.334071921957653,
+          "cross_track_at_end_m": -0.009600767769113172,
+          "maximum_cross_track_m": 0.03356515171515201,
+          "minimum_upright": 0.9974338847696516,
+          "peak_abs_torque_nm": 0.5178417213780263,
+          "peak_abs_policy_twist": [
+            0.5910073518753052,
+            0.02349560707807541,
+            0.949999988079071
+          ],
+          "touchdowns": {
+            "left": 12,
+            "right": 12
+          },
+          "alternating_touchdowns": 23,
+          "touchdown_events": [
+            {
+              "t_s": 0.18,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.38,
+              "foot": "left"
+            },
+            {
+              "t_s": 0.6,
+              "foot": "right"
+            },
+            {
+              "t_s": 0.82,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.02,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.22,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.44,
+              "foot": "right"
+            },
+            {
+              "t_s": 1.66,
+              "foot": "left"
+            },
+            {
+              "t_s": 1.88,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.08,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.28,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.48,
+              "foot": "left"
+            },
+            {
+              "t_s": 2.72,
+              "foot": "right"
+            },
+            {
+              "t_s": 2.92,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.12,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.32,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.52,
+              "foot": "right"
+            },
+            {
+              "t_s": 3.72,
+              "foot": "left"
+            },
+            {
+              "t_s": 3.94,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.14,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.36,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.56,
+              "foot": "left"
+            },
+            {
+              "t_s": 4.76,
+              "foot": "right"
+            },
+            {
+              "t_s": 4.98,
+              "foot": "left"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "failures": {}
+}

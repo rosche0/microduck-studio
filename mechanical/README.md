@@ -2,7 +2,7 @@
 
 `mechanical/reference/Microduck-Alpha-riferimento.FCStd` è il modello FreeCAD di studio. Contiene le 70 istanze di mesh del gemello pubblico, con la gerarchia di parti e gli assi ricavati dal MJCF. Nel gruppo del giunto, la proprietà `Angle` muove la catena entro i limiti dichiarati. Le parti conservano i riferimenti alle STL. Cambiare gli angoli in FreeCAD permette di ispezionare la posa e le clearance visive.
 
-Apri **Apri-CAD.cmd** dalla cartella del progetto. Sul Victus il launcher trova FreeCAD 1.1.4 portatile. La versione con mandibola mobile si apre con `Apri-CAD.cmd becco` oppure aprendo `reference/jaw/Microduck-Becco-ricostruito.FCStd` in FreeCAD.
+Apri **Apri-CAD.cmd** dalla cartella del progetto. Sul Victus il launcher trova FreeCAD 1.1.4 portatile e carica `reference/home250/Microduck-Alpha-riferimento-HOME250.FCStd` se presente. Passa `pollen` per il riferimento Alpha nella posa Pollen e `becco` per l'assieme a mandibola mobile, disponibile anche in `reference/home250-becco`. [Misure e rigenerazione della posa a 250 mm](../documentation/correzioni-home-marcia.md)
 
 Il generatore verifica il trasferimento delle coordinate in millimetri, riapre il file FreeCAD e misura un comando di 5° sul collo. I file STEP/stl nella stessa cartella sono esportazioni di riferimento di mesh chiuse che hanno superato la verifica di volume e solidità al reimport. Le superfici conservano la tassellazione delle mesh sorgenti. I parametri di posizionamento sono nativi FreeCAD. Gli spessori, gli accoppiamenti e le tolleranze di produzione richiedono riscontri sul robot.
 

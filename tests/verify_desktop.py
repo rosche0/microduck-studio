@@ -8,6 +8,7 @@ import time
 from PySide6.QtWidgets import QApplication
 
 from desktop.main import Studio
+from simulation.verify_gait import LIMITS, WALK_S
 
 
 def poll(app, seconds) -> None:
@@ -15,6 +16,17 @@ def poll(app, seconds) -> None:
     while time.perf_counter() < end:
         app.processEvents()
         time.sleep(0.005)
+
+
+def measure_walk(app, studio) -> float:
+    start = studio.twin.state()
+    deadline = time.perf_counter() + 30.0
+    while studio.twin.data.time < start["time_s"] + WALK_S - 1e-8:
+        assert studio.running and time.perf_counter() < deadline
+        poll(app, 0.02)
+    studio.play_button.click()
+    end = studio.twin.state()
+    return (end["xyz_m"][0] - start["xyz_m"][0]) / (end["time_s"] - start["time_s"])
 
 
 def main() -> None:
@@ -31,18 +43,30 @@ def main() -> None:
         app.processEvents()
         studio.update_loop()
         assert abs(studio.twin.measure()["aabb_size_m"][2] - 0.250) < 1e-5
-        origin = studio.twin.state()["xyz_m"][0]
         studio.start_recording(out / "telemetria-ui.csv")
         studio.walk_button.click()
-        poll(app, 4)
-        studio.play_button.click()
-        assert studio.twin.state()["xyz_m"][0] - origin > 0.1
+        fast = measure_walk(app, studio)
+        assert abs(fast - 0.25) < LIMITS["absolute_speed_error_mps"], fast
         studio.stop_recording()
         with (out / "telemetria-ui.csv").open(encoding="utf-8") as stream:
             samples = list(csv.DictReader(stream))
-        assert len(samples) > 100
+        assert len(samples) >= 250
+        assert all(float(row["requested_vx_mps"]) == 0.25 for row in samples)
+        assert max(float(row["policy_vx_mps"]) for row in samples) > 0.4
         assert float(samples[-1]["positive_mechanical_work_j"]) > 0
         studio.grab().save(str(out / "studio.png"))
+
+        studio.reset()
+        assert not studio.running and abs(studio.twin.measure()["aabb_size_m"][2] - 0.250) < 1e-5
+        studio.start_recording(out / "telemetria-ui-015.csv")
+        studio.axes[0].setValue(0.15)
+        studio.play_button.click()
+        slow = measure_walk(app, studio)
+        assert abs(slow - 0.15) < LIMITS["absolute_speed_error_mps"], slow
+        studio.halt_button.click()
+        studio.step_button.click()
+        assert studio.twin.state()["policy_twist"] == [0, 0, 0]
+        studio.stop_recording()
 
         studio.navigate("Meccanica")
         qpos = studio.twin.data.qpos.copy()
@@ -98,7 +122,8 @@ def main() -> None:
             (out / "ppo-ui.log").write_text(studio.training.log.toPlainText(), encoding="utf-8")
             assert studio.training.status.text() == "Prova PPO completata", studio.training.status.text()
             studio.grab().save(str(out / "addestramento.png"))
-        print(f"Interfaccia verificata. {len(samples)} campioni di telemetria, viewport, becco, sensori e arresto.")
+        print(f"Interfaccia verificata. Avanzamento {slow:.4f} m/s a 0.15 e {fast:.4f} m/s a 0.25 m/s. "
+              f"{len(samples)} campioni, viewport, becco, sensori e arresto.")
     finally:
         studio.close()
 

@@ -40,7 +40,7 @@ def main() -> None:
     report = {}
     for label, session in (("v10", reference), ("v8", v8)):
         bank.sessions[bank.walk] = session
-        twin = Twin(bank=bank)
+        twin = Twin(bank=bank, forward_tracking=False)
         report[label] = {name: locomotion(twin, command, None, name) for name, command in COMMANDS.items()}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")

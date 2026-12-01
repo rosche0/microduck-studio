@@ -431,6 +431,7 @@ class Studio(QMainWindow):
                 *state["velocity_trunk_mps"], state["upright"], state["contacts"],
                 state["positive_mechanical_work_j"], state["negative_mechanical_work_j"],
                 *state["joint_rad"], *state["joint_rad_s"], *state["torque_nm"],
+                *state["requested_twist"], *state["policy_twist"],
             ])
 
     def toggle_record(self) -> None:
@@ -453,6 +454,8 @@ class Studio(QMainWindow):
             "com_z_m", "vx_mps", "vy_mps", "vz_mps", "upright", "contacts",
             "positive_mechanical_work_j", "negative_mechanical_work_j",
             *(f"{name}_{unit}" for unit in ("rad", "rad_s", "Nm") for name in self.twin.motor_names),
+            "requested_vx_mps", "requested_vy_mps", "requested_yaw_rad_s",
+            "policy_vx_mps", "policy_vy_mps", "policy_yaw_rad_s",
         ])
         self.record_toggle.setText("Termina registrazione")
         self.record_status.setText(str(path))

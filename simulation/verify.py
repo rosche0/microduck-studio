@@ -163,7 +163,7 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     verify()
     bank = PolicyBank()
-    flat = Twin(bank=bank)
+    flat = Twin(bank=bank, forward_tracking=False)
     result = {
         "context": {
             "platform": platform.platform(),
@@ -173,6 +173,8 @@ def main() -> None:
             "control_hz": CONTROL_HZ,
             "sources": {name: item["revision"] for name, item in LOCK.items()},
             "trial_data": "simulation",
+            "controller": "official policy with raw joystick commands",
+            "home_pose": "pollen",
         },
         "geometry_home": flat.measure(),
         "kinematics": kinematics(flat),
@@ -196,9 +198,9 @@ def main() -> None:
         ("walk_015", flat, (0.15, 0.0, 0.0)),
         ("walk_025", flat, (0.25, 0.0, 0.0)),
         ("turn", flat, (0.0, 0.0, 1.0)),
-        ("delay_1_tick", Twin(delay_ticks=1, bank=bank), (0.25, 0.0, 0.0)),
-        ("lower_bam_voltage", Twin(voltage=6.5, bank=bank), (0.25, 0.0, 0.0)),
-        ("backlash_encoder", Twin(encoder_backlash=True, bank=bank), (0.25, 0.0, 0.0)),
+        ("delay_1_tick", Twin(delay_ticks=1, bank=bank, forward_tracking=False), (0.25, 0.0, 0.0)),
+        ("lower_bam_voltage", Twin(voltage=6.5, bank=bank, forward_tracking=False), (0.25, 0.0, 0.0)),
+        ("backlash_encoder", Twin(encoder_backlash=True, bank=bank, forward_tracking=False), (0.25, 0.0, 0.0)),
         ("apartment", Twin("appartamento", bank=bank), (0.25, 0.0, 0.0)),
         ("roller", Twin("roller", bank=bank), (0.55, 0.0, 0.0)),
     ]
@@ -234,13 +236,13 @@ def main() -> None:
     depths, flags = apartment.tof.frame(apartment.data)
     result["sensors"] = {"tof_samples_mm": depths, "tof_status": flags, "imu": apartment.imu()}
     flat.reset()
-    jaw = Twin("becco", bank=bank)
+    jaw = Twin("becco", bank=bank, forward_tracking=False)
     result["mouth_reconstruction"] = mouth_motion(flat, jaw, rows)
     result["collision_sweeps"] = {
         "full_contact_reference": sweep_collisions(Twin("contatti", bank=bank)),
         "jaw_reconstruction": sweep_collisions(jaw),
     }
-    # Acceptance uses the declared command, preserving the low-speed failure.
+    # These are the upstream reference gates. Studio's acceptance is in verify_gait and verify_home.
     metrics = result["movement"]
     kit = (0.14, 0.25)
     _, width, height = result["geometry_home"]["aabb_size_m"]

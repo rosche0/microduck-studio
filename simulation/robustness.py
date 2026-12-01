@@ -30,7 +30,7 @@ def main() -> None:
         sag = float(rng.uniform(*upstream.BAM_VIN_DROP_GAIN_RANGE))
         friction = float(rng.uniform(0.7, 1.3))
         latency = int(rng.integers(0, 3))
-        twin = Twin(bank=bank, voltage=voltage, sag=sag, delay_ticks=latency)
+        twin = Twin(bank=bank, voltage=voltage, sag=sag, delay_ticks=latency, forward_tracking=False)
         for geom in ("floor", "left_foot_collision", "right_foot_collision"):
             twin.model.geom(geom).friction[0] = friction
         movement = locomotion(twin, (0.25, 0.0, 0.0), None, str(seed))

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 · 1 dicembre 2026
+
+- HOME a 250 mm in Studio e negli assiemi FreeCAD Alpha e Becco. La verifica misura anche la postura di equilibrio dopo l'avvio.
+- Feedback di velocità e direzione per la marcia rettilinea di VelStand nelle scene Piano e Becco.
+- Collaudo a 0,15 e 0,25 m/s con distanza percorsa, appoggi dei piedi e 12 configurazioni di validazione. Telemetria dei comandi richiesti e applicati.
+
 ## 0.1.1 · 1 dicembre 2026
 
 - Sweep riproducibile di sensibilità della marcia su 12 semi, con latenza, attrito e parametri BAM.

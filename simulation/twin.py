@@ -1,7 +1,7 @@
 """MuJoCo reference twin with original meshes, policies and the BAM M6 actuator."""
 
 from collections import deque
-from math import cos, sin, tau
+from math import atan2, cos, sin, tau
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -12,6 +12,7 @@ import numpy as np
 
 from models.sources import SCENES
 from mechanical.home_pose import home_250
+from simulation.forward_tracking import TRACKING_SCENES, ForwardTracker
 from simulation.jaw import MOUTH_RANGE, model_with_mouth
 from simulation.policies import CONTROL_HZ, PolicyBank
 from simulation.upstream import inference, runtime
@@ -69,7 +70,7 @@ def _store_derived(target: Path, payload: bytes) -> None:
 class Twin:
     def __init__(self, scene: str = "piano", *, voltage: float = 7.4, sag: float = 0.1,
                  delay_ticks: int = 0, encoder_backlash: bool = False, bank: PolicyBank | None = None,
-                 home_pose: str = "pollen"):
+                 home_pose: str = "pollen", forward_tracking: bool = True):
         upstream = inference()
         if not (upstream.BAM_VIN_RANGE[0] <= voltage <= upstream.BAM_VIN_RANGE[1]):
             raise ValueError("Tensione fuori dal dominio BAM utilizzato nel training")
@@ -83,6 +84,7 @@ class Twin:
         self.spawn_pose = None
         self.bank = bank or PolicyBank()
         self.gait = "roller" if scene == "roller" else self.bank.walk
+        self.forward_tracker = ForwardTracker() if forward_tracking and scene in TRACKING_SCENES else None
         self.bank.session(self.gait)
         self.voltage = voltage
         self.sag = sag
@@ -152,6 +154,9 @@ class Twin:
                              maxlen=self.delay_ticks + 1)
         self.previous_action = np.zeros_like(self.home, dtype=np.float32)
         self.twist = np.zeros(3)
+        self.last_policy_twist = np.zeros(3, dtype=np.float32)
+        if self.forward_tracker is not None:
+            self.forward_tracker.reset()
         self.head = np.zeros(4)
         self.mouth_target = 0.0
         self.policy = self.gait
@@ -173,6 +178,8 @@ class Twin:
             raise ValueError("Comando twist/testa fuori contratto")
         forward = 0.6 if self.scene_name == "roller" else 0.3
         self.twist[:] = np.clip(velocity, (-forward, -0.3, -1.5), (forward, 0.3, 1.5))
+        if self.forward_tracker is not None and not self.forward_tracker.accepts(self.twist):
+            self.forward_tracker.reset()
         caps = np.array([1.1, 1.1, 1.4, 0.31])
         self.head[:] = np.clip(pose, -caps, caps)
 
@@ -186,6 +193,9 @@ class Twin:
     def cut_torque(self) -> None:
         self.torque = False
         self.data.ctrl[:] = 0
+        self.last_policy_twist[:] = 0.0
+        if self.forward_tracker is not None:
+            self.forward_tracker.reset()
 
     def trigger(self, name: str) -> None:
         entry = self.bank.metadata[name]
@@ -199,6 +209,8 @@ class Twin:
         self.policy = name
         self.event_started = self.data.time
         self.twist[:] = 0.0
+        if self.forward_tracker is not None:
+            self.forward_tracker.reset()
         self.release_after = None
         if entry["kind"] == "scripted":
             self.sitting = not self.sitting
@@ -220,7 +232,7 @@ class Twin:
         self.data.qvel[velocity:velocity+6] = 0.0
         mj.mj_forward(self.model, self.data)
 
-    def encoded_command(self) -> np.ndarray:
+    def encoded_command(self, *, track_forward: bool = False) -> np.ndarray:
         entry = self.bank.metadata[self.policy]
         age = self.data.time - self.event_started
         duration = self.release_after if self.release_after is not None else entry.get("duration_s")
@@ -239,6 +251,13 @@ class Twin:
         if encoding.get("encoding") == "phase":
             phase = min(age / encoding["period_s"], encoding["end_phase"])
             twist[:] = [cos(tau * phase), sin(tau * phase), 0.0]
+        if track_forward and self.forward_tracker is not None and self.policy == self.gait:
+            rotation = self.data.xmat[self.trunk].reshape(3, 3)
+            twist = self.forward_tracker.update(
+                twist, self.data.xpos[self.trunk, :2], self.data.qvel[self.root_v:self.root_v+2],
+                atan2(rotation[1, 0], rotation[0, 0]), self.data.sensor("imu_ang_vel").data[2],
+                rotation[2, 2],
+            )
         return np.r_[twist, head, np.zeros(6)]
 
     def encoders(self) -> tuple[np.ndarray, np.ndarray]:
@@ -249,19 +268,21 @@ class Twin:
             velocity += self.data.qvel[self.passive_v]
         return position, velocity
 
-    def observation(self) -> np.ndarray:
+    def observation(self, command: np.ndarray | None = None) -> np.ndarray:
         position, velocity = self.encoders()
         rotation = self.data.xmat[self.trunk].reshape(3, 3)
         gyro = self.data.sensor("imu_ang_vel").data
         return np.concatenate(
             (gyro, -rotation[2], position - self.home, velocity, self.previous_action,
-             self.encoded_command()), dtype=np.float32,
+             self.encoded_command() if command is None else command), dtype=np.float32,
         )
 
     def step(self) -> None:
         if self.torque:
-            observation = self.observation()
+            command = self.encoded_command(track_forward=True)
+            observation = self.observation(command)
             self.previous_action = self.bank.action(self.policy, observation)
+            self.last_policy_twist[:] = command[:3]
             scale = self.bank.metadata[self.policy].get("action_scale", 1.0)
             target = np.clip(self.home + self.previous_action * scale, self.ranges[:, 0], self.ranges[:, 1])
             self.history.append(target)
@@ -342,6 +363,8 @@ class Twin:
         return {
             "time_s": float(self.data.time),
             "policy": self.policy,
+            "requested_twist": self.twist.tolist(),
+            "policy_twist": self.last_policy_twist.tolist(),
             "xyz_m": root.tolist(),
             "center_of_mass_m": self.data.subtree_com[self.trunk].tolist(),
             "mouth_tip_height_m": float(self.data.site("mouth_tip").xpos[2]),

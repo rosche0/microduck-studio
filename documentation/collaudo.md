@@ -2,6 +2,8 @@
 
 Prove del 1 dicembre 2026 su HP Victus, Intel Core i5-12450H, 32 GB RAM e NVIDIA RTX 4050 Laptop da 6 GB. Fisica CPU nativa Windows 11 e stack ufficiale Linux su WSL2. Tutti i risultati quantitativi del robot sono misure di simulazione.
 
+Questo collaudo documenta la posa e i comandi del riferimento Alpha. Le misure di HOME e marcia dello Studio v0.1.2 sono in [Verifica della HOME e della marcia](correzioni-home-marcia.md).
+
 ## Metrologia e modello
 
 | Misura | Modello pubblico, posa HOME | Riferimento |

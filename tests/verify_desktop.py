@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+from math import degrees
 from pathlib import Path
 import time
 
@@ -44,6 +45,8 @@ def main() -> None:
         app.processEvents()
         studio.update_loop()
         assert abs(studio.twin.measure()["aabb_size_m"][2] - 0.250) < 1e-5
+        assert studio.twin.scene_name == "becco" and len(studio.twin.motor_names) == 15
+        assert studio.beak.isVisible()
         studio.start_recording(out / "telemetria-ui.csv")
         studio.walk_button.click()
         fast = measure_walk(app, studio)
@@ -108,11 +111,24 @@ def main() -> None:
         studio.scene_box.setCurrentIndex(studio.scene_box.findData("becco"))
         assert studio.twin.scene_name == "becco"
         assert studio.beak.isVisible()
+        studio.skill_selector.setCurrentIndex(studio.skill_selector.findData("alpha_ground_pick"))
+        studio.skill_button.click()
+        jaw = studio.twin.motor_names.index("mouth")
+        largest = -180.0
+        deadline = time.perf_counter() + 30
+        while studio.twin.data.time < 3.40:
+            assert studio.running and time.perf_counter() < deadline
+            poll(app, 0.012)
+            largest = max(largest, degrees(studio.twin.state()["joint_rad"][jaw]))
+        studio.play_button.click()
+        assert largest >= 24 and degrees(studio.twin.state()["joint_rad"][jaw]) < -3
+        assert studio.twin.policy == studio.twin.gait
+        studio.grab().save(str(out / "ground-pick.png"))
         studio.beak.setValue(100)
         studio.play_button.click()
         poll(app, 2)
         studio.play_button.click()
-        assert studio.twin.state()["joint_rad"][9] > 0.46
+        assert studio.twin.state()["joint_rad"][jaw] > 0.46
         studio.grab().save(str(out / "becco.png"))
         studio.cut_torque()
         studio.step_once()
@@ -133,7 +149,7 @@ def main() -> None:
             assert studio.training.status.text() == "Prova PPO completata", studio.training.status.text()
             studio.grab().save(str(out / "addestramento.png"))
         print(f"Interfaccia verificata. Avanzamento {slow:.4f} m/s a 0.15 e {fast:.4f} m/s a 0.25 m/s. "
-              f"{len(samples)} campioni, viewport, becco, sensori e arresto.")
+              f"{len(samples)} campioni. Apertura in presa {largest:.2f}°, viewport, sensori e arresto.")
     finally:
         studio.close()
 

@@ -14,6 +14,12 @@ JAW_MASS_KG = 0.015
 STL_FACET = np.dtype([("normal", "<f4", (3,)), ("vertices", "<f4", (3, 3)), ("attribute", "<u2")])
 
 
+def ground_pick_target(phase: float) -> float:
+    # Studio coordinates the independent servo around the Pollen policy's lowest reach.
+    return float(np.interp(phase, [0.0, 0.15, 0.32, 0.40],
+                           [MOUTH_RANGE[0], MOUTH_RANGE[1], MOUTH_RANGE[1], MOUTH_RANGE[0]]))
+
+
 def _vector(value: str) -> np.ndarray:
     return np.fromstring(value, sep=" ", dtype=float)
 

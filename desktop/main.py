@@ -72,7 +72,7 @@ class Studio(QMainWindow):
         self.viewport = Viewport()
         self.setCentralWidget(self.layout_shell())
         self.environment_parameters = self.environment.values()
-        self.load_scene("piano")
+        self.load_scene(self.scene_box.currentData())
         self.navigate(self.page)
         self.timer = QTimer(self)
         self.timer.setTimerType(Qt.TimerType.PreciseTimer)
@@ -204,6 +204,7 @@ class Studio(QMainWindow):
         self.scene_box = QComboBox()
         for key in SCENE_FILES:
             self.scene_box.addItem(SCENE_LABELS[key], key)
+        self.scene_box.setCurrentIndex(self.scene_box.findData("becco"))
         self.scene_box.currentIndexChanged.connect(lambda _: self.change_scene())
         world_layout.addWidget(self.scene_box)
         execution = QHBoxLayout()
@@ -228,6 +229,7 @@ class Studio(QMainWindow):
         form.addRow("Rotazione testa", self.head_yaw)
         self.beak = decimal(0, 100, 5, " %", 0)
         self.beak.valueChanged.connect(self.update_mouth)
+        self.beak.setToolTip("Controllo manuale. Durante Presa a terra, Studio coordina il servo con il movimento del corpo.")
         form.addRow("Apertura becco", self.beak)
         drive_layout.addLayout(form)
         self.walk_button = button("Cammina", self.walk)
@@ -490,7 +492,11 @@ class Studio(QMainWindow):
     def run_skill(self) -> None:
         try:
             self.zero_inputs()
-            self.twin.trigger(self.skill_selector.currentData())
+            skill = self.skill_selector.currentData()
+            self.twin.trigger(skill)
+            if skill == "alpha_ground_pick" and self.twin.mouth_slot is not None:
+                with QSignalBlocker(self.beak):
+                    self.beak.setValue(0)
         except (ValueError, KeyError) as exc:
             self.show_message(exc)
         else:
@@ -621,10 +627,11 @@ class Studio(QMainWindow):
                     self.live.setText("Posa di ispezione · modifiche isolate dalla dinamica")
                 else:
                     state = self.twin.state()
+                    mouth = f" · Becco {degrees(self.twin.data.joint('mouth').qpos[0]):.1f}°" if self.twin.mouth_slot is not None else ""
                     self.live.setText(
                         f"{state['policy']}    {state['time_s']:.2f} s    "
                         f"Z {state['xyz_m'][2]:.3f} m    {state['contacts']} contatti    "
-                        f"Lavoro + {state['positive_mechanical_work_j']:.2f} J"
+                        f"Lavoro + {state['positive_mechanical_work_j']:.2f} J{mouth}"
                     )
         except (RuntimeError, ValueError, OSError, FloatingPointError) as exc:
             self.on_error(exc)

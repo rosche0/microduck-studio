@@ -1,0 +1,42 @@
+{
+  "initial_mouth_deg": -2.755595850387844,
+  "maximum_opening": {
+    "time_s": 1.2999999999999725,
+    "policy": "alpha_ground_pick",
+    "mouth_deg": 27.915703608977015,
+    "torque_nm": 0.019808409003543855,
+    "tip_z_mm": 21.204221320737958,
+    "upright": 0.8111479929665656
+  },
+  "lowest_reach": {
+    "time_s": 1.3799999999999708,
+    "policy": "alpha_ground_pick",
+    "mouth_deg": 27.030943732264134,
+    "torque_nm": -0.03333647521988755,
+    "tip_z_mm": 21.08254382225845,
+    "upright": 0.8119348125494793
+  },
+  "policy_return": {
+    "time_s": 2.81999999999994,
+    "policy": "velstand",
+    "mouth_deg": -4.303199668116301,
+    "torque_nm": -0.00666961255492182,
+    "tip_z_mm": 207.6808319480694,
+    "upright": 0.9941214549267822
+  },
+  "final": {
+    "time_s": 3.9999999999999147,
+    "policy": "velstand",
+    "mouth_deg": -4.306094112952903,
+    "torque_nm": -0.006657759487570858,
+    "tip_z_mm": 201.97714568285014,
+    "upright": 0.999443121079133
+  },
+  "max_abs_mouth_torque_nm": 0.035907668554684954,
+  "gates": {
+    "opens_during_pick": true,
+    "opens_before_lowest_reach": true,
+    "closes_before_handoff": true,
+    "near_floor_and_recovers": true
+  }
+}

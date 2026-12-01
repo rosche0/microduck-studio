@@ -30,6 +30,8 @@ jobs:
         run: python -m simulation.verify_gait
       - name: Manovre direzionali Studio
         run: python -m simulation.verify_maneuvers
+      - name: Presa a terra con becco articolato
+        run: python -m simulation.verify_pick
       - name: Distinta e costi
         run: python -m manufacturing.bom
       - uses: actions/upload-artifact@v4

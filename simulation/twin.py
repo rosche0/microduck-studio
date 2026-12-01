@@ -13,7 +13,7 @@ import numpy as np
 from models.sources import SCENES
 from mechanical.home_pose import home_250
 from simulation.forward_tracking import TRACKING_SCENES, ForwardTracker
-from simulation.jaw import MOUTH_RANGE, model_with_mouth
+from simulation.jaw import MOUTH_RANGE, ground_pick_target, model_with_mouth
 from simulation.maneuver_tracking import ManeuverTracker
 from simulation.policies import CONTROL_HZ, PolicyBank
 from simulation.upstream import inference, runtime
@@ -215,6 +215,8 @@ class Twin:
         self.policy = name
         self.event_started = self.data.time
         self.twist[:] = 0.0
+        if name == "alpha_ground_pick" and self.mouth_slot is not None:
+            self.mouth_target = float(MOUTH_RANGE[0])
         if self.forward_tracker is not None:
             self.forward_tracker.reset()
             self.maneuver_tracker.reset()
@@ -296,7 +298,11 @@ class Twin:
             self.history.append(target)
             self.bam.q_target[self.policy_slots] = self.history[0][self.target_order]
             if self.mouth_slot is not None:
-                self.bam.q_target[self.mouth_slot] = self.mouth_target
+                mouth_target = self.mouth_target
+                if self.policy == "alpha_ground_pick":
+                    period = self.bank.metadata[self.policy]["command"]["period_s"]
+                    mouth_target = ground_pick_target((self.data.time - self.event_started) / period)
+                self.bam.q_target[self.mouth_slot] = mouth_target
         for _ in range(SUBSTEPS):
             if self.torque:
                 self._update_bam()

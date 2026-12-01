@@ -1,0 +1,174 @@
+{
+  "v10": {
+    "idle": {
+      "command": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        -0.0009552739431234469,
+        0.0007784509609010835,
+        0.00019936150003149744
+      ],
+      "average_forward_mps": -0.0001910547886246894,
+      "heading_change_deg": -1.2755287710509187,
+      "minimum_height_m": 0.11545763596386532,
+      "maximum_height_m": 0.11574966946635659,
+      "minimum_upright": 0.9993750834903448,
+      "peak_absolute_torque_nm": 0.14954199151788566,
+      "positive_mechanical_work_j": 0.00483440089238887,
+      "negative_mechanical_work_j": -0.003403901163540224,
+      "real_time_factor_headless": 19.247262654244086
+    },
+    "forward_015": {
+      "command": [
+        0.15,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.0053536965906249385,
+        -7.29839586585359e-05,
+        -0.0005696683544704068
+      ],
+      "average_forward_mps": 0.0010707393181249877,
+      "heading_change_deg": -1.0102488104537146,
+      "minimum_height_m": 0.1149348189306404,
+      "maximum_height_m": 0.11549080237596973,
+      "minimum_upright": 0.9990915441167475,
+      "peak_absolute_torque_nm": 0.17706267455480043,
+      "positive_mechanical_work_j": 0.008008924811761815,
+      "negative_mechanical_work_j": -0.0031157925144944063,
+      "real_time_factor_headless": 20.777916897410254
+    },
+    "forward_025": {
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.463504464229867,
+        0.02858056185507503,
+        -0.0017200193820158666
+      ],
+      "average_forward_mps": 0.09270089284597341,
+      "heading_change_deg": -1.8607174607208037,
+      "minimum_height_m": 0.11325422868595979,
+      "maximum_height_m": 0.1179454768866691,
+      "minimum_upright": 0.998210043820889,
+      "peak_absolute_torque_nm": 0.526714283804414,
+      "positive_mechanical_work_j": 5.196860986216145,
+      "negative_mechanical_work_j": -0.8988006863549258,
+      "real_time_factor_headless": 23.45024374185011
+    },
+    "turn": {
+      "command": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "distance_m": [
+        0.00024907392274600097,
+        0.003271357854349286,
+        -0.0009731230581063316
+      ],
+      "average_forward_mps": 4.981478454920019e-05,
+      "heading_change_deg": 8.470414563517489,
+      "minimum_height_m": 0.11450128218500964,
+      "maximum_height_m": 0.11553524199640373,
+      "minimum_upright": 0.9991312326738934,
+      "peak_absolute_torque_nm": 0.24752299766021477,
+      "positive_mechanical_work_j": 0.02725990839995227,
+      "negative_mechanical_work_j": -0.006417248075752925,
+      "real_time_factor_headless": 20.333278704505652
+    }
+  },
+  "v8": {
+    "idle": {
+      "command": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        -0.0007586666675137316,
+        0.0010907510422189888,
+        4.4084562606613864e-05
+      ],
+      "average_forward_mps": -0.00015173333350274634,
+      "heading_change_deg": 1.1330887725678995,
+      "minimum_height_m": 0.1152604178195214,
+      "maximum_height_m": 0.11541488897708424,
+      "minimum_upright": 0.9996436096517288,
+      "peak_absolute_torque_nm": 0.11061105559667415,
+      "positive_mechanical_work_j": 0.0017523183452363917,
+      "negative_mechanical_work_j": -0.001392110035440831,
+      "real_time_factor_headless": 17.500532016101914
+    },
+    "forward_015": {
+      "command": [
+        0.15,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.005527795847246933,
+        0.00014693134839040156,
+        -0.0012997523648824172
+      ],
+      "average_forward_mps": 0.0011055591694493865,
+      "heading_change_deg": -0.8640080424982873,
+      "minimum_height_m": 0.11399288509041029,
+      "maximum_height_m": 0.11531897094758138,
+      "minimum_upright": 0.9993579727487296,
+      "peak_absolute_torque_nm": 0.1790810794048001,
+      "positive_mechanical_work_j": 0.0108545577731184,
+      "negative_mechanical_work_j": -0.005561442840506977,
+      "real_time_factor_headless": 19.485383234589566
+    },
+    "forward_025": {
+      "command": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "distance_m": [
+        0.43673835205773015,
+        -0.0694146834313423,
+        0.0005133048276953905
+      ],
+      "average_forward_mps": 0.08734767041154604,
+      "heading_change_deg": -20.43292690628621,
+      "minimum_height_m": 0.11297160294177416,
+      "maximum_height_m": 0.11878648059992253,
+      "minimum_upright": 0.9978836612319385,
+      "peak_absolute_torque_nm": 0.5187642011667162,
+      "positive_mechanical_work_j": 5.414266050324261,
+      "negative_mechanical_work_j": -0.8866106845447987,
+      "real_time_factor_headless": 14.690582543268276
+    },
+    "turn": {
+      "command": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "distance_m": [
+        -0.008018411190975818,
+        0.01652586765291182,
+        0.0010085667964934847
+      ],
+      "average_forward_mps": -0.0016036822381951636,
+      "heading_change_deg": 255.55374186417598,
+      "minimum_height_m": 0.11349449358493714,
+      "maximum_height_m": 0.12000155844906836,
+      "minimum_upright": 0.9972698653582153,
+      "peak_absolute_torque_nm": 0.40157161601862856,
+      "positive_mechanical_work_j": 4.838704938745789,
+      "negative_mechanical_work_j": -0.615662339804995,
+      "real_time_factor_headless": 16.306074143056804
+    }
+  }
+}

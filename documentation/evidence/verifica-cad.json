@@ -1,0 +1,40 @@
+{
+  "bounds_mm": [
+    [
+      -47.50261136699166,
+      -71.02843924027209,
+      7.81763826783282
+    ],
+    [
+      75.18740633320357,
+      71.02843924027215,
+      279.43343258839917
+    ]
+  ],
+  "max_abs_difference_mm": 1.549721176274943e-06,
+  "neck_command_delta_deg": 4.999999999999906,
+  "visual_parts": 70,
+  "unique_meshes": 38,
+  "step_roundtrip": {
+    "motor_support": {
+      "triangles_source": 3616,
+      "volume_mm3": 7515.134469293086
+    },
+    "power_support": {
+      "triangles_source": 12832,
+      "volume_mm3": 10493.92812463324
+    },
+    "banana_pcb_locker": {
+      "triangles_source": 1388,
+      "volume_mm3": 459.6501952357926
+    },
+    "ankle_left": {
+      "triangles_source": 4978,
+      "volume_mm3": 7877.825563093241
+    },
+    "ankle_right": {
+      "triangles_source": 4976,
+      "volume_mm3": 7877.811924354558
+    }
+  }
+}

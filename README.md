@@ -13,7 +13,7 @@ Apri **Apri-Microduck.cmd**. L'ambiente Python e le risorse ufficiali sono già 
 - **Becco ricostruito**. Seleziona l'ambiente dedicato per aprire o chiudere la mandibola con un quindicesimo attuatore. Il riferimento Alpha resta disponibile nell'ambiente **Piano · backlash**.
 - **Sensori** e **Telemetria**. Ispeziona camera, ToF, IMU e tracce del controller. Il CSV registra a 50 Hz la velocità misurata, il comando richiesto e l'ingresso effettivo della policy.
 - **Addestramento**. Avvia la prova PPO locale oppure passa i parametri del task allo script mjlab. Checkpoint e file TensorBoard restano nella distro `Microduck-Ubuntu`.
-- **Assistente**. Installa i modelli dalla pagina per accedere a conversazione, sintesi, riconoscimento vocale e analisi della camera. [Uso, riproduzione delle prove e licenze](ai/README.md)
+- **Assistente**. Installa i modelli per i comandi vocali italiani e l'analisi della camera. Studio risponde con i versi originali del Microduck. [Uso, riproduzione delle prove e licenze](ai/README.md)
 
 ## Riproduzione delle prove
 

@@ -1,4 +1,4 @@
-"""Local Italian speech recognition, synthesis and PortAudio I/O."""
+"""Local Italian speech recognition and PortAudio I/O."""
 
 from dataclasses import dataclass
 from io import BytesIO
@@ -11,7 +11,6 @@ import numpy as np
 from models.assistant_assets import ASSETS
 
 
-VOICE = "it_IT-paola-medium.onnx"
 MAX_INPUT_BYTES = 32 * 1024 * 1024
 MAX_INPUT_SECONDS = 45
 
@@ -25,7 +24,6 @@ class Transcript:
 class Voice:
     def __init__(self) -> None:
         self.recognizer = None
-        self.synthesizer = None
 
     def transcribe(self, audio: Path | bytes) -> Transcript:
         from faster_whisper import WhisperModel
@@ -45,19 +43,6 @@ class Voice:
             vad_filter=True, vad_parameters={"min_speech_duration_ms": 150, "speech_pad_ms": 240},
         )
         return Transcript(" ".join(segment.text.strip() for segment in segments).strip(), seconds)
-
-    def synthesize(self, text: str) -> bytes:
-        from piper import PiperVoice
-
-        if not text.strip() or len(text) > 1600:
-            raise ValueError("La sintesi accetta da 1 a 1600 caratteri.")
-        if self.synthesizer is None:
-            self.synthesizer = PiperVoice.load(ASSETS / "piper" / VOICE)
-        data = BytesIO()
-        with wave.open(data, "wb") as stream:
-            self.synthesizer.synthesize_wav(text, stream)
-        return data.getvalue()
-
 
 def decode_pcm(audio: Path | bytes) -> np.ndarray:
     import av

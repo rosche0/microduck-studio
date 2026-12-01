@@ -31,7 +31,7 @@ PAGES = {
     "Addestramento": (3, "Task ufficiali Microduck RL · CUDA via WSL2"),
     "Elettronica": (4, "Distinta di riferimento e revisione della scheda HAT pubblica"),
     "Diagnostica": (4, "Risultati riproducibili e tracciabilità delle fonti"),
-    "Assistente": (5, "Conversazione, voce e visione con modelli locali"),
+    "Assistente": (5, "Comandi vocali, versi Pollen e visione con modelli locali"),
 }
 SCENE_LABELS = {
     "piano": "Piano · backlash", "appartamento": "Appartamento · backlash",
@@ -129,7 +129,7 @@ class Studio(QMainWindow):
         self.stack.addWidget(self.training)
         self.references = References()
         self.stack.addWidget(self.references)
-        self.assistant = AssistantPanel(capture=self.assistant_frame, context=self.assistant_context,
+        self.assistant = AssistantPanel(capture=self.assistant_frame, seated=lambda: self.twin.sitting,
                                         drive=self.assistant_request, stop=self.zero_inputs, parent=self)
         self.stack.addWidget(self.assistant)
         return shell
@@ -396,45 +396,36 @@ class Studio(QMainWindow):
         self.head_yaw.setValue(0)
         self.update_command()
 
-    def assistant_context(self) -> tuple[str, bool]:
-        state = self.twin.state()
-        return (
-            f"Ambiente {SCENE_LABELS[self.twin.scene_name]}. Tempo simulato {state['time_s']:.2f} s. "
-            f"Policy {state['policy']}. Velocità longitudinale del tronco {state['velocity_trunk_mps'][0]:.3f} m/s. "
-            f"Coppia {'attiva' if self.twin.torque else 'disinserita'}.",
-            self.twin.sitting,
-        )
-
     def assistant_frame(self):
         state = self.twin.state()
         scene = self.twin.scene_name
         return self.sensors.capture(self.twin), f"{SCENE_LABELS[scene]} a {state['time_s']:.2f} s", scene == "palla"
 
-    def assistant_request(self, request, armed: bool) -> str:
+    def assistant_request(self, request, armed: bool) -> tuple[bool, str]:
         if request.action == "stop":
             self.assistant.halt()
-            return "Ho azzerato i comandi di movimento."
+            return True, "Comandi azzerati."
         if not armed:
-            return "Abilita i comandi del simulatore per eseguire questa azione."
+            return False, "Abilita i comandi del simulatore per eseguire questa azione."
         self.zero_inputs()
         try:
             status = self.assist_drive.start(request)
         except ValueError as exc:
-            return str(exc)
+            return False, str(exc)
         if status == "mouth_unavailable":
-            return "Seleziona la scena Becco per azionare la mandibola."
+            return False, "Seleziona la scena Becco per azionare la mandibola."
         if status != "accepted":
-            return "Comando bloccato dal controller. Controlla coppia e postura del gemello."
+            return False, "Comando bloccato dal controller. Controlla coppia e postura del gemello."
         if not self.running:
             self.toggle_run()
         if request.action == "mouth":
             with QSignalBlocker(self.beak):
                 self.beak.setValue(100 * dict(request.args)["opening"])
-        return {
-            "move": "Ho richiesto un breve tratto in avanti.",
-            "look": "Ho richiesto una rotazione della testa.",
-            "sit_stand": "Ho avviato il comportamento di seduta o rialzata.",
-            "mouth": "Ho inviato il comando alla mandibola.",
+        return True, {
+            "move": "Marcia richiesta per 1,8 s simulati.",
+            "look": "Rotazione della testa richiesta.",
+            "sit_stand": "Policy di seduta e rialzata avviata.",
+            "mouth": "Comando mandato alla mandibola.",
         }[request.action]
 
     def walk(self) -> None:

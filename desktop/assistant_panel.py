@@ -1,4 +1,4 @@
-"""Assistant, microphone and vision panel backed by real local inference."""
+"""Italian command input, nonverbal feedback and on-device vision."""
 
 from concurrent.futures import ThreadPoolExecutor
 import os
@@ -8,31 +8,33 @@ from threading import Event
 from PySide6.QtCore import QProcess, QTimer, Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
-    QCheckBox, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMessageBox,
+    QCheckBox, QComboBox, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMessageBox,
     QPlainTextEdit, QVBoxLayout, QWidget,
 )
 
-from ai.assistant import Assistant, normalized, request_for, vision_summary
+from ai.assistant import Assistant, HAPPY, LOOK_AROUND, normalized, request_for, vision_summary
 from ai.install import available
-from ai.memory import DEFAULT_PERSONALITY
+from ai.sounds import Cue, emit
 from ai.vision import image_rgb
-from ai.voice import play, record
+from ai.voice import record
 from desktop.viewport import image_from_rgb
 from desktop.widgets import button, card, label
 from models.sources import ROOT
 
 
 class AssistantPanel(QWidget):
-    def __init__(self, *, capture, context, drive, stop, parent=None) -> None:
+    def __init__(self, *, capture, seated, drive, stop, parent=None) -> None:
         super().__init__(parent)
         location = Path(os.environ.get("MICRODUCK_ASSISTANT_DATA", ROOT / ".runtime" / "assistant"))
         self.engine = Assistant(location)
-        self.capture, self.context, self.drive, self.stop = capture, context, drive, stop
+        self.capture, self.seated, self.drive, self.stop = capture, seated, drive, stop
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="microduck-ai")
         self.future = None
         self.recording_stop = None
         self.latest = None
         self.detections = []
+        self.last_cue = None
+        self.last_played_frames = 0
         self.install_process = QProcess(self)
         self.install_process.setWorkingDirectory(str(ROOT))
         self.install_process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
@@ -59,16 +61,16 @@ class AssistantPanel(QWidget):
         bar.addWidget(button("Installa modelli", self.install_models))
         layout.addLayout(bar)
         split = QHBoxLayout()
-        chat, chat_layout = card("Conversazione")
+        chat, chat_layout = card("Comandi e trascrizioni")
         self.history = QPlainTextEdit()
         self.history.setReadOnly(True)
         self.history.setMaximumBlockCount(300)
         for item in self.engine.memory.recent(12):
-            self.add_message("Tu" if item["role"] == "user" else "Microduck", item["content"])
+            self.add_event(item["transcript"], item["cue"])
         chat_layout.addWidget(self.history, 1)
         row = QHBoxLayout()
         self.input = QLineEdit()
-        self.input.setPlaceholderText("Scrivi a Microduck")
+        self.input.setPlaceholderText("Scrivi un comando, per esempio Cammina avanti")
         self.input.setMaxLength(700)
         self.input.returnPressed.connect(self.send)
         row.addWidget(self.input, 1)
@@ -80,15 +82,18 @@ class AssistantPanel(QWidget):
         voice_row.addWidget(self.mic_button)
         self.audio_button = button("Apri audio", self.audio_file)
         voice_row.addWidget(self.audio_button)
-        self.speak = QCheckBox("Leggi le risposte")
-        self.speak.setChecked(True)
-        voice_row.addWidget(self.speak, 1)
+        self.audio_enabled = QCheckBox("Versi attivi")
+        self.audio_enabled.setChecked(True)
+        voice_row.addWidget(self.audio_enabled, 1)
         chat_layout.addLayout(voice_row)
-        profile = QHBoxLayout()
-        profile.addWidget(button("Personalità", self.personality))
-        profile.addWidget(button("Nota da ricordare", self.note))
-        profile.addWidget(button("Cancella chat", self.clear_chat))
-        chat_layout.addLayout(profile)
+        sounds = QHBoxLayout()
+        self.cues = QComboBox()
+        for cue in Cue:
+            self.cues.addItem(cue.value, cue.value)
+        sounds.addWidget(self.cues, 1)
+        sounds.addWidget(button("Ascolta verso", self.audition))
+        sounds.addWidget(button("Cancella comandi", self.clear_commands))
+        chat_layout.addLayout(sounds)
         self.motion = QCheckBox("Abilita i comandi vocali e testuali nel simulatore")
         self.motion.toggled.connect(lambda enabled: None if enabled else self.stop())
         chat_layout.addWidget(self.motion)
@@ -118,8 +123,8 @@ class AssistantPanel(QWidget):
         layout.addLayout(split, 1)
         self.requires_models = (self.audio_button, self.camera_button, self.image_button, self.enroll_button)
 
-    def add_message(self, name: str, text: str) -> None:
-        self.history.appendPlainText(f"{name}\n{text}\n")
+    def add_event(self, text: str, cue: str) -> None:
+        self.history.appendPlainText(f"{text}\n{cue}\n")
 
     @property
     def busy(self) -> bool:
@@ -192,38 +197,37 @@ class AssistantPanel(QWidget):
 
     def receive(self, text: str) -> None:
         if not text:
-            self.status.setText("Voce intelligibile assente nel campione.")
+            self.feedback(Cue.ERROR, "Campione senza voce riconoscibile.")
             return
-        self.add_message("Tu", text)
-        context, seated = self.context()
-        request = request_for(text, seated=seated)
+        request = request_for(text, seated=self.seated())
         phrase = normalized(text)
         if request is not None:
-            result = self.drive(request, self.motion.isChecked())
-            self.engine.memory.append(text, result)
-            self.deliver(result)
-        elif phrase in {"cosa vedi", "che cosa vedi", "descrivi la foto", "descrivi l immagine"}:
-            result = vision_summary(self.detections) if self.latest is not None else "Acquisisci prima un'immagine."
-            self.engine.memory.append(text, result)
-            self.deliver(result)
-        elif self.ready_models:
-            context += " " + (vision_summary(self.detections) if self.latest is not None else "Nessuna immagine acquisita.")
-            self.schedule("Qwen sta rispondendo…", lambda: self.engine.respond(text, context), self.reply)
+            accepted, status = self.drive(request, self.motion.isChecked())
+            self.feedback(Cue.CONFIRM if accepted else Cue.ERROR, status, text)
+        elif phrase in HAPPY:
+            self.feedback(Cue.HAPPY, "Espressione di felicità.", text)
+        elif phrase in LOOK_AROUND and self.ready_models:
+            self.analyze_camera(utterance=text)
         else:
-            self.status.setText("Installa i modelli locali per la conversazione.")
+            self.feedback(Cue.ERROR, "Comando non riconosciuto.", text)
 
-    def reply(self, answer) -> None:
-        details = f"Qwen · {self.engine.dialogue.backend} · {answer.tokens} token"
-        if answer.tokens_per_s:
-            details += f" · {answer.tokens_per_s:.1f} token/s"
-        self.deliver(answer.text, details)
-
-    def deliver(self, answer: str, status: str = "Risposta dell'assistente") -> None:
-        self.add_message("Microduck", answer)
+    def feedback(self, cue: Cue, status: str, text: str | None = None, *, force_audio: bool = False) -> None:
+        self.last_cue = cue
+        self.last_played_frames = 0
+        if text is not None:
+            self.engine.memory.append(text, cue.value)
+            self.add_event(text, cue.value)
         self.status.setText(status)
-        if self.speak.isChecked() and self.ready_models:
-            self.schedule("Sintesi e riproduzione…", lambda: play(self.engine.voice.synthesize(answer[:1600])),
-                          lambda count: self.status.setText(f"{status} · {count} campioni riprodotti"))
+        if self.audio_enabled.isChecked() or force_audio:
+            def played(frames):
+                self.last_played_frames = frames
+                self.status.setText(status)
+            self.schedule(f"{cue.value} · riproduzione del verso Pollen", lambda: emit(cue), played)
+
+    def audition(self) -> None:
+        if not self.busy:
+            cue = Cue(self.cues.currentData())
+            self.feedback(cue, f"{cue.value} · versione originale Pollen", force_audio=True)
 
     def microphone(self) -> None:
         if self.recording_stop is not None:
@@ -247,14 +251,14 @@ class AssistantPanel(QWidget):
         self.schedule("Trascrizione Whisper…", lambda: self.engine.voice.transcribe(path),
                       lambda transcript: self.receive(transcript.text))
 
-    def analyze_camera(self) -> None:
+    def analyze_camera(self, *, utterance: str | None = None) -> None:
         if self.busy:
             return
         try:
             rgb, source, ball_scene = self.capture()
-            self.analyze(lambda: rgb, source, ball_scene=ball_scene)
+            self.analyze(lambda: rgb, source, ball_scene=ball_scene, utterance=utterance)
         except (RuntimeError, ValueError, OSError) as exc:
-            self.status.setText(str(exc))
+            self.feedback(Cue.ERROR, str(exc), utterance)
 
     def open_image(self) -> None:
         filename, _ = QFileDialog.getOpenFileName(self, "Apri immagine", "",
@@ -262,14 +266,14 @@ class AssistantPanel(QWidget):
         if filename:
             self.analyze(lambda: image_rgb(Path(filename)), Path(filename).name)
 
-    def analyze(self, load, caption: str, *, ball_scene: bool = False) -> None:
+    def analyze(self, load, caption: str, *, ball_scene: bool = False, utterance: str | None = None) -> None:
         def detect():
             rgb = load()
             return rgb, self.engine.vision.analyze(rgb, self.engine.memory.faces(), ball_scene=ball_scene)
 
-        self.schedule("Analisi visiva…", detect, lambda result: self.show_vision(*result, caption))
+        self.schedule("Analisi visiva…", detect, lambda result: self.show_vision(*result, caption, utterance))
 
-    def show_vision(self, rgb, detections, source: str) -> None:
+    def show_vision(self, rgb, detections, source: str, utterance: str | None) -> None:
         self.latest, self.detections = source, detections
         pixmap = QPixmap.fromImage(image_from_rgb(rgb))
         pixmap = pixmap.scaled(self.preview.size(), Qt.AspectRatioMode.KeepAspectRatio,
@@ -284,7 +288,7 @@ class AssistantPanel(QWidget):
                 painter.drawText(x + 2, max(12, y - 3), f"{item.label} {item.score:.2f}")
         self.preview.setPixmap(pixmap)
         self.findings.setText(vision_summary(detections))
-        self.status.setText(f"Analisi di {source} completata")
+        self.feedback(Cue.CURIOUS, f"Analisi di {source} completata", utterance)
 
     def enroll(self) -> None:
         name, ok = QInputDialog.getText(self, "Profilo locale", "Nome della persona che ha dato il consenso")
@@ -311,21 +315,10 @@ class AssistantPanel(QWidget):
             self.findings.clear()
             self.status.setText("Profili locali eliminati.")
 
-    def clear_chat(self) -> None:
-        if not self.busy and QMessageBox.question(self, "Cancella chat", "Eliminare la cronologia locale?") == QMessageBox.StandardButton.Yes:
-            self.engine.memory.clear_conversation()
+    def clear_commands(self) -> None:
+        if not self.busy and QMessageBox.question(self, "Cancella comandi", "Eliminare la cronologia locale?") == QMessageBox.StandardButton.Yes:
+            self.engine.memory.clear_commands()
             self.history.clear()
-
-    def personality(self) -> None:
-        self.edit_preference("personality", "Personalità", DEFAULT_PERSONALITY)
-
-    def note(self) -> None:
-        self.edit_preference("note", "Nota da ricordare", "")
-
-    def edit_preference(self, key: str, prompt: str, default: str) -> None:
-        value, ok = QInputDialog.getText(self, prompt, "Testo", text=self.engine.memory.preference(key, default))
-        if ok:
-            self.engine.memory.save_preference(key, value.strip()[:300])
 
     def disarm(self) -> None:
         self.motion.setChecked(False)
@@ -337,4 +330,3 @@ class AssistantPanel(QWidget):
     def shutdown(self) -> None:
         self.timer.stop()
         self.executor.shutdown(wait=True, cancel_futures=True)
-        self.engine.close()

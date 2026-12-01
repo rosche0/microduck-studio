@@ -10,7 +10,7 @@ from models.assistant_assets import prepare, ready
 from models.sources import ROOT
 
 
-MODULES = ("faster_whisper", "cv2", "piper", "sounddevice")
+MODULES = ("faster_whisper", "cv2", "sounddevice")
 
 
 def available() -> bool:

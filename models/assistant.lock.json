@@ -2,30 +2,6 @@
   "schema": 1,
   "artifacts": [
     {
-      "path": "chat/Qwen3-4B-Q4_K_M.gguf",
-      "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
-      "bytes": 2497280256,
-      "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
-    },
-    {
-      "path": "piper/it_IT-paola-medium.onnx",
-      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/a2a2ad2739cb8a08e4fca97d6d08cd635d8333b7/it/it_IT/paola/medium/it_IT-paola-medium.onnx",
-      "bytes": 63221984,
-      "sha256": "f9b8658aa8c01f8280aa88488f6e7643a639b6225a81514c40440a01f6364a20"
-    },
-    {
-      "path": "piper/it_IT-paola-medium.onnx.json",
-      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/a2a2ad2739cb8a08e4fca97d6d08cd635d8333b7/it/it_IT/paola/medium/it_IT-paola-medium.onnx.json",
-      "bytes": 6114,
-      "sha256": "10e46e8534dd2d4051f1534ba6542f189f854454acea44a6d45ff464a83260fa"
-    },
-    {
-      "path": "piper/MODEL_CARD",
-      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/a2a2ad2739cb8a08e4fca97d6d08cd635d8333b7/it/it_IT/paola/medium/MODEL_CARD",
-      "bytes": 452,
-      "sha256": "5213acedfdf04bacd511b8635697741a753aac40b769e64d9c52a58b56f78950"
-    },
-    {
       "path": "vision/object_detection_yolox_2022nov.onnx",
       "url": "https://huggingface.co/opencv/object_detection_yolox/resolve/78c368f74ce73ee28fc7a1be418a598c71b58b52/object_detection_yolox_2022nov.onnx",
       "bytes": 35858002,
@@ -42,20 +18,6 @@
       "url": "https://huggingface.co/opencv/face_recognition_sface/resolve/3d7082438a6e4551e840c9b2bb60b71e8da4b524/face_recognition_sface_2021dec.onnx",
       "bytes": 38696353,
       "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79"
-    },
-    {
-      "path": "archives/llama-b12758-bin-win-cuda-13.5-x64.zip",
-      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12758/llama-b12758-bin-win-cuda-13.5-x64.zip",
-      "bytes": 226934354,
-      "sha256": "b17fff2db1cd8ce63fedfcb188b2f8eb9f8fe1b5c27b3cf024ba35f7acb72873",
-      "archive": true
-    },
-    {
-      "path": "archives/cudart-llama-bin-win-cuda-13.5-x64.zip",
-      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12758/cudart-llama-bin-win-cuda-13.5-x64.zip",
-      "bytes": 426314199,
-      "sha256": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba",
-      "archive": true
     },
     {
       "path": "whisper-small/config.json",

@@ -4,6 +4,7 @@ import numpy as np
 
 from ai.assistant import AssistDrive, request_for
 from ai.memory import Memory
+from ai.sounds import Cue
 from ai.verify_assistant import word_errors
 from simulation.twin import Twin
 
@@ -24,18 +25,16 @@ def test_motion_requires_an_explicit_supported_utterance_and_expires():
     assert twin.state()["xyz_m"][0] > 0.12
 
 
-def test_conversation_and_enrolled_embeddings_persist_and_clear(tmp_path: Path):
+def test_command_and_enrolled_embeddings_persist_and_clear(tmp_path: Path):
     path = tmp_path / "assistant.sqlite3"
     first = Memory(path)
-    first.append("Qual è la scena?", "Piano.")
-    first.save_preference("personality", "Sobrio.")
+    first.append("Vai avanti.", Cue.CONFIRM.value)
     vector = np.eye(1, 128, dtype=np.float32)[0]
     first.enroll_face("Profilo", vector)
     reopened = Memory(path)
-    assert reopened.recent()[-1] == {"role": "assistant", "content": "Piano."}
-    assert reopened.preference("personality") == "Sobrio."
+    assert reopened.recent()[-1] == {"transcript": "Vai avanti.", "cue": Cue.CONFIRM.value}
     np.testing.assert_array_equal(reopened.faces()["Profilo"], vector)
-    reopened.clear_conversation()
+    reopened.clear_commands()
     reopened.clear_faces()
     assert reopened.faces() == {} and reopened.recent() == []
     assert word_errors("Cammina avanti.", "Cammina vanti") == (1, 2)

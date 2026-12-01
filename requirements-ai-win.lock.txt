@@ -54,7 +54,6 @@ onnxruntime==1.24.4
     # via
     #   -c requirements-win.lock.txt
     #   faster-whisper
-    #   piper-tts
 opencv-python-headless==4.13.0.92
     # via -r requirements-ai.in
 packaging==26.4
@@ -62,10 +61,6 @@ packaging==26.4
     #   -c requirements-win.lock.txt
     #   huggingface-hub
     #   onnxruntime
-pathvalidate==3.3.1
-    # via piper-tts
-piper-tts==1.8.0
-    # via -r requirements-ai.in
 protobuf==7.36.2
     # via
     #   -c requirements-win.lock.txt

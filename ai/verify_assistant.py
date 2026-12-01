@@ -1,8 +1,8 @@
-"""Verify the shipped assistant with real model inference and logged measurements."""
+"""Verify real speech recognition, vision, bounded motion and original WAV output."""
 
 import argparse
 from dataclasses import asdict
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 import platform
@@ -14,11 +14,13 @@ import numpy as np
 from PIL import Image
 
 from ai.assistant import AssistDrive, Assistant, normalized, request_for
-from ai.dialogue import Dialogue
+from ai.fixtures import COMMAND_FILE, COMMAND_SHA256, matches
 from ai.memory import Memory
+from ai.sounds import Cue, EMOTIONS, clip, emit
 from ai.vision import FACE_THRESHOLD, image_rgb, intersection_over_union
-from ai.voice import play, record, wav_duration
+from ai.voice import record, wav_duration
 from models.assistant_assets import prepare
+from models.sources import verify
 from simulation.twin import Twin
 from simulation.upstream import runtime
 
@@ -116,44 +118,39 @@ def camera_trial(assistant: Assistant, out: Path) -> dict:
 
 
 def run(fixtures: Path, out: Path, audio_device: bool) -> dict:
+    verify()
     prepare(verify=True)
     assistant = Assistant(out / "data")
-    try:
-        speech = speech_trials(assistant, fixtures)
-        wer = sum(row["edits"] for row in speech) / sum(row["words"] for row in speech)
-        clock = perf_counter()
-        wav = assistant.voice.synthesize("Per favore, cammina avanti.")
-        rendered = perf_counter() - clock
-        (out / "comando.wav").write_bytes(wav)
-        transcription = assistant.voice.transcribe(wav)
-        drive = drive_trial(transcription.text)
-        vision = vision_trials(assistant, fixtures)
-        vision["camera_palla"] = camera_trial(assistant, out)
-        assistant.memory.save_preference("note", "Il laboratorio si chiama Quercia Blu.")
-        clock = perf_counter()
-        assistant.dialogue.start()
-        startup = perf_counter() - clock
-        clock = perf_counter()
-        reply = assistant.respond("Come si chiama il laboratorio che ti ho indicato?", "Scena MuJoCo Piano.")
-        reply_time = perf_counter() - clock
-        backend = assistant.dialogue.backend
-        persistent = Memory(assistant.memory.path).recent(2)
-        answer_audio = assistant.voice.synthesize(reply.text)
-        (out / "risposta.wav").write_bytes(answer_audio)
-        devices = None
-        if audio_device:
-            # Use PortAudio for playback and sample capture. Keep microphone data in memory only.
-            captured = record(Event(), max_seconds=0.25)
-            devices = {"capture_duration_s": wav_duration(captured), "playback_written_frames": play(answer_audio)}
-    finally:
-        assistant.close()
-    cpu = Dialogue(out / "data" / "llama-cpu.log", gpu=False)
-    try:
-        clock = perf_counter()
-        cpu_reply = cpu.complete([{"role": "user", "content": "Quanto fa due più due? Scrivi solo il numero."}])
-        cpu_trial = {**asdict(cpu_reply), "cold_wall_s": perf_counter() - clock, "backend": cpu.backend}
-    finally:
-        cpu.close()
+    speech = speech_trials(assistant, fixtures)
+    wer = sum(row["edits"] for row in speech) / sum(row["words"] for row in speech)
+    command = fixtures / COMMAND_FILE
+    if not matches(command, COMMAND_SHA256):
+        raise ValueError("Hash del comando vocale imprevisto.")
+    clock = perf_counter()
+    transcription = assistant.voice.transcribe(command)
+    recognition_s = perf_counter() - clock
+    drive = drive_trial(transcription.text)
+    vision = vision_trials(assistant, fixtures)
+    vision["camera_palla"] = camera_trial(assistant, out)
+    assistant.memory.append(transcription.text, Cue.CONFIRM.value)
+    persistent = Memory(assistant.memory.path).recent(1)
+    cues = {}
+    if audio_device:
+        captured = record(Event(), max_seconds=0.25)
+        capture_s = wav_duration(captured)
+    else:
+        capture_s = None
+    for cue in Cue:
+        wav = clip(cue)
+        # A played emotion must also be rejected as a motion request by ASR and the parser.
+        echo = assistant.voice.transcribe(wav).text
+        path = out / f"{EMOTIONS[cue]}.wav"
+        path.write_bytes(wav)
+        cues[cue.value] = {
+            "file": path.name, "sha256": sha256(wav).hexdigest(), "duration_s": wav_duration(wav),
+            "self_audio_motion_request": request_for(echo, seated=False) is not None,
+            "device_frames_written": emit(cue) if audio_device else None,
+        }
     gates = {
         "human_audio": len(speech) >= 3 and wer <= 0.18,
         "voice_motion_and_expiry": (drive["accepted"] == "accepted" and drive["lease_end_sim_s"] is not None
@@ -164,18 +161,20 @@ def run(fixtures: Path, out: Path, audio_device: bool) -> dict:
         "person_and_bus": {"person", "bus"} <= {item["label"] for item in vision["objects"]["street.jpg"]["detections"]},
         "face_enrollment": vision["same_subject"] >= FACE_THRESHOLD > vision["different_subject"],
         "simulated_camera_ball": vision["camera_palla"]["box_iou"] >= 0.80,
-        "dialogue_and_persistence": "quercia blu" in normalized(reply.text) and persistent[-1]["content"] == reply.text,
-        "cpu_backend": cpu_trial["backend"] == "CPU" and ("4" in cpu_reply.text or "quattro" in normalized(cpu_reply.text)),
+        "command_persistence": persistent == [{"transcript": transcription.text, "cue": Cue.CONFIRM.value}],
+        "four_distinct_original_cues": (len({item["sha256"] for item in cues.values()}) == 4
+                                       and not any(item["self_audio_motion_request"] for item in cues.values())),
     }
-    if devices is not None:
-        gates["audio_devices"] = devices["capture_duration_s"] > 0.2 and devices["playback_written_frames"] > 10000
+    if audio_device:
+        gates["audio_devices"] = capture_s >= 0.2 and all(
+            item["device_frames_written"] == round(48000 * item["duration_s"]) for item in cues.values()
+        )
     return {
         "python": platform.python_version(), "speech": speech, "sample_word_error_rate": wer,
-        "synthesis": {"wav_duration_s": wav_duration(wav), "wall_s": rendered, "transcript": transcription.text,
-                      "reply_wav_s": wav_duration(answer_audio)},
+        "spoken_command": {**asdict(transcription), "inference_wall_s": recognition_s, "fixture": COMMAND_FILE},
+        "original_audio_cues": cues,
         "vision": vision, "simulated_motion": drive,
-        "dialogue": {**asdict(reply), "startup_s": startup, "reply_wall_s": reply_time, "backend": backend},
-        "cpu": cpu_trial, "audio_devices": devices, "gates": gates,
+        "microphone_capture_s": capture_s, "gates": gates,
     }
 
 

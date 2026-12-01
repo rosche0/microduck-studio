@@ -7,7 +7,11 @@
       "LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
       "docs/policy-manifest.md": "1d2f5ef698c2712c13fe7a5474cacbb4a701ccbd0d9e1ca93949cfa7a1cb35fa",
       "kinematics/assets/alpha/robot_walk.xml": "078693dff3bcd5e69eb6cc483974178e1511a11f762b1a4dd00370bc5d58b8a8",
-      "kinematics/tests/fixtures/fk_alpha.json": "dc7b69ac2c2bfe4c527f46bfec2ff7f5740cc4afb69676d9b4fa77f2d5885c2b"
+      "kinematics/tests/fixtures/fk_alpha.json": "dc7b69ac2c2bfe4c527f46bfec2ff7f5740cc4afb69676d9b4fa77f2d5885c2b",
+      "robotd/emotions/yes.wav": "0831b5f9d6b80a1f8e5893a521ed6a557069860b81b0c21333ffb312e00d2736",
+      "robotd/emotions/no.wav": "6ae280991fcbbe4acf2c68ddfd2dbf81d7ba6c1aef561b774e4a10d828ccf360",
+      "robotd/emotions/laugh.wav": "ecdf67431d502a20981ab1cfc74da6457f4c8ac59e810a4c2efc5ec28be07205",
+      "robotd/emotions/curious.wav": "d137a4708ae0bdb342c0fd36aedb81ce2d96cdfbcc0ee5dfb00750567f6519a6"
     }
   },
   "microduck_rl": {

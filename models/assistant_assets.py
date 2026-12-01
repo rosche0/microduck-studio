@@ -1,4 +1,4 @@
-"""Install and verify the checksummed local assistant engines and models."""
+"""Install and verify the checksummed local recognition models."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -8,15 +8,12 @@ from pathlib import Path
 import shutil
 from tempfile import NamedTemporaryFile
 from urllib.request import Request, urlopen
-from zipfile import ZipFile
 
 from models.sources import ROOT, SOURCES
 
 
 ASSETS = SOURCES / "assistant"
-RUNTIME = ASSETS / "runtime"
 LOCK = ROOT / "models" / "assistant.lock.json"
-SERVER = RUNTIME / "llama-server.exe"
 
 
 def catalog() -> list[dict]:
@@ -31,7 +28,7 @@ def valid(file: Path, entry: dict) -> bool:
 
 
 def ready() -> bool:
-    return SERVER.is_file() and all(
+    return all(
         (ASSETS / entry["path"]).is_file() and (ASSETS / entry["path"]).stat().st_size == entry["bytes"]
         for entry in catalog()
     )
@@ -63,29 +60,6 @@ def obtain(entry: dict, cache: Path | None) -> None:
         temporary.unlink(missing_ok=True)
 
 
-def runtime_files(entry: dict, install: bool) -> int:
-    count = 0
-    with ZipFile(ASSETS / entry["path"]) as archive:
-        for item in archive.infolist():
-            filename = Path(item.filename).name
-            if item.is_dir() or (filename != SERVER.name and not filename.lower().endswith(".dll")):
-                continue
-            file = RUNTIME / filename
-            with archive.open(item) as source:
-                digest = file_digest(source, "sha256").hexdigest()
-            if not valid(file, {"bytes": item.file_size, "sha256": digest}):
-                if not install:
-                    raise ValueError(f"Runtime locale mancante o modificato: {filename}")
-                with archive.open(item) as source, NamedTemporaryFile(dir=RUNTIME, delete=False) as target:
-                    shutil.copyfileobj(source, target, length=4 << 20)
-                try:
-                    Path(target.name).replace(file)
-                finally:
-                    Path(target.name).unlink(missing_ok=True)
-            count += 1
-    return count
-
-
 def prepare(*, verify: bool = False, cache: Path | None = None) -> None:
     entries = catalog()
     if verify:
@@ -95,11 +69,7 @@ def prepare(*, verify: bool = False, cache: Path | None = None) -> None:
     else:
         with ThreadPoolExecutor(max_workers=5) as executor:
             list(executor.map(lambda entry: obtain(entry, cache), entries))
-        RUNTIME.mkdir(parents=True, exist_ok=True)
-    files = sum(runtime_files(entry, install=not verify) for entry in entries if entry.get("archive"))
-    if not SERVER.is_file() or files < 2:
-        raise ValueError("Bundle llama.cpp incompleto")
-    print(f"{len(entries)} artefatti AI e {files} file del runtime verificati")
+    print(f"{len(entries)} artefatti di riconoscimento verificati.")
 
 
 def main() -> None:

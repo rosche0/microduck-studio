@@ -1,13 +1,12 @@
-"""Italian dialogue and typed requests bounded by an independent controller."""
+"""Italian command matching bounded by an independent controller."""
 
 from dataclasses import dataclass
 from pathlib import Path
 import re
 from time import monotonic
 
-from ai.dialogue import Dialogue
 from ai.intents import IntentGate
-from ai.memory import DEFAULT_PERSONALITY, Memory
+from ai.memory import Memory
 from ai.vision import Detection, Vision
 from ai.voice import Voice
 
@@ -25,8 +24,8 @@ class Request:
 STOP = Request("stop")
 SIT = Request("sit_stand")
 REQUESTS = {
-    **dict.fromkeys(("stop", "fermo", "fermati", "arrestati", "no fermati"), STOP),
-    **dict.fromkeys(("cammina", "avanza", "cammina avanti", "vai avanti", "cammina piano"),
+    **dict.fromkeys(("stop", "fermo", "fermati", "arrestati", "basta", "no fermati"), STOP),
+    **dict.fromkeys(("cammina", "avanza", "avanti", "cammina avanti", "vai avanti", "va avanti", "cammina piano"),
                     Request("move", (("vx", 0.15), ("vy", 0), ("yaw_rate", 0)), 1.8)),
     "cammina veloce": Request("move", (("vx", 0.25), ("vy", 0), ("yaw_rate", 0)), 1.8),
     "guarda a sinistra": Request("look", (("yaw", 0.7), ("pitch", 0)), 1.4),
@@ -36,6 +35,8 @@ REQUESTS = {
     "apri il becco": Request("mouth", (("opening", 1.0),)),
     "chiudi il becco": Request("mouth", (("opening", 0.0),)),
 }
+HAPPY = {"ciao", "bravo", "brava", "bravissimo", "grazie", "ottimo lavoro", "ben fatto"}
+LOOK_AROUND = {"cosa vedi", "che cosa vedi", "guardati intorno", "analizza la scena", "osserva"}
 
 
 def normalized(text: str) -> str:
@@ -43,9 +44,7 @@ def normalized(text: str) -> str:
 
 
 def request_for(text: str, *, seated: bool) -> Request | None:
-    phrase = normalized(text)
-    if phrase.startswith("per favore "):
-        phrase = phrase.removeprefix("per favore ")
+    phrase = normalized(text).removeprefix("per favore ").removesuffix(" per favore")
     if phrase in (("siediti",) if seated else ("alzati",)):
         return None
     return REQUESTS.get(phrase)
@@ -90,54 +89,19 @@ class AssistDrive:
         self.gate.stop("stopped")
 
 
-@dataclass(frozen=True)
-class Reply:
-    text: str
-    tokens: int = 0
-    tokens_per_s: float = 0.0
-
-
 def vision_summary(vision: list[Detection]) -> str:
     counts = {}
     for item in vision:
         counts[item.label] = counts.get(item.label, 0) + 1
     if not counts:
-        return "Nell'immagine analizzata non ho rilevato oggetti sopra la soglia del modello."
-    return "Nell'ultima immagine analizzata ho rilevato " + ", ".join(
+        return "Oggetti sopra soglia: 0."
+    return "Rilevamenti: " + ", ".join(
         f"{count} × {label}" for label, count in counts.items()
     ) + "."
 
 
 class Assistant:
-    def __init__(self, data_dir: Path, *, gpu: bool = True) -> None:
+    def __init__(self, data_dir: Path) -> None:
         self.memory = Memory(data_dir / "assistant.sqlite3")
-        self.dialogue = Dialogue(data_dir / "llama.log", gpu=gpu)
         self.voice = Voice()
         self.vision = Vision()
-
-    def respond(self, text: str, context: str) -> Reply:
-        text = text.strip()
-        if not text or len(text) > 700:
-            raise ValueError("Inserisci da 1 a 700 caratteri.")
-        personality = self.memory.preference("personality", DEFAULT_PERSONALITY)
-        note = self.memory.preference("note")
-        system = (
-            "Sei Microduck, assistente del gemello digitale. Rispondi in italiano in massimo tre frasi. "
-            "Per le misure e la scena usa solo il contesto dato. "
-            "Dichiara i dati mancanti quando una misura non è fornita. "
-            "Non affermare di aver mosso il robot. "
-            f"Stile di risposta: {personality[:220]}\n"
-            f"Nota dell'utente: {note[:300]}\nContesto: {context[:900]}"
-        )
-        # The context of the small GGUF is bounded. Keep the four latest turns.
-        recent = self.memory.recent(8)
-        for message in recent:
-            message["content"] = message["content"][:220]
-        completion = self.dialogue.complete(
-            [{"role": "system", "content": system}, *recent, {"role": "user", "content": text}],
-        )
-        self.memory.append(text, completion.text)
-        return Reply(completion.text, completion.tokens, completion.tokens_per_s)
-
-    def close(self) -> None:
-        self.dialogue.close()

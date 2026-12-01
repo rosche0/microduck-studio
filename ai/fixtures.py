@@ -23,6 +23,9 @@ IMAGES = {
     "face-a2.jpg": (FACE_DATA + "obama2.jpg", "a7efcc907375274796f39646510704aa86672d59f6d5469d69af3c85590976a6"),
     "face-b.jpg": (FACE_DATA + "biden.jpg", "3c17508bb91554c637a2eabddfae790e5bb1caba93130814fc2ac50be9760c4c"),
 }
+COMMAND_FILE = "comando-vai-avanti.mp3"
+COMMAND_URL = "https://tatoeba.org/en/audio/download/993488"
+COMMAND_SHA256 = "5162bc4908f2baeedcacbde6d413338814f2a9640cd9ecb7c35ab253b8503d9c"
 SPEECH = [
     ("10020283897811844164.wav", "110ff2cf03c37e167eae3058a657814576de10601edccbc6cc2cb34433373380",
      "Non appena usciti dalla corrente, tornare a nuoto non risulterà più difficile del normale."),
@@ -45,7 +48,8 @@ def write_fixture(path: Path, expected: str, data: bytes) -> None:
 
 def prepare_fixtures(out: Path, cache: Path | None = None) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    for name, (url, digest) in IMAGES.items():
+    assets = {**IMAGES, COMMAND_FILE: (COMMAND_URL, COMMAND_SHA256)}
+    for name, (url, digest) in assets.items():
         file = out / name
         if matches(file, digest):
             continue
@@ -77,7 +81,7 @@ def prepare_fixtures(out: Path, cache: Path | None = None) -> None:
     if missing:
         raise ValueError(f"File audio mancanti nell'archivio FLEURS: {list(missing)}")
     (out / "speech.json").write_text(json.dumps(samples, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"{len(IMAGES)} immagini e {len(samples)} registrazioni verificate.")
+    print(f"{len(IMAGES)} immagini e {len(samples) + 1} registrazioni umane verificate.")
 
 
 def main() -> None:

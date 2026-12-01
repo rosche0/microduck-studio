@@ -12,7 +12,7 @@ import numpy as np
 from PySide6.QtCore import QProcess, QProcessEnvironment, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap, QTextCursor
 from PySide6.QtWidgets import (
-    QFileDialog, QComboBox, QFormLayout, QHBoxLayout, QLabel, QPlainTextEdit, QProgressBar, QSpinBox,
+    QCheckBox, QFileDialog, QComboBox, QHBoxLayout, QLabel, QPlainTextEdit, QProgressBar, QSpinBox,
     QTextBrowser, QVBoxLayout, QWidget,
 )
 
@@ -23,6 +23,9 @@ from desktop.workspace import python_command
 from models.sources import ROOT
 from simulation.upstream import runtime
 from training.progress import TrainingProgress
+
+
+VELSTAND_TASK = "Mjlab-VelStand-Flat-Backlash-MicroDuck"
 
 
 class Sensors(QWidget):
@@ -108,10 +111,10 @@ class Training(QWidget):
         heading.setWordWrap(True)
         layout.addWidget(heading)
         options, option_layout = card("Configurazione sessione")
-        form = QFormLayout()
+        settings = QHBoxLayout()
         self.tasks = QComboBox()
         for caption, task in (
-            ("VelStand con backlash", "Mjlab-VelStand-Flat-Backlash-MicroDuck"),
+            ("VelStand con backlash", VELSTAND_TASK),
             ("Camminata", "Mjlab-Velocity-Flat-MicroDuck"),
             ("Rialzata", "Mjlab-StandUp-Flat-MicroDuck"),
             ("Seduta e rialzata", "Mjlab-SitStand-Flat-MicroDuck"),
@@ -124,10 +127,15 @@ class Training(QWidget):
         self.iterations = QSpinBox()
         self.iterations.setRange(1, 20000)
         self.iterations.setValue(120)
-        form.addRow("Task", self.tasks)
-        form.addRow("Ambienti CUDA", self.envs)
-        form.addRow("Iterazioni", self.iterations)
-        option_layout.addLayout(form)
+        for caption, field in (("Task", self.tasks), ("Ambienti CUDA", self.envs), ("Iterazioni", self.iterations)):
+            settings.addWidget(label(caption, "muted"))
+            settings.addWidget(field, int(field is self.tasks))
+            field.setAccessibleName(caption)
+        option_layout.addLayout(settings)
+        self.pollen_start = QCheckBox("Parti dalla camminata Pollen")
+        self.pollen_start.setChecked(True)
+        self.pollen_start.setToolTip("Carica il checkpoint Pollen pubblicato e avvia un nuovo ciclo PPO VelStand.")
+        option_layout.addWidget(self.pollen_start)
         layout.addWidget(options)
         command = QHBoxLayout()
         self.start_button = button("Avvia addestramento", self.start, primary=True)
@@ -189,6 +197,7 @@ class Training(QWidget):
         body.addLayout(monitoring, 4)
         layout.addLayout(body, 1)
         self.distro = os.environ.get("MICRODUCK_WSL_DISTRO", "Microduck-Ubuntu")
+        self.tasks.currentIndexChanged.connect(self.update_weight_option)
 
     def start(self) -> None:
         self.train()
@@ -197,13 +206,15 @@ class Training(QWidget):
         self.tasks.setCurrentIndex(0)
         self.envs.setValue(32)
         self.iterations.setValue(3)
-        self.train()
+        self.train(smoke=True)
 
-    def train(self, checkpoint: Path | None = None) -> None:
+    def train(self, checkpoint: Path | None = None, *, smoke: bool = False) -> None:
         short_run = self.iterations.value() <= 3
         mode = "smoke" if short_run else "train"
         count, steps = str(self.envs.value()), str(self.iterations.value())
         arguments = ["--env.scene.num-envs", count, "--agent.max-iterations", steps]
+        if not smoke and checkpoint is None and self.tasks.currentData() == VELSTAND_TASK and self.pollen_start.isChecked():
+            mode = "warm"
         if checkpoint is not None:
             path = self.linux_checkpoint(checkpoint)
             run = Path(path).parent.name
@@ -456,7 +467,11 @@ class Training(QWidget):
         self.export_last_button.setEnabled(enabled and self.last_checkpoint is not None)
         self.compare_button.setEnabled(enabled and self.first_checkpoint is not None and
                                        self.first_checkpoint != self.last_checkpoint and
-                                       bool(self.checkpoint_task and self.checkpoint_task.startswith("Mjlab-VelStand-")))
+                                       self.checkpoint_task == VELSTAND_TASK)
+        self.update_weight_option()
+
+    def update_weight_option(self) -> None:
+        self.pollen_start.setEnabled(self.start_button.isEnabled() and self.tasks.currentData() == VELSTAND_TASK)
 
     def runs(self) -> Path:
         return Path(f"//wsl.localhost/{self.distro}/opt/microduck/microduck_rl/logs/rsl_rl")

@@ -64,6 +64,12 @@ def training_trial(app, studio, out: Path) -> dict:
     replay = training.comparison_popup
     assert all(view.frames_shown >= 3 and not view.viewport.image.isNull() for view in replay.views.values())
     assert replay.grab().save(str(out / "training-comparison.png"))
+    replay.pause_button.click()
+    paused_at = replay.index
+    poll(app, 0.1)
+    assert replay.index == paused_at
+    replay.condition.setCurrentIndex(1)
+    assert replay.index == 1 and "0.25" in replay.condition.currentText()
     replay.close()
     assert training.open_comparison(training.comparison[2])
     training.comparison_popup.close()
@@ -112,6 +118,28 @@ def training_trial(app, studio, out: Path) -> dict:
             "candidate_tested_and_restored": True, "model_sha256": sha, "evaluation": evaluation["trials"],
             "live": live, "first_vs_last": [{key: value for key, value in trial.items() if key != "poses"}
                                             for trial in comparison["trials"]]}
+
+
+def warm_start_trial(app, studio, out: Path) -> dict:
+    studio.navigate("Addestramento")
+    training = studio.training
+    training.iterations.setValue(10)
+    assert training.pollen_start.isEnabled() and training.pollen_start.isChecked()
+    training.start_button.click()
+    deadline = perf_counter() + 150
+    graph_captured = False
+    while not training.start_button.isEnabled() and perf_counter() < deadline:
+        poll(app, 0.12)
+        if not graph_captured and not training.start_button.isEnabled() and len(training.reward_plot.samples) >= 3:
+            assert training.live_view.frames_shown >= 3
+            graph_captured = studio.grab().save(str(out / "training-live-reward.png"))
+    assert training.status.text() == "Prova PPO completata", training.log.toPlainText()
+    log = training.job_log.read_text(encoding="utf-8")
+    assert "loading --init-checkpoint hf://pollen-robotics/microduck-training@" in log, log[:1000]
+    assert graph_captured and training.last_checkpoint.name == "model_9.pt"
+    assert len(training.progress.iterations) == 10 and training.compare_button.isEnabled()
+    return {"iterations": list(training.progress.iterations.values()),
+            "frames_rendered": training.live_view.frames_shown, "checkpoint": training.last_checkpoint.name}
 
 
 def main() -> None:
@@ -182,7 +210,7 @@ def main() -> None:
         if args.cad:
             studio.navigate("Produzione")
             studio.manufacturing.export(out / "cad")
-            await_job(app, studio.manufacturing)
+            await_job(app, studio.manufacturing, limit=180)
             heights = []
             solids = 0
             for path in sorted((out / "cad").glob("*/verifica-cad.json")):
@@ -204,6 +232,7 @@ def main() -> None:
             report["wsl_runtime"] = "completed"
         if args.training:
             report["training"] = training_trial(app, studio, out)
+            report["training"]["warm_start"] = warm_start_trial(app, studio, out)
         if args.electronics:
             studio.navigate("Elettronica")
             panel = studio.electronics

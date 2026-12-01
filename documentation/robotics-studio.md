@@ -21,6 +21,8 @@ Il pannello **Produzione** usa il Python incluso in FreeCAD. Per un'installazion
 
 In **Addestramento**, scegli il task e premi **Avvia addestramento**. Il riquadro di sinistra riproduce le pose del primo ambiente CUDA inviate da mjlab durante il PPO. A destra Studio traccia la ricompensa media per episodio quando RSL-RL la emette. La ricompensa misura l'obiettivo del task. Velocità, appoggi e stabilità si misurano con la prova dei checkpoint. **Prova rapida** usa VelStand, 32 ambienti e 3 iterazioni per verificare la pipeline.
 
+Con il task VelStand selezionato, **Parti dalla camminata Pollen** inizializza la sessione con un checkpoint pubblico Pollen a revisione fissata. Deseleziona l'opzione per partire con pesi inizializzati da mjlab.
+
 A sessione VelStand conclusa, scegli **Confronta primo e ultimo checkpoint**. Le due repliche eseguono lo stesso comando, a 0,15 o 0,25 m/s, nella stessa scena Becco. La riproduzione sincronizzata mostra per ciascun modello velocità, errore, appoggi e inclinazione massima. Usa **Apri un confronto salvato** per rivedere il relativo `result.json` in `runs/policy-evaluation`.
 
 **Riprendi checkpoint** cerca nelle sessioni WSL del task scelto. **Esporta ONNX** salva un nuovo file nella cartella locale `runs/trained`.

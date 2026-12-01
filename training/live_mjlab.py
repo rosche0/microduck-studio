@@ -1,6 +1,7 @@
 """Publish the first actual environment's pose while the pinned mjlab trainer runs."""
 
 import json
+import sys
 from time import monotonic
 
 from mjlab.envs import ManagerBasedRlEnv
@@ -35,6 +36,12 @@ class LiveTrainingEnv(ManagerBasedRlEnv):
 
 
 if __name__ == "__main__":
+    # Pollen's import hook recognizes the original train executable by name.
+    if any(arg.split("=", 1)[0] == "--init-checkpoint" for arg in sys.argv[1:]):
+        from mjlab_microduck.checkpoints import consume_init_flag, install_init_checkpoint_patch
+
+        sys.argv[1:] = consume_init_flag(sys.argv[1:])
+        install_init_checkpoint_patch()
     # The pinned train runner still owns configuration, reset, rollout and optimization.
     train.ManagerBasedRlEnv = LiveTrainingEnv
     train.main()

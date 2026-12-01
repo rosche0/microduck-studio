@@ -12,7 +12,8 @@ expected=0daab160d3fb1c2cbaba16a4a19052f36709dd9e
 cd "$upstream"
 export WANDB_MODE=offline
 export PYTHONUNBUFFERED=1
-task="${MICRODUCK_TASK:-Mjlab-VelStand-Flat-Backlash-MicroDuck}"
+velstand=Mjlab-VelStand-Flat-Backlash-MicroDuck
+task="${MICRODUCK_TASK:-$velstand}"
 trainer=(.venv/bin/train)
 if [[ "${MICRODUCK_LIVE:-0}" == "1" ]]; then
     export PYTHONPATH="$studio_root${PYTHONPATH:+:$PYTHONPATH}"
@@ -27,10 +28,17 @@ case "${1:-}" in
             --agent.experiment-name microduck_lab --agent.run-name victus_smoke \
             --agent.seed 42 --env.seed 42 --agent.logger tensorboard "$@"
         ;;
-    train)
+    train|warm)
+        mode="$1"
         shift
+        initial_weights=()
+        if [[ "$mode" == warm ]]; then
+            [[ "$task" == "$velstand" ]] || { printf 'La ripresa da Pollen richiede VelStand.\n' >&2; exit 2; }
+            export MICRODUCK_WARM_START=1
+            initial_weights=(--init-checkpoint hf://pollen-robotics/microduck-training@64d28ce092253c509b51031ec7ccb53790a00d0d/bundles/velocity2/441tzs6d_3750)
+        fi
         exec "${trainer[@]}" "$task" --env.scene.num-envs 128 \
-            --agent.logger tensorboard --agent.experiment-name microduck_lab "$@"
+            --agent.logger tensorboard --agent.experiment-name microduck_lab "${initial_weights[@]}" "$@"
         ;;
     export)
         shift
@@ -42,7 +50,7 @@ case "${1:-}" in
         exec .venv/bin/python scripts/export.py "$task" --checkpoint-file "$4" --onnx-file "$5"
         ;;
     *)
-        printf 'Uso: bash training/mjlab.sh smoke|train|export|export-pair [argomenti]\n' >&2
+        printf 'Uso: bash training/mjlab.sh smoke|train|warm|export|export-pair [argomenti]\n' >&2
         exit 2
         ;;
 esac

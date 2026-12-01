@@ -324,6 +324,7 @@ class Studio(QMainWindow):
         self.title.setText(page)
         self.subtitle.setText(caption)
         self.stack.setCurrentIndex(index)
+        self.status.setVisible(page != "Addestramento")
         for item in self.navigation.buttons():
             item.setChecked(item.text() == page)
         if page == "Meccanica":

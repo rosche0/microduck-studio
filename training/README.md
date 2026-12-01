@@ -14,6 +14,8 @@ L'addestramento da dimostrazioni richiede una traccia sincronizzata di osservazi
 
 Il trainer invia la posa della radice e gli angoli del primo ambiente mjlab fino a 10 volte al secondo. Studio usa questi stati per disegnare le mesh Pollen. La frequenza dipende dai passi effettivamente eseguiti durante la raccolta delle esperienze. La ricompensa visualizzata è quella media per episodio del log RSL-RL.
 
+L'opzione **Parti dalla camminata Pollen** carica pesi, normalizzatore e ottimizzatore di `velocity2/441tzs6d_3750` dalla revisione Hugging Face fissata nel launcher. Il curriculum VelStand riparte insieme alla sessione usando la modalità ufficiale `MICRODUCK_WARM_START`. [Procedura checkpoint Pollen](https://github.com/pollen-robotics/microduck_rl/blob/0daab160d3fb1c2cbaba16a4a19052f36709dd9e/docs/training_checkpoints.md)
+
 **Confronta primo e ultimo checkpoint** esporta il primo e l'ultimo file `.pt` salvati della sessione VelStand. La valutazione fa partire ogni checkpoint con 1,5 s di assestamento e registra 5 s di marcia. Lo stesso controllo, scena Becco e profilo lavorano per entrambe le reti. Il report contiene misure, SHA-256 e pose registrate a 25 Hz. Una sessione di tre iterazioni collauda la pipeline. La capacità di marcia si giudica con velocità misurata, appoggi alternati e stabilità a entrambe le velocità.
 
 ## Comandi
@@ -24,6 +26,7 @@ Esegui questi comandi da una shell del progetto nella distro, come utente `duckl
 bash training/mjlab.sh smoke
 bash training/mjlab.sh smoke --agent.resume True --agent.load-run '.*victus_smoke' --agent.load-checkpoint model_2.pt --agent.run-name victus_resume
 bash training/mjlab.sh train --agent.max-iterations 100 --agent.run-name valutazione_piano
+bash training/mjlab.sh warm --env.scene.num-envs 32 --agent.max-iterations 45
 bash training/mjlab.sh export --checkpoint-file /percorso/assoluto/model_2.pt
 ```
 

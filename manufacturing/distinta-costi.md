@@ -4,7 +4,7 @@ Prezzi unitari di listino pubblicati e consultati il **1 dicembre 2026**, in EUR
 
 | Gruppo | Quantità | Costo unitario | Subtotale | Fonte |
 |---|---:|---:|---:|---|
-| ROBOTIS DYNAMIXEL XL330-M288-T | 15 | 41,95 € | 629,25 € | [MYBOTSHOP](https://www.mybotshop.de/DYNAMIXEL-XL330-M288-T_1) |
+| ROBOTIS DYNAMIXEL XL330-M288-T | 15 | 40,20 € | 603,00 € | [Génération Robots](https://www.generationrobots.com/it/403817-servomotore-dynamixel-xl330-m288-t.html) |
 | Radxa ZERO 3W 2 GB senza eMMC e senza pin | 1 | 69,50 € | 69,50 € | [Neven7](https://www.neven7.eu/p/radxa-zero-3w) |
 | SanDisk High Endurance microSDHC 32 GB | 1 | 26,90 € | 26,90 € | [BerryBase](https://www.berrybase.de/en/sandisk-high-endurance-microsdhc-uhs-i-u3-memory-card-adapter-32gb) |
 | SparkFun Micro LSM6DSV16X | 2 | 26,20 € | 52,40 € | [BerryBase](https://www.berrybase.de/sparkfun-qwiic-micro-6dof-imu-breakout-lsm6dsv16x) |
@@ -17,7 +17,7 @@ Prezzi unitari di listino pubblicati e consultati il **1 dicembre 2026**, in EUR
 | Batteria CELLONIC NP-F550 2600 mAh | 1 | 21,95 € | 21,95 € | [Subtel](https://www.subtel.be/en/1x-sony-np-f550-battery-2600mah-from-cellonic-o.html) |
 | Elegoo Rapid PETG 1 kg | 1 | 14,29 € | 14,29 € | [3DJake Italia](https://www.3djake.it/elegoo/rapid-petg-black) |
 | Elegoo TPU 95A 1 kg | 1 | 18,29 € | 18,29 € | [3DJake Italia](https://www.3djake.it/elegoo/tpu-95a-black-4) |
-| **Subtotale di 13 voci** | | | **916,93 €** | |
+| **Subtotale di 13 voci** | | | **890,68 €** | |
 
 Il preventivo assume quindici M288-T della famiglia XL330, due breakout IMU, una scheda di sviluppo RK3566 e materiali per prove di stampa. Il Radxa della variante quotata risultava senza stock. Restano da identificare il suffisso dei servo di produzione, la variante elettronica, la catena audio e le tolleranze di montaggio. La distinta di origine conserva le caratteristiche dichiarate, compresi 1 GB di RAM e 32 GB di memoria per il prodotto. [Specifica e press kit Pollen](https://pollen-robotics.com/microduck/press-kit/) · [Dati costruttivi Radxa](https://radxa.com/products/zeros/zero3w/) · [Distinta di riferimento](../electronics/bom-reference.csv)
 
@@ -25,4 +25,4 @@ Restano **6 voci senza prezzo** nella stima prototipo. Sono PCB commerciale e as
 
 In Robotics Studio apri **Componenti** per cercare le voci, vedere le note di provenienza, aprire la fonte e salvare il CSV. `python -m manufacturing.bom` ricalcola il subtotale in decimali e conserva l'elenco delle righe aperte.
 
-Il [preventivo standard aggiornato](preventivo-standard.md) riporta i listini dello stesso assortimento e il prezzo di un secondo fornitore per i Dynamixel.
+Il [preventivo standard](preventivo-standard.md) riporta anche il confronto con altri prezzi dei Dynamixel.

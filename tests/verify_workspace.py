@@ -190,7 +190,7 @@ def main() -> None:
         found = [i for i in range(studio.parts.table.rowCount()) if not studio.parts.table.isRowHidden(i)]
         assert len(found) == 1
         studio.parts.table.setCurrentCell(found[0], 1)
-        assert studio.parts.source_button.isEnabled() and "629,25 €" == studio.parts.table.item(found[0], 4).text()
+        assert studio.parts.source_button.isEnabled() and "603,00 €" == studio.parts.table.item(found[0], 4).text()
         csv_export = out / "distinta-export.csv"
         studio.parts.export_to(csv_export)
         assert csv_export.read_bytes() == SOURCE.read_bytes()

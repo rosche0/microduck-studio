@@ -64,7 +64,7 @@ class Studio(QMainWindow):
         self.page = "Panoramica"
         self.recording = None
         self.writer = None
-        self.prev_frame = 0.0
+        self.prev_view_status = 0.0
         self.prev_sensors = 0.0
         self.prev_overview = 0.0
         self.accumulated = 0.0
@@ -79,6 +79,11 @@ class Studio(QMainWindow):
         self.timer.setInterval(12)
         self.timer.timeout.connect(self.update_loop)
         self.timer.start()
+        self.frame_timer = QTimer(self)
+        self.frame_timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self.frame_timer.setInterval(round(1000 / CONTROL_HZ))
+        self.frame_timer.timeout.connect(self.update_viewport)
+        self.frame_timer.start()
 
     def layout_shell(self) -> QWidget:
         shell = QWidget()
@@ -594,25 +599,33 @@ class Studio(QMainWindow):
                     self.twin.step()
                     self.capture_state()
                     self.accumulated -= step_time
-            if self.stack.currentIndex() == 0 and clock - self.prev_frame >= 1/35:
-                self.prev_frame = clock
-                view = self.preview if self.page == "Meccanica" else self.twin.data
-                self.viewport.render(view, inspection=self.page == "Meccanica")
-                state = self.twin.state()
-                if self.page == "Meccanica":
-                    self.live.setText("Posa di ispezione · modifiche isolate dalla dinamica")
-                else:
-                    self.live.setText(
-                        f"{state['policy']}    {state['time_s']:.2f} s    "
-                        f"Z {state['xyz_m'][2]:.3f} m    {state['contacts']} contatti    "
-                        f"Lavoro + {state['positive_mechanical_work_j']:.2f} J"
-                    )
             if self.page == "Sensori" and clock - self.prev_sensors >= 1/15:
                 self.prev_sensors = clock
                 self.sensors.refresh(self.twin)
             if self.page == "Panoramica" and clock - self.prev_overview >= 0.25:
                 self.prev_overview = clock
                 self.refresh_status()
+        except (RuntimeError, ValueError, OSError, FloatingPointError) as exc:
+            self.on_error(exc)
+
+    def update_viewport(self) -> None:
+        if self.stack.currentIndex() != 0 or not self.viewport.isVisible():
+            return
+        inspection = self.page == "Meccanica"
+        try:
+            self.viewport.render(self.preview if inspection else self.twin.data, inspection=inspection)
+            clock = perf_counter()
+            if clock - self.prev_view_status >= 0.1:
+                self.prev_view_status = clock
+                if inspection:
+                    self.live.setText("Posa di ispezione · modifiche isolate dalla dinamica")
+                else:
+                    state = self.twin.state()
+                    self.live.setText(
+                        f"{state['policy']}    {state['time_s']:.2f} s    "
+                        f"Z {state['xyz_m'][2]:.3f} m    {state['contacts']} contatti    "
+                        f"Lavoro + {state['positive_mechanical_work_j']:.2f} J"
+                    )
         except (RuntimeError, ValueError, OSError, FloatingPointError) as exc:
             self.on_error(exc)
 
@@ -633,6 +646,7 @@ class Studio(QMainWindow):
             event.ignore()
             return
         self.timer.stop()
+        self.frame_timer.stop()
         self.assistant.shutdown()
         self.stop_recording()
         self.sensors.detach()

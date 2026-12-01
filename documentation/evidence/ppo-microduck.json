@@ -1,0 +1,218 @@
+{
+  "checkout": "6e20c8e",
+  "upstream_mjlab": "0daab160d3fb1c2cbaba16a4a19052f36709dd9e",
+  "target": "Mjlab-VelStand-Flat-Backlash-MicroDuck",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "seeds": {
+    "agent": 42,
+    "environment": 42
+  },
+  "environments": 32,
+  "steps_per_environment_per_iteration": 24,
+  "evaluation": {
+    "scene": "becco",
+    "settling_s": 1.5,
+    "walking_s": 5.0,
+    "control_hz": 50,
+    "recorded_pose_hz": 25
+  },
+  "profiles": {
+    "inizializzato": {
+      "first_checkpoint": "model_0.pt",
+      "last_checkpoint": "model_119.pt",
+      "onnx_sha256": {
+        "baseline": "4a7ad7c65601866fe8ad57738d45754839182c62286562efd896f618aad49dad",
+        "candidate": "303569db379b371f92c361d6cfb5c48b23e9541e5cdb677dd05b436235db3af0"
+      },
+      "training": {
+        "first": {
+          "iteration": 0,
+          "total_at_start": 120,
+          "steps": 768,
+          "steps_per_second": 244,
+          "reward": -8.4,
+          "mean_episode_steps": 21.43
+        },
+        "last": {
+          "iteration": 119,
+          "total_at_start": 120,
+          "steps": 92160,
+          "steps_per_second": 315,
+          "reward": -61.44,
+          "mean_episode_steps": 194.31
+        },
+        "wall": "00:04:57"
+      },
+      "trials": [
+        {
+          "target_mps": 0.15,
+          "baseline": {
+            "speed_mps": -0.0008114291396520731,
+            "abs_speed_error_mps": 0.15081142913965206,
+            "maximum_tilt_deg": 76.96650977358333,
+            "touchdowns": {
+              "left": 1,
+              "right": 0
+            },
+            "alternating_touchdowns": 0,
+            "issues": [
+              "forward_speed",
+              "foot_contacts",
+              "upright"
+            ]
+          },
+          "candidate": {
+            "speed_mps": -0.0007781584999789797,
+            "abs_speed_error_mps": 0.15077815849997897,
+            "maximum_tilt_deg": 44.382629009305305,
+            "touchdowns": {
+              "left": 0,
+              "right": 0
+            },
+            "alternating_touchdowns": 0,
+            "issues": [
+              "forward_speed",
+              "foot_contacts",
+              "upright"
+            ]
+          }
+        },
+        {
+          "target_mps": 0.25,
+          "baseline": {
+            "speed_mps": -0.0008114291396527112,
+            "abs_speed_error_mps": 0.2508114291396527,
+            "maximum_tilt_deg": 76.96650977358307,
+            "touchdowns": {
+              "left": 1,
+              "right": 0
+            },
+            "alternating_touchdowns": 0,
+            "issues": [
+              "forward_speed",
+              "foot_contacts",
+              "upright"
+            ]
+          },
+          "candidate": {
+            "speed_mps": -0.0007781584281434159,
+            "abs_speed_error_mps": 0.25077815842814344,
+            "maximum_tilt_deg": 44.382629207160115,
+            "touchdowns": {
+              "left": 0,
+              "right": 0
+            },
+            "alternating_touchdowns": 0,
+            "issues": [
+              "forward_speed",
+              "foot_contacts",
+              "upright"
+            ]
+          }
+        }
+      ]
+    },
+    "da_camminata_pollen": {
+      "first_checkpoint": "model_0.pt",
+      "last_checkpoint": "model_44.pt",
+      "onnx_sha256": {
+        "baseline": "dce532b9f1b357d25fd8ceb83cc30a46902bd9606b3dfc6e0d981e2aa57a0404",
+        "candidate": "eaa50015b03074794a61debb3956f9989f1f80e074090d26f7bb48a9c1eafa71"
+      },
+      "training": {
+        "first": {
+          "iteration": 0,
+          "total_at_start": 45,
+          "steps": 768,
+          "steps_per_second": 279,
+          "reward": 1.45,
+          "mean_episode_steps": 15.0
+        },
+        "last": {
+          "iteration": 44,
+          "total_at_start": 45,
+          "steps": 34560,
+          "steps_per_second": 333,
+          "reward": 47.5,
+          "mean_episode_steps": 415.91
+        },
+        "wall": "00:01:43"
+      },
+      "trials": [
+        {
+          "target_mps": 0.15,
+          "baseline": {
+            "speed_mps": 0.14915059207199635,
+            "abs_speed_error_mps": 0.0008494079280036426,
+            "maximum_tilt_deg": 4.306462877316579,
+            "touchdowns": {
+              "left": 14,
+              "right": 15
+            },
+            "alternating_touchdowns": 28,
+            "issues": []
+          },
+          "candidate": {
+            "speed_mps": 0.1425826847306361,
+            "abs_speed_error_mps": 0.0074173152693639,
+            "maximum_tilt_deg": 3.5749772872772816,
+            "touchdowns": {
+              "left": 14,
+              "right": 14
+            },
+            "alternating_touchdowns": 27,
+            "issues": []
+          }
+        },
+        {
+          "target_mps": 0.25,
+          "baseline": {
+            "speed_mps": 0.25437530318173013,
+            "abs_speed_error_mps": 0.004375303181730128,
+            "maximum_tilt_deg": 5.0638136397960025,
+            "touchdowns": {
+              "left": 14,
+              "right": 15
+            },
+            "alternating_touchdowns": 28,
+            "issues": []
+          },
+          "candidate": {
+            "speed_mps": 0.24871948930903645,
+            "abs_speed_error_mps": 0.0012805106909635489,
+            "maximum_tilt_deg": 4.753402523126886,
+            "touchdowns": {
+              "left": 14,
+              "right": 15
+            },
+            "alternating_touchdowns": 28,
+            "issues": []
+          }
+        }
+      ],
+      "initial_weights": "hf://pollen-robotics/microduck-training@64d28ce092253c509b51031ec7ccb53790a00d0d/bundles/velocity2/441tzs6d_3750"
+    }
+  },
+  "studio_live_verification": {
+    "first": {
+      "iteration": 0,
+      "total_at_start": 10,
+      "steps": 768,
+      "steps_per_second": 249,
+      "reward": 1.45
+    },
+    "iterations": 10,
+    "checkpoint": "model_9.pt",
+    "checkout": "3bb6283",
+    "last": {
+      "iteration": 9,
+      "total_at_start": 10,
+      "steps": 7680,
+      "steps_per_second": 363,
+      "reward": 16.43
+    },
+    "saved_replay_conditions_verified": true,
+    "frames_rendered": 125,
+    "graph_captured_during_training": true
+  }
+}

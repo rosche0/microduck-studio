@@ -3,8 +3,8 @@
 | Milestone | Obiettivo | Verifica di uscita | Stato |
 |---|---|---|---|
 | M0 · Fonti | Preservare sorgenti e licenze. Registrare macchina e revisioni | Cloni ufficiali e terzi separati. Hash dei pesi e delle STL. Licenza per famiglia di file | Acquisita |
-| M1 · Riferimento | Avviare il corpo e i demoni originali. Misurare modello e policy | 50 Hz in runtime. Firma 61 → 14. Statica, marcia, errore di tracking, caduta, ToF e cinematica con risultati archiviati | Baseline eseguita. Tracking e quote da allineare |
-| M2 · Studio | Usare il gemello e lo stack RL dal Victus | Render originale. Comandi, sensori, telemetria, test del becco ricostruito. PPO locale, resume ed export ONNX | Prima versione eseguita |
+| M1 · Riferimento | Avviare il corpo e i demoni originali. Misurare modello e policy | 50 Hz in runtime. Firma 61 → 14. Statica, marcia, errore di tracking, caduta, ToF e cinematica con risultati archiviati | Baseline archiviata. HOME 250 mm e marcia a 0,15 e 0,25 m/s collaudate in Studio |
+| M2 · Studio | Usare il gemello e lo stack RL dal Victus | Render originale. Comandi, sensori, telemetria, test del becco ricostruito. PPO locale, resume ed export ONNX | Diretta CUDA e confronto checkpoint. Due protocolli misurati sul gemello |
 | M3 · Meccanica | Arrivare a un CAD di replica fabbricabile | Discrepanze chiuse con riferimento di revisione. Assi, vincoli e cavi in corsa. Tolleranze, resistenza e manutenzione validate | CAD di riferimento. Dati di produzione da acquisire |
 | M4 · Elettronica | Progettare la catena elettrica e verificare schemi e firmware | Alimentazione entro datasheet, termica, tempi del bus, misura della protezione e del distacco coppia. ERC e DRC della scheda di replica | HAT di riferimento e vincoli di progetto |
 | M5 · Capacità | Estendere policy e assistente domestico | Benchmark sulle superfici, success rate per comando e perturbazione. Sensori calibrati. Eventi AI limitati a intenti di alto livello | Task PPO originali disponibili. Nuove capacità da caratterizzare |

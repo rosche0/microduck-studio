@@ -1,5 +1,6 @@
 """Functional sensor, training and reference panels."""
 
+from codecs import getincrementaldecoder
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -15,8 +16,8 @@ from PySide6.QtWidgets import (
     QTextBrowser, QVBoxLayout, QWidget,
 )
 
-from desktop.viewport import image_from_rgb
 from desktop.training_view import CheckpointPlayback, TrainingView
+from desktop.viewport import image_from_rgb
 from desktop.widgets import DepthGrid, Plot, button, card, label
 from desktop.workspace import python_command
 from models.sources import ROOT
@@ -283,7 +284,7 @@ class Training(QWidget):
             self.status.setText(f"Confronto non visualizzabile. {exc}")
             return False
         self.comparison_popup = playback
-        playback.show()
+        playback.open()
         return True
 
     @staticmethod
@@ -333,6 +334,7 @@ class Training(QWidget):
         self.operation = operation
         self.job_log = ROOT / "runs" / "training-ui" / f"session-{time_ns()}.log"
         self.job_log.parent.mkdir(parents=True, exist_ok=True)
+        self.console_decoder = getincrementaldecoder("utf-8")(errors="replace")
         if operation == "PPO":
             self.last_checkpoint = None
             self.first_checkpoint = None
@@ -353,8 +355,8 @@ class Training(QWidget):
         self.process.setArguments(arguments)
         self.process.start()
 
-    def read(self) -> None:
-        value = bytes(self.process.readAllStandardOutput()).decode("utf-8", errors="replace")
+    def read(self, *, finished: bool = False) -> None:
+        value = self.console_decoder.decode(bytes(self.process.readAllStandardOutput()), final=finished)
         if self.job_log is not None and value:
             try:
                 with self.job_log.open("a", encoding="utf-8") as handle:
@@ -362,15 +364,17 @@ class Training(QWidget):
             except OSError as exc:
                 self.status.setToolTip(f"Log su disco non disponibile. {exc}")
         if self.operation == "PPO":
-            value = self.progress.consume(value)
+            value = self.progress.consume(value, finished=finished)
             if self.progress.frame is not None:
                 try:
                     self.live_view.present(self.progress.frame)
                 except (KeyError, RuntimeError, TypeError, ValueError) as exc:
                     self.live_view.caption.setText(str(exc))
-            self.show_progress()
-        self.log.moveCursor(QTextCursor.MoveOperation.End)
-        self.log.insertPlainText(value)
+            if value or finished:
+                self.show_progress()
+        if value:
+            self.log.moveCursor(QTextCursor.MoveOperation.End)
+            self.log.insertPlainText(value)
 
     def show_progress(self) -> None:
         metrics = self.progress.iterations
@@ -395,17 +399,13 @@ class Training(QWidget):
             change = rewards[-1][1] - rewards[0][1]
             if len(rewards) > 1:
                 self.progress_summary.setText(self.progress_summary.text() + f" ({change:+.2f} dal primo dato)")
-            self.reward_plot.samples.clear()
-            self.reward_plot.samples.extend(rewards)
+            self.reward_plot.show_series(rewards)
             self.reward_plot.setVisible(True)
-            self.reward_plot.update()
 
     def finished(self, status, reason) -> None:
-        self.read()
+        self.read(finished=True)
         ok = status == 0 and reason == QProcess.ExitStatus.NormalExit
         if self.operation == "PPO":
-            self.progress.consume("", finished=True)
-            self.show_progress()
             saved = self.find_checkpoints() if ok else []
             self.first_checkpoint = saved[0] if saved else None
             self.last_checkpoint = saved[-1] if saved else None

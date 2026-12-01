@@ -9,4 +9,4 @@ if not exist ".venv\Scripts\pythonw.exe" (
 if exist "runs\startup\prefer-rtx" (
   ".venv\Scripts\python.exe" -m desktop.gpu_preference >> "runs\startup\gpu-preference.log" 2>&1
 )
-start "" ".venv\Scripts\pythonw.exe" -m desktop.launcher
+start "" ".venv\Scripts\pythonw.exe" -m desktop.launcher %*

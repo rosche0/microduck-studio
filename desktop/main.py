@@ -1,5 +1,6 @@
 """Launch the Microduck Studio desktop."""
 
+import argparse
 import csv
 from math import ceil, degrees, isfinite, radians
 from pathlib import Path
@@ -697,7 +698,11 @@ class Studio(QMainWindow):
 
 
 def main() -> int:
-    app = QApplication(sys.argv)
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--addestramento", action="store_true", help="Apri la pagina Addestramento.")
+    cli.add_argument("--confronto", type=Path, help="Apri un rapporto salvato con le traiettorie dei checkpoint.")
+    options, qt_args = cli.parse_known_args()
+    app = QApplication([sys.argv[0], *qt_args])
     app.setApplicationName("Microduck Robotics Studio")
     app.setApplicationVersion("0.2.0")
     try:
@@ -707,6 +712,10 @@ def main() -> int:
         QMessageBox.critical(None, "Microduck Studio", str(exc))
         return 1
     window.show()
+    if options.addestramento or options.confronto:
+        window.navigate("Addestramento")
+    if options.confronto:
+        window.training.open_comparison(options.confronto)
     return app.exec()
 
 

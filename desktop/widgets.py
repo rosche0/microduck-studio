@@ -57,6 +57,15 @@ class Plot(QWidget):
         self.samples.append((t, value))
         self.update()
 
+    def show_series(self, samples: list[tuple[float, float]]) -> None:
+        # Keep the first and last measurement visible during a long session.
+        stride = max(1, (len(samples) + 398) // 399)
+        self.samples.clear()
+        self.samples.extend(samples[:-1:stride])
+        self.samples.append(samples[-1])
+        self.span = max(20.0, samples[-1][0])
+        self.update()
+
     def paintEvent(self, _event) -> None:
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -93,6 +102,10 @@ class Plot(QWidget):
                 path.lineTo(x, y)
         painter.setPen(QPen(self.color, 2.0))
         painter.drawPath(path)
+        if len(samples) == 1:
+            point = path.currentPosition()
+            painter.setBrush(self.color)
+            painter.drawEllipse(point, 2.0, 2.0)
 
 
 class DepthGrid(QWidget):

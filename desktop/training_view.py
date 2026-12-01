@@ -9,6 +9,7 @@ from PySide6.QtWidgets import QComboBox, QDialog, QHBoxLayout, QVBoxLayout, QWid
 
 from desktop.viewport import Viewport
 from desktop.widgets import button, label
+from simulation.policies import CONTROL_HZ
 from simulation.twin import Twin
 
 
@@ -141,14 +142,15 @@ class CheckpointPlayback(QDialog):
                 tilt = degrees(acos(max(-1.0, min(1.0, values["minimum_upright"]))))
                 steps = values["touchdowns"]
                 panel = (f"{which} · {speed:.3f} m/s · scarto {error:.3f} m/s\n"
-                         f"Appoggi {steps['left']} sin. / {steps['right']} des. · inclinazione max {tilt:.1f}°")
+                         f"{values['distance_forward_m']:.2f} m percorsi · appoggi {steps['left']} sin. / "
+                         f"{steps['right']} des. · inclinazione max {tilt:.1f}°")
                 view.present(frame, panel)
         except (KeyError, RuntimeError, TypeError, ValueError) as exc:
             self.timer.stop()
             self.pause_button.setEnabled(False)
             self.position.setText(f"Traiettoria non riproducibile. {exc}")
             return
-        self.position.setText(f"{self.index * 0.04 + 0.04:.2f} / {values['elapsed_sim_s']:.2f} s simulati")
+        self.position.setText(f"{frame['step'] / CONTROL_HZ:.2f} / {values['elapsed_sim_s']:.2f} s simulati")
         self.index += 1
 
     def closeEvent(self, event) -> None:

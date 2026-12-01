@@ -22,6 +22,7 @@ jobs:
           python -m pytest -q
           python -m simulation.verify
           python -m simulation.robustness
+          python -m mechanical.verify_home
       - uses: actions/upload-artifact@v4
         with:
           name: collaudo-alpha

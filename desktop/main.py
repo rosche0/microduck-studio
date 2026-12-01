@@ -18,7 +18,7 @@ from desktop.viewport import Viewport
 from desktop.widgets import Plot, button, card, decimal, label
 from models.sources import ROOT, verify
 from simulation.policies import CONTROL_HZ, PolicyBank
-from simulation.twin import SCENE_FILES, SHELL_COLORS, Twin
+from simulation.twin import HOME_250_SCENES, SCENE_FILES, SHELL_COLORS, Twin
 
 
 PAGES = {
@@ -285,7 +285,8 @@ class Studio(QMainWindow):
         self.refresh_status()
 
     def load_scene(self, scene: str) -> None:
-        candidate = Twin(scene, bank=self.bank)
+        home_pose = "250mm" if scene in HOME_250_SCENES else "pollen"
+        candidate = Twin(scene, bank=self.bank, home_pose=home_pose)
         self.stop_recording()
         self.running = False
         self.sensors.detach()
@@ -306,7 +307,7 @@ class Studio(QMainWindow):
         x, y, z = (value*1000 for value in measurement["aabb_size_m"])
         self.mechanical_stats.setText(
             f"{measurement['mass_kg']*1000:.1f} g · {len(self.twin.motor_names)} attuatori simulati\n"
-            f"Ingombro X/Y/Z {x:.0f} / {y:.0f} / {z:.0f} mm"
+            f"Ingombro HOME X/Y/Z {x:.1f} / {y:.1f} / {z:.1f} mm"
         )
         self.drive_form.setRowVisible(self.beak, scene == "becco")
         self.reset()
@@ -333,6 +334,7 @@ class Studio(QMainWindow):
                 model.mat_rgba[material] = self.shell_materials[material]
 
     def reset(self) -> None:
+        self.running = False
         self.twin.reset()
         self.accumulated = 0.0
         self.last = perf_counter()

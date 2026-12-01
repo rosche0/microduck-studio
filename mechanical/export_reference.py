@@ -32,6 +32,7 @@ def record(twin: Twin) -> dict:
         "mesh_license": "CC-BY-NC-SA-4.0",
         "source": LOCK["microduck_rl"]["repository"],
         "scene": twin.scene_name,
+        "home_pose": twin.home_pose,
         "world_axis": "X forward, Y left, Z up",
         "length_unit": "mm",
         "frames": [],
@@ -87,9 +88,10 @@ def main() -> None:
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("destination", type=Path)
     args.add_argument("--jaw", action="store_true")
+    args.add_argument("--home-250", action="store_true")
     config = args.parse_args()
     verify()
-    snapshot = record(Twin("becco" if config.jaw else "piano"))
+    snapshot = record(Twin("becco" if config.jaw else "piano", home_pose="250mm" if config.home_250 else "pollen"))
     config.destination.parent.mkdir(parents=True, exist_ok=True)
     config.destination.write_text(json.dumps(snapshot, indent=2) + "\n", encoding="utf-8")
     print(f"{len(snapshot['parts'])} istanze di mesh · {len(snapshot['frames'])} frame · {config.destination}")

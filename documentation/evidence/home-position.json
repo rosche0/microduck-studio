@@ -1,0 +1,247 @@
+{
+  "method": "original visual mesh vertices, transformed in world coordinates with a z=0 plane",
+  "pollen_home": {
+    "size_xyz_mm": [
+      122.69002317917307,
+      142.0568774936413,
+      271.61579383140935
+    ],
+    "floor_to_top_mm": 279.4334311270307,
+    "lowest_sole_to_floor_mm": 7.817637295621415,
+    "trunk_height_mm": 125.0,
+    "sagittal_com_offset_from_foot_sites_mm": 0.5448685913517216,
+    "upright": 1.0,
+    "floor_contacts": 0,
+    "self_contacts": 0,
+    "joint_deg": {
+      "left_hip_yaw": 0.0,
+      "left_hip_roll": -5.001921699024173,
+      "left_hip_pitch": -26.235736734164874,
+      "left_knee": -0.2807493229438206,
+      "left_ankle": 25.954988638520668,
+      "neck_pitch": 20.00195626738305,
+      "head_pitch": 20.00195626738305,
+      "head_yaw": 0.0,
+      "head_roll": 0.0,
+      "right_hip_yaw": 0.0,
+      "right_hip_roll": 5.001921699024173,
+      "right_hip_pitch": 26.235736734164874,
+      "right_knee": 0.2807493229438206,
+      "right_ankle": -25.954988638520668
+    }
+  },
+  "studio_home_250mm": {
+    "size_xyz_mm": [
+      122.69002317917307,
+      142.05714925816136,
+      250.0
+    ],
+    "floor_to_top_mm": 250.0,
+    "lowest_sole_to_floor_mm": 8.673617379884035e-16,
+    "trunk_height_mm": 95.56656887296926,
+    "sagittal_com_offset_from_foot_sites_mm": 0.5448685913517226,
+    "upright": 1.0,
+    "floor_contacts": 0,
+    "self_contacts": 0,
+    "joint_deg": {
+      "left_hip_yaw": 0.0,
+      "left_hip_roll": -5.001921699024173,
+      "left_hip_pitch": -1.0259095323437304,
+      "left_knee": 45.34818306655301,
+      "left_ankle": 46.37409382619633,
+      "neck_pitch": 20.00195626738305,
+      "head_pitch": 20.00195626738305,
+      "head_yaw": 0.0,
+      "head_roll": 0.0,
+      "right_hip_yaw": 0.0,
+      "right_hip_roll": 5.001921699024173,
+      "right_hip_pitch": 1.0259095323437304,
+      "right_knee": -45.34818306655301,
+      "right_ankle": -46.37409382619633
+    }
+  },
+  "published_keyframes": {
+    "INIT": {
+      "size_xyz_mm": [
+        144.06712314649997,
+        141.0000036177657,
+        263.97600449369185
+      ],
+      "floor_to_top_mm": 277.44938400005736,
+      "lowest_sole_to_floor_mm": 13.473379506365514,
+      "trunk_height_mm": 120.0,
+      "sagittal_com_offset_from_foot_sites_mm": 33.51267290415646,
+      "upright": 1.0,
+      "floor_contacts": 0,
+      "self_contacts": 0,
+      "joint_deg": {
+        "left_hip_yaw": 0.0,
+        "left_hip_roll": 0.0,
+        "left_hip_pitch": 0.0,
+        "left_knee": 0.0,
+        "left_ankle": 0.0,
+        "neck_pitch": 0.0,
+        "head_pitch": 0.0,
+        "head_yaw": 0.0,
+        "head_roll": 0.0,
+        "right_hip_yaw": 0.0,
+        "right_hip_roll": 0.0,
+        "right_hip_pitch": 0.0,
+        "right_knee": 0.0,
+        "right_ankle": 0.0
+      }
+    },
+    "STAND": {
+      "size_xyz_mm": [
+        122.69002317917302,
+        142.0566158280312,
+        271.61601476287245
+      ],
+      "floor_to_top_mm": 274.4340150393528,
+      "lowest_sole_to_floor_mm": 2.8180002764803267,
+      "trunk_height_mm": 120.0,
+      "sagittal_com_offset_from_foot_sites_mm": 0.5452815716695504,
+      "upright": 1.0,
+      "floor_contacts": 0,
+      "self_contacts": 0,
+      "joint_deg": {
+        "left_hip_yaw": 0.0,
+        "left_hip_roll": -5.0,
+        "left_hip_pitch": -26.23711253774871,
+        "left_knee": -0.28304115079462666,
+        "left_ankle": 25.954071386954084,
+        "neck_pitch": 20.0,
+        "head_pitch": 20.0,
+        "head_yaw": 0.0,
+        "head_roll": 0.0,
+        "right_hip_yaw": 0.0,
+        "right_hip_roll": 5.0,
+        "right_hip_pitch": 26.23711253774871,
+        "right_knee": 0.28304115079462666,
+        "right_ankle": -25.954071386954084
+      }
+    },
+    "SIT": {
+      "size_xyz_mm": [
+        145.10679996249831,
+        141.0000036177657,
+        219.11456236094617
+      ],
+      "floor_to_top_mm": 214.67362785413923,
+      "lowest_sole_to_floor_mm": -4.4409345068069515,
+      "trunk_height_mm": 70.0,
+      "sagittal_com_offset_from_foot_sites_mm": -38.819804885792635,
+      "upright": 1.0,
+      "floor_contacts": 5,
+      "self_contacts": 0,
+      "joint_deg": {
+        "left_hip_yaw": 0.0,
+        "left_hip_roll": 0.0,
+        "left_hip_pitch": -30.0000701530499,
+        "left_knee": 60.0001403060998,
+        "left_ankle": 0.0,
+        "neck_pitch": 28.64788975654116,
+        "head_pitch": 91.67324722093173,
+        "head_yaw": 0.0,
+        "head_roll": 0.0,
+        "right_hip_yaw": 0.0,
+        "right_hip_roll": 0.0,
+        "right_hip_pitch": 30.0000701530499,
+        "right_knee": -60.0001403060998,
+        "right_ankle": 0.0
+      }
+    },
+    "FOLD": {
+      "size_xyz_mm": [
+        122.69002317917302,
+        141.0000036177657,
+        183.23155031851442
+      ],
+      "floor_to_top_mm": 204.46449929346434,
+      "lowest_sole_to_floor_mm": 21.2329489749499,
+      "trunk_height_mm": 70.0,
+      "sagittal_com_offset_from_foot_sites_mm": 8.870515934158412,
+      "upright": 1.0,
+      "floor_contacts": 0,
+      "self_contacts": 0,
+      "joint_deg": {
+        "left_hip_yaw": 0.0,
+        "left_hip_roll": 0.0,
+        "left_hip_pitch": 89.95437383553924,
+        "left_knee": 89.95437383553924,
+        "left_ankle": 0.0,
+        "neck_pitch": 57.29577951308232,
+        "head_pitch": 57.29577951308232,
+        "head_yaw": 0.0,
+        "head_roll": 0.0,
+        "right_hip_yaw": 0.0,
+        "right_hip_roll": 0.0,
+        "right_hip_pitch": -89.95437383553924,
+        "right_knee": -89.95437383553924,
+        "right_ankle": 0.0
+      }
+    }
+  },
+  "pollen_live_3s": {
+    "size_xyz_mm": [
+      154.93572761840173,
+      141.9850554867703,
+      268.8737524529028
+    ],
+    "floor_to_top_mm": 268.2650488197807,
+    "lowest_sole_to_floor_mm": -0.6087036331220872,
+    "trunk_height_mm": 115.55395685621609,
+    "sagittal_com_offset_from_foot_sites_mm": 10.612295032210165,
+    "upright": 0.999423350718909,
+    "floor_contacts": 4,
+    "self_contacts": 0,
+    "joint_deg": {
+      "left_hip_yaw": 0.5508341730932862,
+      "left_hip_roll": -5.106321740948575,
+      "left_hip_pitch": -24.65498501212013,
+      "left_knee": 1.9259421854681293,
+      "left_ankle": 27.83292060358274,
+      "neck_pitch": 6.592786322794071,
+      "head_pitch": 17.68333956483561,
+      "head_yaw": -1.0476055934509467,
+      "head_roll": -1.2876700572043775,
+      "right_hip_yaw": 0.9289955292592798,
+      "right_hip_roll": 5.432116893759245,
+      "right_hip_pitch": 24.41643564585411,
+      "right_knee": -0.28143801811165964,
+      "right_ankle": -26.12944858080311
+    }
+  },
+  "250mm_live_3s": {
+    "size_xyz_mm": [
+      155.83092137223176,
+      141.99169138400137,
+      268.71225293152395
+    ],
+    "floor_to_top_mm": 268.1509418128236,
+    "lowest_sole_to_floor_mm": -0.5613111187003587,
+    "trunk_height_mm": 115.05454072738529,
+    "sagittal_com_offset_from_foot_sites_mm": 10.618975462971358,
+    "upright": 0.9995548357732118,
+    "floor_contacts": 6,
+    "self_contacts": 0,
+    "joint_deg": {
+      "left_hip_yaw": 0.65832358830685,
+      "left_hip_roll": -5.14327339883203,
+      "left_hip_pitch": -23.73610031647776,
+      "left_knee": 3.12846347871167,
+      "left_ankle": 28.24013772119495,
+      "neck_pitch": 6.786567735019792,
+      "head_pitch": 19.79275174351898,
+      "head_yaw": -0.7135562685939015,
+      "head_roll": -2.2927538192063652,
+      "right_hip_yaw": 0.7254205926460717,
+      "right_hip_roll": 4.975395309027017,
+      "right_hip_pitch": 23.321285921124407,
+      "right_knee": -1.7075662716680442,
+      "right_ankle": -26.754350862087076
+    }
+  },
+  "identical_mesh_vertices": true,
+  "mass_kg": 0.7372431799999999
+}

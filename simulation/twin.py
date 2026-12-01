@@ -11,6 +11,7 @@ import mujoco as mj
 import numpy as np
 
 from models.sources import SCENES
+from mechanical.home_pose import home_250
 from simulation.jaw import MOUTH_RANGE, model_with_mouth
 from simulation.policies import CONTROL_HZ, PolicyBank
 from simulation.upstream import inference, runtime
@@ -28,6 +29,7 @@ NO_FLOOR_SCENES = {"appartamento"}
 SUBSTEPS = 4
 PHYSICS_DT = 1.0 / (CONTROL_HZ * SUBSTEPS)
 SHELL_COLORS = {"Cream": "#f7e6cb", "Graphite": "#6c6a68", "Lavender": "#bfa9cf", "Sky": "#a9dbe8"}
+HOME_250_SCENES = {"piano", "becco"}
 
 
 def scene_path(scene: str) -> Path:
@@ -66,14 +68,19 @@ def _store_derived(target: Path, payload: bytes) -> None:
 
 class Twin:
     def __init__(self, scene: str = "piano", *, voltage: float = 7.4, sag: float = 0.1,
-                 delay_ticks: int = 0, encoder_backlash: bool = False, bank: PolicyBank | None = None):
+                 delay_ticks: int = 0, encoder_backlash: bool = False, bank: PolicyBank | None = None,
+                 home_pose: str = "pollen"):
         upstream = inference()
         if not (upstream.BAM_VIN_RANGE[0] <= voltage <= upstream.BAM_VIN_RANGE[1]):
             raise ValueError("Tensione fuori dal dominio BAM utilizzato nel training")
         if not (0 <= sag <= upstream.BAM_VIN_DROP_GAIN_RANGE[1] and delay_ticks in range(6)):
             raise ValueError("Caduta di tensione o ritardo fuori dall'intervallo controllato")
+        if home_pose not in {"pollen", "250mm"} or (home_pose == "250mm" and scene not in HOME_250_SCENES):
+            raise ValueError("Posa HOME incompatibile con questa scena")
 
         self.scene_name = scene
+        self.home_pose = home_pose
+        self.spawn_pose = None
         self.bank = bank or PolicyBank()
         self.gait = "roller" if scene == "roller" else self.bank.walk
         self.bank.session(self.gait)
@@ -134,9 +141,14 @@ class Twin:
             if spawn >= 0:
                 self.data.qpos[self.root_q:self.root_q+2] = self.model.site_pos[spawn, :2]
         self.data.qpos[self.qpos] = self.home
+        if self.home_pose == "250mm":
+            if self.spawn_pose is None:
+                self.spawn_pose = home_250(self, self.data.qpos)
+            self.data.qpos[:] = self.spawn_pose
         self.bam.reset(self.data.qpos)
         self.bam.last_ts = self.data.time
-        self.history = deque([self.home.copy() for _ in range(self.delay_ticks + 1)],
+        spawn_angles = self.data.qpos[self.qpos]
+        self.history = deque([spawn_angles.copy() for _ in range(self.delay_ticks + 1)],
                              maxlen=self.delay_ticks + 1)
         self.previous_action = np.zeros_like(self.home, dtype=np.float32)
         self.twist = np.zeros(3)
@@ -311,14 +323,15 @@ class Twin:
             "passive_backlash_hinges": len(self.passive_q),
         }
 
-    def visual_bounds(self) -> tuple[np.ndarray, np.ndarray]:
+    def visual_bounds(self, data=None) -> tuple[np.ndarray, np.ndarray]:
+        data = self.data if data is None else data
         low, high = [], []
         for geom in self.visual_geoms:
             mesh = self.model.geom_dataid[geom]
             start = self.model.mesh_vertadr[mesh]
             vertices = self.model.mesh_vert[start:start + self.model.mesh_vertnum[mesh]]
-            transform = self.data.geom_xmat[geom].reshape(3, 3)
-            world = vertices @ transform.T + self.data.geom_xpos[geom]
+            transform = data.geom_xmat[geom].reshape(3, 3)
+            world = vertices @ transform.T + data.geom_xpos[geom]
             low.append(world.min(axis=0))
             high.append(world.max(axis=0))
         return np.min(low, axis=0), np.max(high, axis=0)

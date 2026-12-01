@@ -30,6 +30,7 @@ def main() -> None:
         studio.show()
         app.processEvents()
         studio.update_loop()
+        assert abs(studio.twin.measure()["aabb_size_m"][2] - 0.250) < 1e-5
         origin = studio.twin.state()["xyz_m"][0]
         studio.start_recording(out / "telemetria-ui.csv")
         studio.walk_button.click()

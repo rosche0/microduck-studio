@@ -1,6 +1,8 @@
 @echo off
 setlocal
 set "microduck_model=%~dp0mechanical\reference\Microduck-Alpha-riferimento.FCStd"
+if exist "%~dp0mechanical\reference\home250\Microduck-Alpha-riferimento-HOME250.FCStd" set "microduck_model=%~dp0mechanical\reference\home250\Microduck-Alpha-riferimento-HOME250.FCStd"
+if /i "%~1"=="pollen" set "microduck_model=%~dp0mechanical\reference\Microduck-Alpha-riferimento.FCStd"
 if /i "%~1"=="becco" set "microduck_model=%~dp0mechanical\reference\jaw\Microduck-Becco-ricostruito.FCStd"
 if not exist "%microduck_model%" (
   echo Modello FreeCAD di riferimento mancante. Vedere mechanical\README.md.

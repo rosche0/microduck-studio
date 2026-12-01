@@ -143,6 +143,8 @@ def main():
     bounds = verify_bounds(config, doc)
     delta = verify_motion(doc)
     name = "Microduck-Becco-ricostruito.FCStd" if config["scene"] == "becco" else "Microduck-Alpha-riferimento.FCStd"
+    if config.get("home_pose") == "250mm":
+        name = name.replace(".FCStd", "-HOME250.FCStd")
     fcstd = output / name
     doc.saveAs(str(fcstd))
     App.closeDocument(doc.Name)

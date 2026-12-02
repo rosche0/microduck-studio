@@ -1,0 +1,139 @@
+{
+  "protocol": {
+    "command_mps": 0.25,
+    "settle_s": 1.5,
+    "walk_before_push_s": 1.5,
+    "force_n": 2.2,
+    "pulse_s": 0.16,
+    "max_stable_tilt_deg": 8.0,
+    "loss_of_balance_tilt_deg": 45.0,
+    "confirmation_s": 0.4,
+    "speed_tolerance_mps": 0.045
+  },
+  "scenes": {
+    "becco": {
+      "force_axis_world": [
+        0.01697681157830345,
+        0.9998558835495417,
+        0.0
+      ],
+      "extra_lateral_vs_control_at_0_30_s_m": 0.03240629742058331,
+      "matched_lead_in_delta_m": 3.328615161279913e-12,
+      "matched_lead_in_delta_deg": 5.051015161683381e-10,
+      "baseline": {
+        "impulse_ns": 0.0,
+        "before_mps": 0.26020679065571856,
+        "after_mps": 0.2530405804489527,
+        "peak_tilt_deg": 3.9541555106150885,
+        "lateral_excursion_m": 0.06934115088980938,
+        "recovery_after_pulse_s": 0.4,
+        "alternating_steps_after": 5,
+        "issues": []
+      },
+      "push": {
+        "impulse_ns": 0.35200000000000004,
+        "before_mps": 0.26020679065906965,
+        "after_mps": 0.25647568854110453,
+        "peak_tilt_deg": 8.059227397231012,
+        "lateral_excursion_m": 0.06546842814928631,
+        "recovery_after_pulse_s": 0.58,
+        "alternating_steps_after": 5,
+        "issues": []
+      },
+      "overload_3n": {
+        "impulse_ns": 0.48,
+        "before_mps": 0.26020679065906965,
+        "after_mps": 0.2139668840166604,
+        "peak_tilt_deg": 172.8120623088297,
+        "lateral_excursion_m": 0.1705723926815589,
+        "recovery_after_pulse_s": 2.56,
+        "alternating_steps_after": 5,
+        "issues": [
+          "perdita di equilibrio"
+        ]
+      },
+      "checks": {
+        "matched_lead_in": true,
+        "exact_lateral_pulse": true,
+        "physical_response": true,
+        "recovers_and_walks": true,
+        "overload_reports_failure": true
+      }
+    },
+    "piano": {
+      "force_axis_world": [
+        -0.015677937099662632,
+        0.9998770935911568,
+        0.0
+      ],
+      "extra_lateral_vs_control_at_0_30_s_m": 0.06363851897433988,
+      "matched_lead_in_delta_m": 4.917468099385758e-10,
+      "matched_lead_in_delta_deg": 3.4348343813661586e-07,
+      "baseline": {
+        "impulse_ns": 0.0,
+        "before_mps": 0.26044635845960096,
+        "after_mps": 0.25029166097172395,
+        "peak_tilt_deg": 3.9837749904853506,
+        "lateral_excursion_m": 0.03496514456211649,
+        "recovery_after_pulse_s": 0.4,
+        "alternating_steps_after": 5,
+        "issues": []
+      },
+      "push": {
+        "impulse_ns": 0.35200000000000004,
+        "before_mps": 0.2604463583633148,
+        "after_mps": 0.2659615426926703,
+        "peak_tilt_deg": 10.440742383380194,
+        "lateral_excursion_m": 0.06991387978822138,
+        "recovery_after_pulse_s": 0.8,
+        "alternating_steps_after": 5,
+        "issues": []
+      },
+      "overload_3n": {
+        "impulse_ns": 0.48,
+        "before_mps": 0.2604463583633148,
+        "after_mps": -0.06015244605108723,
+        "peak_tilt_deg": 122.4265194665901,
+        "lateral_excursion_m": 0.20851367505810767,
+        "recovery_after_pulse_s": null,
+        "alternating_steps_after": 2,
+        "issues": [
+          "perdita di equilibrio",
+          "recupero assente",
+          "equilibrio finale fuori soglia",
+          "velocità finale fuori soglia",
+          "appoggi alternati insufficienti"
+        ]
+      },
+      "checks": {
+        "matched_lead_in": true,
+        "exact_lateral_pulse": true,
+        "physical_response": true,
+        "recovers_and_walks": true,
+        "overload_reports_failure": true
+      }
+    }
+  },
+  "verification": {
+    "checkout_revision": "36965997d9a6044c57151394c5b7dcd1adb8f3c9",
+    "checks_passed": 15,
+    "clean_after": true,
+    "desktop_result": {
+      "impulse_ns": 0.35200000000000004,
+      "before_mps": 0.26020679065571856,
+      "after_mps": 0.25648341161349414,
+      "peak_tilt_deg": 8.059227392163285,
+      "lateral_excursion_m": 0.06546744648312025,
+      "recovery_after_pulse_s": 0.58,
+      "alternating_steps_after": 5,
+      "issues": []
+    },
+    "movie": {
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+      "frames": 200,
+      "fps": 25,
+      "sha256": "fdcd43de4e00d382dd3940da56cbe8586ef37d18334c0403ea8473f21f6738c1"
+    },
+    "trajectory_sha256": "0a9f2c989d1aeb70379f0e1410dab9d116eac6cbd56b5d2e20344e8cbff26e1d"
+  }
+}

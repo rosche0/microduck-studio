@@ -9,7 +9,7 @@ from training.progress import FRAME_PREFIX
 
 def install() -> None:
     import torch
-    from isaaclab.utils.warp import to_torch
+    import warp as wp
     from isaaclab_rl.entrypoints.backends import train_rsl_rl
 
     wrap = train_rsl_rl.wrap_rsl_rl_env
@@ -26,7 +26,7 @@ def install() -> None:
         wrapped = wrap(env, agent_cfg)
         robot = wrapped.unwrapped.scene["robot"]
         origins = wrapped.unwrapped.scene.env_origins
-        origins = origins if isinstance(origins, torch.Tensor) else to_torch(origins)
+        origins = origins if isinstance(origins, torch.Tensor) else wp.to_torch(origins)
         names = robot.joint_names
         worlds = wrapped.num_envs
         print(f'"cuda:0" : "{torch.cuda.get_device_name(0)}"', flush=True)

@@ -13,7 +13,7 @@ class Results(QWidget):
     def __init__(self, play, start_training) -> None:
         super().__init__()
         self.play = play
-        self.records: dict[Path, dict] = {}
+        self.records: dict[str, dict] = {}
         self.folder = ROOT / "runs" / "policy-evaluation"
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -40,7 +40,7 @@ class Results(QWidget):
     def refresh(self) -> None:
         files = sorted(self.folder.glob("*/result.json"), key=lambda path: path.stat().st_mtime, reverse=True)
         for path in files:
-            if path not in self.records:
+            if str(path.resolve()) not in self.records:
                 self.add_report(path)
         self.show_metrics()
 
@@ -62,8 +62,9 @@ class Results(QWidget):
                         return False
         except (OSError, KeyError, TypeError, ValueError):
             return False
-        self.records[path] = report
-        self.record.addItem(path.parent.name.replace("-", " "), path)
+        identity = str(path.resolve())
+        self.records[identity] = report
+        self.record.addItem(path.parent.name.replace("-", " "), identity)
         return True
 
     def choose_report(self) -> None:
@@ -73,15 +74,16 @@ class Results(QWidget):
             self.select_report(Path(selected))
 
     def select_report(self, path: Path) -> bool:
-        if path not in self.records and not self.add_report(path):
+        identity = str(path.resolve())
+        if identity not in self.records and not self.add_report(path):
             self.status.setText("Scegli un rapporto che contenga il confronto fra due checkpoint.")
             return False
-        self.record.setCurrentIndex(self.record.findData(path))
+        self.record.setCurrentIndex(self.record.findData(identity))
         return True
 
     def play_selected(self) -> None:
         path = self.record.currentData()
-        if path and not self.play(path):
+        if path and not self.play(Path(path)):
             self.status.setText("Il rapporto selezionato non è riproducibile.")
 
     def show_metrics(self) -> None:

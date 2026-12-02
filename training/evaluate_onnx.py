@@ -85,7 +85,7 @@ def main() -> None:
         key = "baseline" if args.baseline else "pollen"
         for row in result["robustness"]["summary"]:
             print(f"{row['target_mps']:.2f} m/s | casi entro soglia "
-                  f"{row[key]['passed']} → {row['candidate']['passed']} su {row['cases']}")
+                  f"{row[key]['passed']} -> {row['candidate']['passed']} su {row['cases']}")
     print(f"Report: {out}")
 
 

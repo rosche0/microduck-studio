@@ -366,6 +366,7 @@ class Studio(QMainWindow):
             tab.setChecked(title == selected)
         if page == "Meccanica":
             self.running = False
+            self.cancel_push_trial()
             self.assistant.disarm()
             self.assist_drive.stop()
             self.new_preview()

@@ -46,6 +46,11 @@ def measure_push(app, studio, out: Path) -> None:
     assert studio.push_button.isEnabled() and not studio.twin.data.xfrc_applied.any()
 
     studio.push_button.click()
+    studio.navigate("Meccanica")
+    assert studio.push_trial is None and not studio.running
+    studio.navigate("Gemello digitale")
+
+    studio.push_button.click()
     trial = studio.push_trial
     deadline = time.perf_counter() + 24
     arrow_captured = False

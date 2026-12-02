@@ -6,7 +6,7 @@ Il task predefinito è `Mjlab-VelStand-Flat-Backlash-MicroDuck`, con domain rand
 
 ## Esperienza, dimostrazioni e comandi
 
-Una sessione PPO aggiorna i pesi con le traiettorie simulate e le ricompense del task. In **Addestramento**, **Prova rapida** avvia il profilo locale verificabile di VelStand. Dopo aver esportato un checkpoint, **Valuta ONNX VelStand** esegue entrambe le reti sul gemello Becco e salva il confronto con l'hash del file. Il pulsante **Prova nel gemello** permette di guidare la rete candidata. La marcia durante un normale utilizzo usa pesi fissi. I comandi vocali chiedono azioni al controller con una scadenza.
+Una sessione PPO aggiorna i pesi con le traiettorie simulate e le ricompense del task. In **Addestra**, **Verifica la GPU** avvia il profilo breve VelStand. Dopo aver esportato un checkpoint, **Valuta ONNX VelStand** esegue entrambe le reti sul gemello Becco e salva il confronto con l'hash del file. Il pulsante **Prova nel gemello** permette di guidare la rete candidata. La marcia durante un normale utilizzo usa pesi fissi. I comandi vocali chiedono azioni al controller con una scadenza.
 
 L'addestramento da dimostrazioni richiede una traccia sincronizzata di osservazioni e azioni dell'insegnante, un algoritmo di imitazione e prove di validazione distinte. La telemetria di Studio documenta il controllo eseguito. La pipeline di imitazione e l'aggiornamento dei pesi durante l'uso rimangono da sviluppare.
 

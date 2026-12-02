@@ -18,7 +18,7 @@ class TrainingView(QWidget):
         super().__init__()
         self.viewport = Viewport()
         self.viewport.setMinimumSize(320, 260)
-        self.caption = label("La vista si attiva quando mjlab invia la prima posa.", "muted")
+        self.caption = label("In attesa della prima posa del simulatore.", "muted")
         self.caption.setWordWrap(True)
         self.twin = None
         self.scene = scene
@@ -30,12 +30,13 @@ class TrainingView(QWidget):
 
     def reset(self) -> None:
         self.last_step = 0
+        self.last_environment = 1
         self.frames_shown = 0
         self.first_angles = None
         self.max_joint_delta = 0.0
         self.viewport.setVisible(False)
         self.viewport.setEnabled(True)
-        self.caption.setText("In attesa della prima posa di mjlab.")
+        self.caption.setText("In attesa della prima posa del simulatore.")
 
     def show_idle(self, image) -> None:
         self.caption.setText("Vista del gemello · avvia la sessione per vedere gli ambienti CUDA")
@@ -68,10 +69,11 @@ class TrainingView(QWidget):
                 data.qpos[self.by_name[name]] = position
         mj.mj_fwdPosition(twin.model, data)
         self.last_step = step
+        self.last_environment = frame.get("environment", 1)
         if self.first_angles is None:
             self.first_angles = angles.copy()
         self.max_joint_delta = max(self.max_joint_delta, float(np.max(np.abs(angles - self.first_angles))))
-        self.caption.setText(caption or f"In diretta · ambiente 1 di {frame['environments']} · passo PPO {step}")
+        self.caption.setText(caption or f"In diretta · ambiente {self.last_environment} di {frame['environments']} · passo PPO {step}")
         if self.isVisible():
             self.viewport.setVisible(True)
             self.viewport.render(data)
@@ -79,7 +81,7 @@ class TrainingView(QWidget):
 
     def finish(self) -> None:
         if self.last_step:
-            self.caption.setText(f"Ultima posa ricevuta · ambiente 1 · passo PPO {self.last_step}")
+            self.caption.setText(f"Ultima posa ricevuta · ambiente {self.last_environment} · passo PPO {self.last_step}")
 
 
 class CheckpointPlayback(QDialog):

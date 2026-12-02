@@ -35,7 +35,7 @@ PAGES = {
     "Sensori": (1, "Fotocamera, matrice di profondità e IMU alimentate da MuJoCo"),
     "Telemetria": (2, "Campioni del loop di controllo a 50 Hz"),
     "Assistente": (5, "Comandi vocali, versi Pollen e visione con modelli locali"),
-    "Addestramento": (3, "Task ufficiali Microduck RL · CUDA via WSL2"),
+    "Addestramento": (3, "Sessioni CUDA con Pollen o Isaac Lab"),
     "Elettronica": (4, "Distinta di riferimento e revisione della scheda HAT pubblica"),
     "Diagnostica": (8, "Verifiche geometriche e dinamiche con report riproducibili"),
     "Produzione": (9, "Assiemi FreeCAD e parti di riferimento"),

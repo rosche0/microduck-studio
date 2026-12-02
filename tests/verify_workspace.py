@@ -11,6 +11,7 @@ import onnxruntime as ort
 from PySide6.QtWidgets import QApplication
 
 from desktop.main import PAGES, Studio
+from desktop.pages import ISAAC_TASK
 from manufacturing.bom import SOURCE
 from models.sources import ROOT, digest
 from simulation.policies import LOCAL_WALK
@@ -48,7 +49,7 @@ def training_trial(app, studio, out: Path) -> dict:
             live_picture = studio.grab().save(str(out / "training-live.png"))
     log = training.log.toPlainText()
     (out / "ppo.log").write_text(log, encoding="utf-8")
-    assert training.status.text() == "Prova PPO completata", log
+    assert training.status.text() == "Verifica GPU completata", log
     live = {"gpu": training.progress.gpu, "frames_received": training.progress.frames_received,
             "frames_rendered": training.live_view.frames_shown,
             "first_world_last_step": training.live_view.last_step,
@@ -98,7 +99,7 @@ def training_trial(app, studio, out: Path) -> dict:
         poll(app, 0.15)
     log = training.log.toPlainText()
     (out / "ppo-resume.log").write_text(log, encoding="utf-8")
-    assert training.status.text() == "Prova PPO completata", log
+    assert training.status.text() == "Addestramento completato", log
     training.export_checkpoint(checkpoint)
     deadline = perf_counter() + 90
     while not training.start_button.isEnabled() and perf_counter() < deadline:
@@ -151,7 +152,7 @@ def warm_start_trial(app, studio, out: Path) -> dict:
         if not graph_captured and not training.start_button.isEnabled() and len(training.reward_plot.samples) >= 3:
             assert training.live_view.frames_shown >= 3
             graph_captured = studio.grab().save(str(out / "training-live-reward.png"))
-    assert training.status.text() == "Prova PPO completata", training.log.toPlainText()
+    assert training.status.text() == "Addestramento completato", training.log.toPlainText()
     log = training.job_log.read_text(encoding="utf-8")
     assert "loading --init-checkpoint hf://pollen-robotics/microduck-training@" in log, log[:1000]
     assert graph_captured and training.last_checkpoint.name == "model_9.pt"
@@ -160,12 +161,52 @@ def warm_start_trial(app, studio, out: Path) -> dict:
             "frames_rendered": training.live_view.frames_shown, "checkpoint": training.last_checkpoint.name}
 
 
+def isaaclab_trial(app, studio, out: Path) -> dict:
+    studio.navigate("Addestramento")
+    training = studio.training
+    training.tasks.setCurrentIndex(training.tasks.findData(ISAAC_TASK))
+    training.envs.setValue(16)
+    training.iterations.setValue(3)
+    training.start_button.click()
+    deadline = perf_counter() + 300
+    captured = False
+    while not training.start_button.isEnabled() and perf_counter() < deadline:
+        poll(app, 0.12)
+        if not captured and training.live_view.frames_shown >= 3 and training.environment_choice.count() == 4:
+            training.environment_choice.setCurrentIndex(2)
+            assert training.live_view.last_environment == 3
+            captured = studio.grab().save(str(out / "isaaclab-live.png"))
+    log = training.log.toPlainText()
+    (out / "isaaclab-training.log").write_text(log, encoding="utf-8")
+    assert training.status.text() == "Addestramento completato", log
+    iterations = list(training.progress.iterations.values())
+    assert captured and "RTX 4050" in training.progress.gpu and training.progress.frames_received >= 3
+    assert len(iterations) == 3 and iterations[-1]["steps"] == 16 * 24 * 3
+    assert training.first_checkpoint.name == "model_0.pt" and training.last_checkpoint.name == "model_2.pt"
+    assert training.compare_button.isEnabled()
+    training.compare_button.click()
+    deadline = perf_counter() + 300
+    while not training.start_button.isEnabled() and perf_counter() < deadline:
+        poll(app, 0.12)
+    assert training.status.text() == "Confronto checkpoint completato", training.log.toPlainText()
+    replay = training.comparison_popup
+    await_replay(app, replay)
+    assert replay.grab().save(str(out / "isaaclab-comparison.png"))
+    replay.close()
+    comparison = json.loads(training.comparison[2].read_text(encoding="utf-8"))
+    assert comparison["sha256"] != comparison["baseline"]["sha256"]
+    return {"gpu": training.progress.gpu, "iterations": iterations, "frames": training.progress.frames_received,
+            "viewable_environments": training.environment_choice.count(),
+            "comparison": [{k: v for k, v in row.items() if k != "poses"} for row in comparison["trials"]]}
+
+
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--out", type=Path, default=Path("runs/workspace"))
     cli.add_argument("--cad", action="store_true")
     cli.add_argument("--runtime", action="store_true")
     cli.add_argument("--training", action="store_true")
+    cli.add_argument("--isaaclab", action="store_true")
     cli.add_argument("--electronics", action="store_true")
     args = cli.parse_args()
     out = args.out.resolve()
@@ -257,6 +298,8 @@ def main() -> None:
         if args.training:
             report["training"] = training_trial(app, studio, out)
             report["training"]["warm_start"] = warm_start_trial(app, studio, out)
+        if args.isaaclab:
+            report["isaaclab"] = isaaclab_trial(app, studio, out)
         if args.electronics:
             studio.navigate("Elettronica")
             panel = studio.electronics

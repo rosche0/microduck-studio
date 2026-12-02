@@ -146,7 +146,7 @@ def main() -> None:
             while not studio.training.start_button.isEnabled() and time.perf_counter() < deadline:
                 poll(app, 0.2)
             (out / "ppo-ui.log").write_text(studio.training.log.toPlainText(), encoding="utf-8")
-            assert studio.training.status.text() == "Prova PPO completata", studio.training.status.text()
+            assert studio.training.status.text() == "Verifica GPU completata", studio.training.status.text()
             studio.grab().save(str(out / "addestramento.png"))
         print(f"Interfaccia verificata. Avanzamento {slow:.4f} m/s a 0.15 e {fast:.4f} m/s a 0.25 m/s. "
               f"{len(samples)} campioni. Apertura in presa {largest:.2f}°, viewport, sensori e arresto.")

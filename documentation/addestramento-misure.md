@@ -19,6 +19,6 @@ La sessione ha completato 120 iterazioni e 92.160 passi. A entrambi i comandi l'
 
 ## Riproduzione
 
-Il launcher **Apri-Microduck.cmd** accetta `--addestramento` per aprire il pannello e `--confronto <result.json>` per aprire un report con le pose di entrambi i checkpoint. Puoi riaprire lo stesso report dal pannello con **Apri un confronto salvato**. [Istruzioni e comandi di verifica](../training/README.md)
+Il launcher **Apri-Microduck.cmd** accetta `--addestramento` per aprire il pannello e `--confronto <result.json>` per aprire un report con le pose di entrambi i checkpoint. Puoi riaprire il report in **Risultati**. [Istruzioni e comandi di verifica](../training/README.md)
 
 La prova Windows da checkout pulito `3bb6283` ha avviato dal pulsante una sessione da 10 iterazioni. Studio ha disegnato 125 pose e mostrato la curva mentre il processo era attivo. Il trainer ha registrato 7.680 passi e scritto `model_9.pt`. Sulla stessa installazione Studio ha riprodotto i due confronti salvati.

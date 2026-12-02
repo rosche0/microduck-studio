@@ -9,7 +9,7 @@ from time import time_ns
 
 import mujoco as mj
 import numpy as np
-from PySide6.QtCore import QProcess, QProcessEnvironment, Qt, QUrl
+from PySide6.QtCore import QProcess, QProcessEnvironment, QSignalBlocker, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap, QTextCursor
 from PySide6.QtWidgets import (
     QCheckBox, QFileDialog, QComboBox, QFormLayout, QHBoxLayout, QLabel, QPlainTextEdit, QProgressBar, QScrollArea, QSpinBox,
@@ -26,6 +26,8 @@ from training.progress import TrainingProgress
 
 
 VELSTAND_TASK = "Mjlab-VelStand-Flat-Backlash-MicroDuck"
+ISAAC_TASK = "IsaacContrib-Velocity-Flat-MicroDuck"
+ISAAC_CHECKOUT = "isaaclab-467b345"
 
 
 class Sensors(QWidget):
@@ -100,6 +102,7 @@ class Training(QWidget):
         self.checkpoint_task: str | None = None
         self.requested_envs = 0
         self.requested_iterations = 0
+        self.quick_check = False
         self.comparison: tuple[Path, Path, Path] | None = None
         self.progress = TrainingProgress()
         self.job_log: Path | None = None
@@ -112,6 +115,11 @@ class Training(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(14)
         arena, arena_layout = card("Ambiente di addestramento")
+        self.environment_choice = QComboBox()
+        self.environment_choice.setAccessibleName("Ambiente CUDA osservato")
+        self.environment_choice.currentIndexChanged.connect(self.change_environment)
+        self.environment_choice.hide()
+        arena_layout.addWidget(self.environment_choice)
         self.live_view = TrainingView()
         arena_layout.addWidget(self.live_view, 1)
         self.reward_plot = Plot("Ricompensa media per episodio", "", "#ffba62", (-1.0, 0.0),
@@ -136,7 +144,8 @@ class Training(QWidget):
         options, option_layout = card("Avvia una sessione")
         self.tasks = QComboBox()
         for caption, task in (
-            ("Camminata ed equilibrio", VELSTAND_TASK),
+            ("Affina camminata ed equilibrio · Pollen", VELSTAND_TASK),
+            ("Camminata su piano · Isaac Lab e Newton", ISAAC_TASK),
             ("Camminata su piano", "Mjlab-Velocity-Flat-MicroDuck"),
             ("Rialzata", "Mjlab-StandUp-Flat-MicroDuck"),
             ("Seduta e rialzata", "Mjlab-SitStand-Flat-MicroDuck"),
@@ -153,7 +162,7 @@ class Training(QWidget):
         self.envs.setValue(32)
         self.iterations = QSpinBox()
         self.iterations.setRange(1, 20000)
-        self.iterations.setValue(120)
+        self.iterations.setValue(45)
         self.advanced = QWidget()
         self.advanced.setObjectName("transparent")
         advanced_layout = QVBoxLayout(self.advanced)
@@ -227,18 +236,29 @@ class Training(QWidget):
         self.train()
 
     def start_smoke(self) -> None:
+        self.quick_check = True
         self.requested_envs = 32
         self.requested_iterations = 3
         self.launch("smoke", [], "PPO", task=VELSTAND_TASK)
 
     def train(self, checkpoint: Path | None = None) -> None:
+        self.quick_check = False
         self.requested_envs = self.envs.value()
         self.requested_iterations = self.iterations.value()
+        task = self.tasks.currentData()
+        count, iterations = str(self.requested_envs), str(self.requested_iterations)
+        if task == ISAAC_TASK:
+            args = ["--num_envs", count, "--max_iterations", iterations, "--seed", "42", "--run_name", "studio",
+                    "agent.save_interval=20"]
+            if checkpoint is not None:
+                args += ["--checkpoint", self.linux_checkpoint(checkpoint, task)]
+            self.launch("train", args, "PPO", task=task)
+            return
         short_run = self.iterations.value() <= 3
         mode = "smoke" if short_run else "train"
-        count, steps = str(self.envs.value()), str(self.iterations.value())
-        arguments = ["--env.scene.num-envs", count, "--agent.max-iterations", steps]
-        if checkpoint is None and self.tasks.currentData() == VELSTAND_TASK and self.pollen_start.isChecked():
+        arguments = ["--env.scene.num-envs", count, "--agent.max-iterations", iterations,
+                     "--agent.seed", "42", "--env.seed", "42"]
+        if checkpoint is None and task == VELSTAND_TASK and self.pollen_start.isChecked():
             mode = "warm"
         if checkpoint is not None:
             path = self.linux_checkpoint(checkpoint)
@@ -247,17 +267,17 @@ class Training(QWidget):
                           "--agent.load-checkpoint", Path(path).name, "--agent.run-name", "studio_resume"]
         self.launch(mode, arguments, "PPO")
 
-    def linux_checkpoint(self, checkpoint: Path) -> str:
+    def linux_checkpoint(self, checkpoint: Path, task: str | None = None) -> str:
         name = checkpoint.as_posix()
         share = f"//wsl.localhost/{self.distro}"
-        prefix = share + "/opt/microduck/microduck_rl/logs/rsl_rl/"
+        prefix = self.runs(task).as_posix() + "/"
         if not name.casefold().startswith(prefix.casefold()) or checkpoint.suffix != ".pt" or not checkpoint.is_file():
             raise ValueError(f"Scegli un checkpoint .pt nelle sessioni WSL di {self.distro}.")
         return name[len(share):]
 
     def choose_checkpoint(self, action: str) -> None:
         selected, _ = QFileDialog.getOpenFileName(self, "Scegli checkpoint",
-                                                  str(self.runs()), "Checkpoint mjlab (*.pt)")
+                                                  str(self.runs()), "Checkpoint di addestramento (*.pt)")
         if selected:
             try:
                 checkpoint = Path(selected)
@@ -269,12 +289,15 @@ class Training(QWidget):
                 self.status.setText(str(exc))
 
     def export_checkpoint(self, checkpoint: Path, task: str | None = None) -> None:
-        linux_checkpoint = self.linux_checkpoint(checkpoint)
+        task = task or self.tasks.currentData()
+        linux_checkpoint = self.linux_checkpoint(checkpoint, task)
         self.export_path = ROOT / "runs" / "trained" / f"{checkpoint.stem}-{time_ns()}.onnx"
         self.export_path.parent.mkdir(parents=True, exist_ok=True)
         linux_output = self.windows_path_in_wsl(self.export_path)
-        self.launch("export", ["--checkpoint-file", linux_checkpoint, "--onnx-file", linux_output],
-                    "Esportazione ONNX", task=task)
+        flags = [linux_checkpoint, linux_output] if task == ISAAC_TASK else [
+            "--checkpoint-file", linux_checkpoint, "--onnx-file", linux_output,
+        ]
+        self.launch("export", flags, "Esportazione ONNX", task=task)
 
     def export_last(self) -> None:
         if self.last_checkpoint is not None:
@@ -287,7 +310,7 @@ class Training(QWidget):
         run = PurePosixPath(self.progress.run_directory)
         if run.parts[:2] != ("logs", "rsl_rl") or ".." in run.parts:
             return []
-        folder = self.runs().joinpath(*run.parts[2:])
+        folder = self.runs(self.checkpoint_task).joinpath(*run.parts[2:])
         candidates = [p for p in folder.glob("model_*.pt") if p.stem.removeprefix("model_").isdecimal()]
         return sorted(candidates, key=lambda p: int(p.stem.removeprefix("model_")))
 
@@ -299,8 +322,8 @@ class Training(QWidget):
             folder.mkdir(parents=True, exist_ok=True)
             first, final = folder / "primo.onnx", folder / "ultimo.onnx"
             self.comparison = first, final, folder / "result.json"
-            paths = [self.linux_checkpoint(self.first_checkpoint), self.windows_path_in_wsl(first),
-                     self.linux_checkpoint(self.last_checkpoint), self.windows_path_in_wsl(final)]
+            paths = [self.linux_checkpoint(self.first_checkpoint, self.checkpoint_task), self.windows_path_in_wsl(first),
+                     self.linux_checkpoint(self.last_checkpoint, self.checkpoint_task), self.windows_path_in_wsl(final)]
             self.launch("export-pair", paths, "Esportazione confronto", task=self.checkpoint_task)
         except (OSError, ValueError) as exc:
             self.status.setText(str(exc))
@@ -350,10 +373,12 @@ class Training(QWidget):
         task = task or self.tasks.currentData()
         if operation == "PPO":
             self.checkpoint_task = task
+        if task == ISAAC_TASK:
+            command = ["bash", "training/isaaclab.sh", mode, "flat"]
+        else:
+            command = ["env", f"MICRODUCK_TASK={task}", "MICRODUCK_LIVE=1", "bash", "training/mjlab.sh", mode]
         self.start_job("wsl.exe", [
-            "-d", self.distro, "-u", "ducklab", "--cd", wsl_path, "--exec",
-            "env", f"MICRODUCK_TASK={task}", "MICRODUCK_LIVE=1", "bash", "training/mjlab.sh", mode,
-            *arguments,
+            "-d", self.distro, "-u", "ducklab", "--cd", wsl_path, "--exec", *command, *arguments,
         ], operation)
 
     def start_job(self, program: str, arguments: list[str], operation: str) -> None:
@@ -374,8 +399,14 @@ class Training(QWidget):
             self.reward_plot.samples.clear()
             self.reward_plot.setVisible(False)
             self.live_view.reset()
+            self.environment_choice.hide()
+            with QSignalBlocker(self.environment_choice):
+                self.environment_choice.clear()
         self.enable_actions(False)
-        self.status.setText(f"{operation} in corso")
+        if operation == "PPO":
+            self.status.setText("Verifica GPU in corso" if self.quick_check else "Addestramento in corso")
+        else:
+            self.status.setText(f"{operation} in corso")
         self.process.setProgram(program)
         self.process.setWorkingDirectory(str(ROOT))
         environment = QProcessEnvironment.systemEnvironment()
@@ -395,21 +426,43 @@ class Training(QWidget):
         if self.operation == "PPO":
             value = self.progress.consume(value, finished=finished)
             if self.progress.frame is not None:
-                try:
-                    self.live_view.present(self.progress.frame)
-                except (KeyError, RuntimeError, TypeError, ValueError) as exc:
-                    self.live_view.caption.setText(str(exc))
+                self.present_training_pose()
             if value or finished:
                 self.show_progress()
         if value:
             self.log.moveCursor(QTextCursor.MoveOperation.End)
             self.log.insertPlainText(value)
 
+    def change_environment(self) -> None:
+        self.live_view.reset()
+        self.present_training_pose()
+        if self.process.state() == QProcess.ProcessState.NotRunning:
+            self.live_view.finish()
+
+    def present_training_pose(self) -> None:
+        frame = self.progress.frame
+        if frame is None:
+            return
+        samples = frame.get("samples", [])
+        if samples:
+            if self.environment_choice.count() != len(samples):
+                with QSignalBlocker(self.environment_choice):
+                    self.environment_choice.clear()
+                    self.environment_choice.addItems([f"Ambiente {i + 1}" for i in range(len(samples))])
+                self.environment_choice.show()
+            selected = self.environment_choice.currentIndex()
+            frame = {**frame, **samples[selected], "environment": selected + 1}
+        try:
+            self.live_view.present(frame)
+        except (KeyError, RuntimeError, TypeError, ValueError) as exc:
+            self.live_view.caption.setText(str(exc))
+
     def show_progress(self) -> None:
         metrics = self.progress.iterations
         if not metrics:
             if self.progress.gpu:
-                self.progress_summary.setText(f"{self.progress.gpu} · inizializzazione degli ambienti")
+                stage = "raccolta esperienze" if self.progress.frames_received else "inizializzazione degli ambienti"
+                self.progress_summary.setText(f"{self.progress.gpu} · {stage}")
             return
         self.progress_bar.setRange(0, self.requested_iterations)
         self.progress_bar.setValue(len(metrics))
@@ -463,7 +516,12 @@ class Training(QWidget):
         if ok and self.operation == "Esportazione ONNX" and not (self.export_path and self.export_path.is_file()):
             self.status.setText("L'esportatore si è chiuso senza salvare il file ONNX.")
             return
-        success = "Prova PPO completata" if self.operation == "PPO" else f"{self.operation} completata"
+        if self.operation == "PPO":
+            success = "Verifica GPU completata" if self.quick_check else "Addestramento completato"
+            if self.last_checkpoint is None:
+                success = "La sessione si è chiusa senza salvare un checkpoint."
+        else:
+            success = f"{self.operation} completata"
         result = success if ok else f"{self.operation} terminata con codice {status}"
         self.status.setText(result)
         self.status.setToolTip(str(self.job_log) if self.job_log is not None else "")
@@ -487,15 +545,17 @@ class Training(QWidget):
         self.export_last_button.setEnabled(enabled and self.last_checkpoint is not None)
         self.compare_button.setEnabled(enabled and self.first_checkpoint is not None and
                                        self.first_checkpoint != self.last_checkpoint and
-                                       self.checkpoint_task == VELSTAND_TASK)
+                                       self.checkpoint_task in {VELSTAND_TASK, ISAAC_TASK})
         self.update_weight_option()
 
     def update_weight_option(self) -> None:
         self.pollen_start.setEnabled(self.start_button.isEnabled() and self.tasks.currentData() == VELSTAND_TASK)
         self.show_profile()
 
-    def runs(self) -> Path:
-        return Path(f"//wsl.localhost/{self.distro}/opt/microduck/microduck_rl/logs/rsl_rl")
+    def runs(self, task: str | None = None) -> Path:
+        task = task or self.tasks.currentData()
+        checkout = ISAAC_CHECKOUT if task == ISAAC_TASK else "microduck_rl"
+        return Path(f"//wsl.localhost/{self.distro}/opt/microduck/{checkout}/logs/rsl_rl")
 
     def open_runs(self) -> None:
         path = self.runs()

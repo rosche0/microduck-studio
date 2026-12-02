@@ -18,6 +18,7 @@ def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--fixtures", type=Path, default=Path("runs/assistant-fixtures"))
     cli.add_argument("--full-platform", action="store_true", help="Run the real local FreeCAD and WSL2 jobs.")
+    cli.add_argument("--isaaclab", action="store_true", help="Include the real local Isaac Lab Newton run.")
     cli.add_argument("--audio-device", action="store_true", help="Exercise Windows microphone and speaker.")
     cli.add_argument("--require-clean", action="store_true")
     args = cli.parse_args()
@@ -26,6 +27,8 @@ def main() -> None:
     fixtures = str(args.fixtures.resolve())
     audio = ["--audio-device"] if args.audio_device else []
     platform = ["--cad", "--runtime", "--training", "--electronics"] if args.full_platform else []
+    if args.isaaclab:
+        platform.append("--isaaclab")
     checks = [
         ("models.sources", "--verify"), ("pytest", "-q"),
         ("mechanical.verify_home",), ("simulation.verify",), ("simulation.robustness",),
@@ -36,7 +39,7 @@ def main() -> None:
         ("tests.verify_assistant_desktop", "--fixtures", fixtures, *audio),
         ("tests.verify_workspace", *platform), ("manufacturing.bom",),
     ]
-    report = {"revision": git("rev-parse", "HEAD"), "engineering_platform": args.full_platform,
+    report = {"revision": git("rev-parse", "HEAD"), "engineering_platform": args.full_platform, "isaaclab": args.isaaclab,
               "host_audio": args.audio_device, "checks": []}
     out = ROOT / "runs" / "release" / "verification.json"
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -2,6 +2,8 @@
 
 Apri **Apri-Microduck.cmd**. La panoramica mostra misure e stato del gemello in uso. Il simulatore Windows usa le mesh e le policy Pollen vincolate ai checksum del progetto.
 
+La barra in alto apre **Simula**, **Addestra**, **Risultati** e **Progetto**. La pagina iniziale ha pulsanti diretti per guidare il robot, addestrarlo e rivedere le prove.
+
 | Sezione | Operazioni |
 |---|---|
 | Panoramica | Leggi ambiente, HOME, massa, attuatori, tempo, velocità, stato BAM e contatti della sessione |
@@ -11,6 +13,7 @@ Apri **Apri-Microduck.cmd**. La panoramica mostra misure e stato del gemello in 
 | Sensori e Telemetria | Guarda RGB, ToF 8×8 e IMU. Esporta la traccia a 50 Hz con comando richiesto e comando della policy |
 | Assistente | Trascrivi un comando italiano, analizza un fotogramma e riproduci i versi Pollen |
 | Addestramento | Guarda il PPO in diretta, riprendi una sessione e confronta due checkpoint VelStand in 3D |
+| Risultati | Leggi le differenze misurate, apri un rapporto e riproduci le due traiettorie |
 | Elettronica | Esegui ERC, DRC e SPICE sulla HAT D1. Apri gli schemi e il PCB esportati in SVG |
 | Diagnostica | Esegui SHA-256, metrologia HOME e marcia. Leggi i log e apri le evidenze generate |
 | Produzione | Esporta gli assiemi FreeCAD e le cinque parti di riferimento in STEP e STL |
@@ -19,11 +22,11 @@ Apri **Apri-Microduck.cmd**. La panoramica mostra misure e stato del gemello in 
 
 Il pannello **Produzione** usa il Python incluso in FreeCAD. Per un'installazione in un percorso personalizzato imposta `MICRODUCK_FREECAD_PYTHON` sul relativo `bin/python.exe`. Gli export riaprono il modello e verificano l'ingombro e i cinque solidi. Le mesh rimangono riferimenti per identificare la futura costruzione.
 
-In **Addestramento**, scegli il task e premi **Avvia addestramento**. Il riquadro di sinistra riproduce le pose del primo ambiente CUDA inviate da mjlab durante il PPO. A destra Studio traccia la ricompensa media per episodio quando RSL-RL la emette. La ricompensa misura l'obiettivo del task. Velocità, appoggi e stabilità si misurano con la prova dei checkpoint. **Prova rapida** usa VelStand, 32 ambienti e 3 iterazioni per verificare la pipeline.
+In **Addestra**, scegli il task e premi **Avvia addestramento**. Il riquadro di sinistra disegna le pose CUDA misurate durante il PPO. Sotto la scena Studio traccia la ricompensa media per episodio. **Verifica la GPU** esegue tre iterazioni con 32 ambienti e conserva i parametri della sessione scelta. **Opzioni e checkpoint** apre i parametri e i file della sessione.
 
-Con il task VelStand selezionato, **Parti dalla camminata Pollen** inizializza la sessione con un checkpoint pubblico Pollen a revisione fissata. Deseleziona l'opzione per partire con pesi inizializzati da mjlab.
+**Affina camminata ed equilibrio · Pollen** parte da un checkpoint pubblico con 32 ambienti e 45 iterazioni. **Camminata su piano · Isaac Lab e Newton** usa il task ufficiale NVIDIA e permette di scegliere quale dei primi quattro ambienti osservare. [Flusso NVIDIA, requisiti e misure](flusso-nvidia.md)
 
-A sessione VelStand conclusa, scegli **Confronta primo e ultimo checkpoint**. Le due repliche eseguono lo stesso comando, a 0,15 o 0,25 m/s, nella stessa scena Becco. La riproduzione sincronizzata mostra per ciascun modello velocità, errore, appoggi e inclinazione massima. Usa **Apri un confronto salvato** per rivedere il relativo `result.json` in `runs/policy-evaluation`.
+A sessione conclusa, premi **Confronta i checkpoint**. Le due policy eseguono lo stesso comando a 0,15 e 0,25 m/s nella scena Becco. La riproduzione sincronizzata mostra per ciascuna velocità, errore, appoggi e inclinazione massima. Per le sessioni di più di tre iterazioni, Studio testa anche 12 condizioni variate per velocità. In **Risultati** puoi rivedere un confronto o aprire il relativo `result.json`.
 
 **Riprendi checkpoint** cerca nelle sessioni WSL del task scelto. **Esporta ONNX** salva un nuovo file nella cartella locale `runs/trained`.
 

@@ -9,6 +9,7 @@
 - Task Microduck ufficiale con Isaac Lab e Newton MJWarp su CUDA, quattro ambienti osservabili ed esportazione ONNX con pesi incorporati.
 - Griglia di quattro ambienti realmente in esecuzione. Grafico con ricompensa, errore di velocità e durata dell'episodio.
 - Valutazione automatica dopo l'addestramento e apertura del rapporto in Risultati.
+- Salvataggio delle metriche della sessione con il rapporto e arresto del PPO al prossimo checkpoint.
 - Confronto su 12 condizioni variate per ciascuna velocità, identiche per i due checkpoint.
 
 ## 0.2.0 · 1 dicembre 2026

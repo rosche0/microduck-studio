@@ -25,11 +25,19 @@ def await_job(app, panel, limit: float = 65) -> None:
     assert panel.result == 0 and not panel.busy, panel.log.toPlainText()
 
 
+def image_has_content(image) -> bool:
+    if image.isNull():
+        return False
+    pixels = {image.pixel(image.width() * col // 6, image.height() * row // 6) & 0xFFFFFF
+              for col in range(1, 6) for row in range(1, 6)}
+    return len(pixels) > 1
+
+
 def await_replay(app, replay) -> None:
     deadline = perf_counter() + 8
     while min(view.frames_shown for view in replay.views.values()) < 3 and perf_counter() < deadline:
         poll(app, 0.1)
-    assert replay.isVisible() and all(view.frames_shown >= 3 and not view.viewport.image.isNull()
+    assert replay.isVisible() and all(view.frames_shown >= 3 and image_has_content(view.viewport.image)
                                      for view in replay.views.values())
 
 
@@ -57,7 +65,7 @@ def training_trial(app, studio, out: Path) -> dict:
             "max_joint_delta_rad": training.live_view.max_joint_delta,
             "iterations": list(training.progress.iterations.values())}
     assert live_picture and live["frames_rendered"] >= 3 and live["max_joint_delta_rad"] > 0.01, live
-    assert live["grid_frames_rendered"] >= 3 and all(not tile.image.isNull() for tile in training.live_view.tiles)
+    assert live["grid_frames_rendered"] >= 3 and all(image_has_content(tile.image) for tile in training.live_view.tiles)
     samples = training.progress.frame["samples"]
     assert len({tuple(sample["joints"].values()) for sample in samples}) == 4
     assert "RTX 4050" in live["gpu"] and len(live["iterations"]) == 3 and live["iterations"][-1]["steps"] == 768
@@ -154,8 +162,9 @@ def warm_start_trial(app, studio, out: Path) -> dict:
     graph_captured = False
     while not training.start_button.isEnabled() and perf_counter() < deadline:
         poll(app, 0.12)
-        if not graph_captured and not training.start_button.isEnabled() and len(training.reward_plot.samples) >= 3:
+        if not graph_captured and not training.start_button.isEnabled() and len(training.chart.plot.samples) >= 3:
             assert training.live_view.frames_shown >= 3
+            assert all(image_has_content(tile.image) for tile in training.live_view.tiles)
             graph_captured = studio.grab().save(str(out / "training-live-reward.png"))
     assert training.status.text() == "Addestramento completato", training.log.toPlainText()
     log = training.job_log.read_text(encoding="utf-8")
@@ -182,10 +191,11 @@ def isaaclab_trial(app, studio, out: Path) -> dict:
         poll(app, 0.12)
         frames_in_grid = max(frames_in_grid, training.live_view.grid_frames_shown)
         if not captured and training.operation == "PPO" and frames_in_grid >= 3:
-            assert all(not tile.image.isNull() for tile in training.live_view.tiles)
+            assert all(image_has_content(tile.image) for tile in training.live_view.tiles)
             captured = studio.grab().save(str(out / "isaaclab-grid-live.png"))
             training.environment_choice.setCurrentIndex(training.environment_choice.findData(2))
             assert training.live_view.last_environment == 3
+            assert image_has_content(training.live_view.viewport.image)
             assert studio.grab().save(str(out / "isaaclab-live.png"))
             training.environment_choice.setCurrentIndex(0)
     log = training.log.toPlainText()
@@ -197,6 +207,9 @@ def isaaclab_trial(app, studio, out: Path) -> dict:
     assert training.first_checkpoint.name == "reference.pt" and training.last_checkpoint.name == "model_3752.pt"
     assert digest(training.first_checkpoint.read_bytes()) == "702c01bd02aeda1d7869390342e00298193e7071d475f3776e0a6eedfc5c8209"
     assert studio.results.record.currentData() == str(training.comparison[2].resolve())
+    session_file = training.comparison[2].with_name("session.json")
+    assert len(json.loads(session_file.read_text(encoding="utf-8"))["iterations"]) == len(iterations)
+    assert studio.results.chart.isVisible() and len(studio.results.chart.iterations) == len(iterations)
     studio.results.play_button.click()
     replay = training.comparison_popup
     await_replay(app, replay)

@@ -16,9 +16,9 @@ from PySide6.QtWidgets import (
     QTextBrowser, QVBoxLayout, QWidget,
 )
 
-from desktop.training_view import CheckpointPlayback, TrainingView
-from desktop.viewport import image_from_rgb
-from desktop.widgets import DepthGrid, Plot, button, card, label
+from desktop.training_view import CheckpointPlayback, TrainingChart, TrainingView
+from desktop.viewport import close_render_context, image_from_rgb
+from desktop.widgets import DepthGrid, button, card, label
 from desktop.workspace import python_command
 from models.sources import ROOT
 from simulation.upstream import runtime
@@ -28,11 +28,6 @@ from training.progress import TrainingProgress
 VELSTAND_TASK = "Mjlab-VelStand-Flat-Backlash-MicroDuck"
 ISAAC_TASK = "IsaacContrib-Velocity-Flat-MicroDuck"
 ISAAC_CHECKOUT = "isaaclab-467b345"
-LIVE_METRICS = {
-    "reward": ("Ricompensa media per episodio", "", (-1.0, 0.0)),
-    "velocity_error": ("Errore di velocità XY del task", "m/s", (0.0, 0.1)),
-    "episode_steps": ("Durata media episodio", "passi", (0.0, 10.0)),
-}
 
 
 class Sensors(QWidget):
@@ -62,7 +57,7 @@ class Sensors(QWidget):
     def detach(self):
         if self.camera is not None:
             # The upstream Camera applies its mount correction in-place exactly once.
-            self.camera.renderer.close()
+            close_render_context(self.camera.renderer)
             self.camera = None
         self.frame_key = None
 
@@ -114,6 +109,7 @@ class Training(QWidget):
         self.comparison: tuple[Path, Path, Path] | None = None
         self.progress = TrainingProgress()
         self.job_log: Path | None = None
+        self.run_report: Path | None = None
         self.process = QProcess(self)
         self.process.setProcessChannelMode(QProcess.ProcessChannelMode.MergedChannels)
         self.process.readyReadStandardOutput.connect(self.read)
@@ -131,18 +127,8 @@ class Training(QWidget):
         arena_layout.addWidget(self.environment_choice)
         self.live_view = TrainingView(parallel=True)
         arena_layout.addWidget(self.live_view, 1)
-        self.reward_plot = Plot("Ricompensa media per episodio", "", "#ffba62", (-1.0, 0.0),
-                                time_unit="iter.", span=20)
-        self.reward_plot.setVisible(False)
-        arena_layout.addWidget(self.reward_plot)
-        self.metric_choice = QComboBox()
-        self.metric_choice.setAccessibleName("Misura in diretta")
-        self.metric_choice.setMaximumWidth(260)
-        for field, (description, _, _) in LIVE_METRICS.items():
-            self.metric_choice.addItem(description, field)
-        self.metric_choice.currentIndexChanged.connect(self.update_live_plot)
-        self.metric_choice.hide()
-        arena_layout.addWidget(self.metric_choice)
+        self.chart = TrainingChart()
+        arena_layout.addWidget(self.chart)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setMaximumBlockCount(1000)
@@ -444,14 +430,13 @@ class Training(QWidget):
         if operation == "PPO":
             self.last_checkpoint = None
             self.first_checkpoint = None
+            self.run_report = None
             self.progress = TrainingProgress()
             self.progress_bar.setVisible(True)
             self.progress_bar.setRange(0, 0)
             self.progress_summary.setText("Avvio mjlab tramite WSL2")
-            self.reward_plot.samples.clear()
-            self.reward_plot.setVisible(False)
-            self.metric_choice.hide()
-            self.metric_choice.setCurrentIndex(0)
+            self.chart.set_iterations([])
+            self.chart.metric.setCurrentIndex(0)
             self.live_view.reset()
             self.environment_choice.hide()
             with QSignalBlocker(self.environment_choice):
@@ -545,16 +530,25 @@ class Training(QWidget):
             change = rewards[-1][1] - rewards[0][1]
             if len(rewards) > 1:
                 self.progress_summary.setText(self.progress_summary.text() + f" ({change:+.2f} dal primo dato)")
-        self.metric_choice.setVisible(bool(metrics))
-        self.update_live_plot()
+        self.chart.set_iterations(list(metrics.values()))
 
-    def update_live_plot(self) -> None:
-        metric = self.metric_choice.currentData()
-        values = [(i + 1, row[metric]) for i, row in enumerate(self.progress.iterations.values()) if metric in row]
-        self.reward_plot.setVisible(bool(values))
-        if values:
-            self.reward_plot.title, self.reward_plot.unit, self.reward_plot.limits = LIVE_METRICS[metric]
-            self.reward_plot.show_series(values)
+    def archive_session(self, ok: bool) -> None:
+        if self.job_log is None or not self.progress.iterations:
+            return
+        session = {
+            "task": self.checkpoint_task, "gpu": self.progress.gpu, "environments": self.requested_envs,
+            "state": "stopped" if self.progress.stopped_checkpoint else "completed" if ok else "error",
+            "stopped_checkpoint": self.progress.stopped_checkpoint,
+            "iterations": list(self.progress.iterations.values()),
+            "run_directory": self.progress.run_directory,
+        }
+        archive = self.job_log.with_suffix(".json")
+        try:
+            archive.write_text(json.dumps(session, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        except OSError as exc:
+            self.status.setToolTip(f"Cronologia della sessione non salvata. {exc}")
+        else:
+            self.run_report = archive
 
     def finished(self, status, reason) -> None:
         self.read(finished=True)
@@ -567,6 +561,7 @@ class Training(QWidget):
             self.last_checkpoint = saved[-1] if saved else None
             self.progress_bar.setVisible(bool(self.progress.iterations))
             self.live_view.finish()
+            self.archive_session(ok)
         if self.operation == "Valutazione ONNX" and not ok:
             self.preview_path = None
         self.enable_actions(True)
@@ -587,6 +582,11 @@ class Training(QWidget):
             return
         if ok and self.operation == "Confronto checkpoint" and self.comparison is not None:
             report = self.comparison[2]
+            if self.run_report is not None and report.is_file():
+                try:
+                    report.with_name("session.json").write_bytes(self.run_report.read_bytes())
+                except OSError as exc:
+                    self.status.setToolTip(f"Cronologia del confronto non salvata. {exc}")
             if self.automatic_comparison:
                 self.status.setText("Valutazione salvata" if report.is_file() else "Il rapporto non è stato salvato.")
                 if report.is_file() and self.isVisible():

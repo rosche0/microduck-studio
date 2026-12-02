@@ -1,10 +1,12 @@
 """Browse measured checkpoint comparisons saved on this computer."""
 
 import json
+from math import isfinite
 from pathlib import Path
 
 from PySide6.QtWidgets import QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 
+from desktop.training_view import METRICS, TrainingChart
 from desktop.widgets import button, card, label
 from models.sources import ROOT
 
@@ -32,6 +34,8 @@ class Results(QWidget):
         self.metrics = QGridLayout()
         self.metrics.setSpacing(12)
         layout.addLayout(self.metrics)
+        self.chart = TrainingChart()
+        layout.addWidget(self.chart)
         self.train_button = button("Vai ad Addestramento", start_training)
         layout.addWidget(self.train_button)
         layout.addStretch(1)
@@ -40,8 +44,11 @@ class Results(QWidget):
     def refresh(self) -> None:
         files = sorted(self.folder.glob("*/result.json"), key=lambda path: path.stat().st_mtime, reverse=True)
         for path in files:
-            if str(path.resolve()) not in self.records:
+            key = str(path.resolve())
+            if key not in self.records:
                 self.add_report(path)
+            elif not self.records[key]["session"]:
+                self.records[key]["session"] = self.load_session(path)
         self.show_metrics()
 
     def add_report(self, path: Path) -> bool:
@@ -63,9 +70,19 @@ class Results(QWidget):
         except (OSError, KeyError, TypeError, ValueError):
             return False
         identity = str(path.resolve())
+        report["session"] = self.load_session(path)
         self.records[identity] = report
         self.record.addItem(path.parent.name.replace("-", " "), identity)
         return True
+
+    @staticmethod
+    def load_session(path: Path) -> list[dict]:
+        try:
+            pairs = json.loads(path.with_name("session.json").read_text(encoding="utf-8"))["iterations"]
+            return [{key: value for key, value in row.items()
+                     if key in METRICS and isinstance(value, (int, float)) and isfinite(value)} for row in pairs]
+        except (OSError, KeyError, TypeError, ValueError, AttributeError):
+            return []
 
     def choose_report(self) -> None:
         selected, _ = QFileDialog.getOpenFileName(self, "Apri confronto tra checkpoint", str(self.folder),
@@ -90,6 +107,7 @@ class Results(QWidget):
         while self.metrics.count():
             self.metrics.takeAt(0).widget().deleteLater()
         report = self.records.get(self.record.currentData())
+        self.chart.set_iterations(report["session"] if report is not None else [])
         self.play_button.setEnabled(report is not None)
         self.train_button.setVisible(report is None)
         if report is None:

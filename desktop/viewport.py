@@ -14,6 +14,15 @@ def image_from_rgb(pixels: np.ndarray) -> QImage:
     return QImage(rgb.data, width, height, rgb.strides[0], QImage.Format.Format_RGB888).copy()
 
 
+def close_render_context(renderer: mj.Renderer) -> None:
+    # MuJoCo 3.10 closes the window first. Release GL objects while their own context is current.
+    if renderer._gl_context is not None and renderer._mjr_context is not None:
+        renderer._gl_context.make_current()
+        renderer._mjr_context.free()
+        renderer._mjr_context = None
+    renderer.close()
+
+
 class Viewport(QWidget):
     def __init__(self, *, width: int = 960, height: int = 640) -> None:
         super().__init__()
@@ -67,7 +76,7 @@ class Viewport(QWidget):
 
     def close_renderer(self) -> None:
         if self.renderer is not None:
-            self.renderer.close()
+            close_render_context(self.renderer)
             self.renderer = None
 
     def recenter(self) -> None:

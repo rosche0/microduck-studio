@@ -8,9 +8,47 @@ from PySide6.QtCore import QTimer, Qt
 from PySide6.QtWidgets import QComboBox, QDialog, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 
 from desktop.viewport import Viewport
-from desktop.widgets import button, label
+from desktop.widgets import Plot, button, label
 from simulation.policies import CONTROL_HZ
 from simulation.twin import Twin
+
+
+METRICS = {
+    "reward": ("Ricompensa media per episodio", "", (-1.0, 0.0)),
+    "velocity_error": ("Errore di velocità XY del task", "m/s", (0.0, 0.1)),
+    "episode_steps": ("Durata media episodio", "passi", (0.0, 10.0)),
+}
+
+
+class TrainingChart(QWidget):
+    def __init__(self) -> None:
+        super().__init__()
+        self.iterations: list[dict] = []
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        self.metric = QComboBox()
+        self.metric.setAccessibleName("Misura di addestramento")
+        self.metric.setMaximumWidth(260)
+        for field, (description, _, _) in METRICS.items():
+            self.metric.addItem(description, field)
+        layout.addWidget(self.metric)
+        self.plot = Plot("", "", "#ffba62", (-1.0, 0.0), time_unit="iter.")
+        layout.addWidget(self.plot)
+        self.metric.currentIndexChanged.connect(self.update_plot)
+        self.hide()
+
+    def set_iterations(self, rows: list[dict]) -> None:
+        self.iterations = rows
+        self.setVisible(bool(rows))
+        self.update_plot()
+
+    def update_plot(self) -> None:
+        metric = self.metric.currentData()
+        values = [(i + 1, row[metric]) for i, row in enumerate(self.iterations) if metric in row]
+        self.plot.setVisible(bool(values))
+        if values:
+            self.plot.title, self.plot.unit, self.plot.limits = METRICS[metric]
+            self.plot.show_series(values)
 
 
 class TrainingView(QWidget):

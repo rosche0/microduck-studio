@@ -63,7 +63,7 @@ class Plot(QWidget):
         self.samples.clear()
         self.samples.extend(samples[:-1:stride])
         self.samples.append(samples[-1])
-        self.span = max(20.0, samples[-1][0])
+        self.span = max(3.0, samples[-1][0])
         self.update()
 
     def paintEvent(self, _event) -> None:

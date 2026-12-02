@@ -11,7 +11,8 @@ from simulation.twin import Twin
 from simulation.verify_gait import SPEEDS_MPS, VALIDATION_SEEDS, failures, validation_world, walk
 
 
-def evaluate(path: Path, baseline_path: Path | None = None, *, robust: bool = False) -> dict:
+def evaluate(path: Path, baseline_path: Path | None = None, *, robust: bool = False,
+             seeds: range = VALIDATION_SEEDS) -> dict:
     bank = PolicyBank.with_walk_candidate(path)
     baseline_bank = PolicyBank.with_walk_candidate(baseline_path) if baseline_path is not None else None
     reference = Twin("becco", home_pose="250mm", bank=baseline_bank)
@@ -31,13 +32,14 @@ def evaluate(path: Path, baseline_path: Path | None = None, *, robust: bool = Fa
             row["baseline_issues"] = failures(expected)
         result["trials"].append(row)
     if robust:
-        result["robustness"] = paired_validation(baseline_bank, bank, key)
+        result["robustness"] = paired_validation(baseline_bank, bank, key, seeds=seeds)
     return result
 
 
-def paired_validation(baseline: PolicyBank | None, candidate: PolicyBank, key: str) -> dict:
+def paired_validation(baseline: PolicyBank | None, candidate: PolicyBank, key: str, *,
+                      seeds: range = VALIDATION_SEEDS) -> dict:
     trials = []
-    for seed in VALIDATION_SEEDS:
+    for seed in seeds:
         first, settings = validation_world(seed, baseline, "becco")
         last, _ = validation_world(seed, candidate, "becco")
         for speed in SPEEDS_MPS:
@@ -54,7 +56,7 @@ def paired_validation(baseline: PolicyBank | None, candidate: PolicyBank, key: s
                 "mean_abs_error_mps": mean(abs(row[model]["forward_speed_mps"] - speed) for row in rows),
             }
         summary.append({"target_mps": speed, "cases": len(rows), **measurements})
-    return {"summary": summary, "trials": trials}
+    return {"seeds": list(seeds), "summary": summary, "trials": trials}
 
 
 def main() -> None:
@@ -62,10 +64,14 @@ def main() -> None:
     parser.add_argument("model", type=Path)
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--robust", action="store_true", help="Test both policies on 12 fixed perturbed worlds per speed.")
+    parser.add_argument("--seed-start", type=int, default=VALIDATION_SEEDS.start)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.seed_start < 0:
+        parser.error("--seed-start must be nonnegative")
+    seeds = range(args.seed_start, args.seed_start + len(VALIDATION_SEEDS))
     try:
-        result = evaluate(args.model, args.baseline, robust=args.robust)
+        result = evaluate(args.model, args.baseline, robust=args.robust, seeds=seeds)
     except (OSError, RuntimeError, ValueError, FloatingPointError) as exc:
         raise SystemExit(str(exc)) from exc
     signature = result["sha256"][:12]

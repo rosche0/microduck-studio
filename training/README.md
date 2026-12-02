@@ -38,6 +38,8 @@ Il confronto della rete locale si ripete con `python -m training.evaluate_onnx p
 
 Per il confronto fra due checkpoint VelStand esportati usa `python -m training.evaluate_onnx ultimo.onnx --baseline primo.onnx`. Il report riproducibile in Studio è in `runs/policy-evaluation`.
 
+`python -m training.select_checkpoints primo.onnx candidato1.onnx candidato2.onnx --out runs/policy-evaluation/qualifica` ordina le reti per numero di prove riuscite alla velocità meno affidabile, numero totale di prove riuscite e scarto medio. Il confronto `result.json` ripete la prova sul candidato scelto con dodici semi aggiuntivi distinti da quelli di selezione. `selection.json` conserva le misure di tutte le reti considerate.
+
 ## Isaac Lab e Newton su WSL2
 
 Il launcher usa Isaac Lab alla revisione `467b34575a08c73e5da40b9e61f3c3a202221916`, Python 3.12 e il suo `uv.lock`. L'installazione WSL usa il checkout Linux `/opt/microduck/isaaclab-467b345` e `uv sync --frozen --python /usr/bin/python3.12 --python-preference only-system`. L'installazione senza Isaac Sim esegue il task ufficiale con il solutore Newton MJWarp. [Documentazione di installazione](https://docs.nvidia.com/isaaclab/3.0/isaac-lab/installation)

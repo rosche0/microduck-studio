@@ -95,7 +95,11 @@ class Results(QWidget):
         if report is None:
             self.status.setText("Le prove del primo e dell’ultimo checkpoint appariranno qui dopo la valutazione.")
             return
-        self.status.setText(f"{report['baseline']['model']} → {report['model']} · stessa scena, 5 s di prova")
+        title = f"{report['baseline']['model']} → {report['model']} · stessa scena, 5 s di prova"
+        selection = report.get("selection")
+        if selection and "tested_models" in selection:
+            title += f"\nScelto fra {selection['tested_models']} checkpoint e verificato su condizioni indipendenti."
+        self.status.setText(title)
         for i, row in enumerate(report["trials"]):
             target = row["target_mps"]
             before, after = row["baseline"], row["candidate"]

@@ -26,7 +26,9 @@ In **Addestra**, scegli il task e premi **Avvia addestramento**. Il riquadro di 
 
 **Affina camminata ed equilibrio · Pollen** parte da un checkpoint pubblico con 32 ambienti e 45 iterazioni. **Camminata su piano · Isaac Lab e Newton** usa il task ufficiale NVIDIA e permette di scegliere quale dei primi quattro ambienti osservare. [Flusso NVIDIA, requisiti e misure](flusso-nvidia.md)
 
-Con **Valuta al termine**, Studio esporta e confronta i checkpoint della camminata appena finisce l'addestramento. Puoi anche premere **Confronta i checkpoint** a mano. **Ferma al prossimo checkpoint** conclude la sessione dopo un salvataggio del trainer. Le due policy eseguono lo stesso comando a 0,15 e 0,25 m/s nella scena Becco. La riproduzione sincronizzata mostra velocità, errore, appoggi e inclinazione massima. Per le sessioni di più di tre iterazioni, Studio testa anche 12 condizioni variate per velocità. In **Risultati** puoi rivedere un confronto o aprire il relativo `result.json`.
+Con **Valuta al termine**, Studio esporta e confronta i checkpoint della camminata appena finisce l'addestramento. Puoi anche premere **Confronta i checkpoint** a mano. **Ferma al prossimo checkpoint** conclude la sessione dopo un salvataggio del trainer. Le due policy eseguono lo stesso comando a 0,15 e 0,25 m/s nella scena Becco. La riproduzione sincronizzata mostra velocità, errore, appoggi e inclinazione massima. Per le sessioni di più di tre iterazioni, Studio testa anche 12 condizioni variate per velocità.
+
+In **Risultati** puoi rivedere un confronto o aprire il relativo `result.json`. Quando la rete ONNX è accanto al rapporto, **Prova in Simula** verifica lo SHA-256 e la carica nel gemello in pausa. Il grafico conservato mostra l'intera sessione, anche quando il checkpoint scelto è intermedio. In **Addestra**, **Usa rete Pollen** ripristina la rete di riferimento.
 
 **Riprendi checkpoint** cerca nelle sessioni WSL del task scelto. **Esporta ONNX** salva un nuovo file nella cartella locale `runs/trained`.
 

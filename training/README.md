@@ -12,7 +12,7 @@ L'addestramento da dimostrazioni richiede una traccia sincronizzata di osservazi
 
 ## Diretta e confronto tra checkpoint
 
-Il trainer invia la posa della radice e gli angoli del primo ambiente mjlab fino a 10 volte al secondo. Studio usa questi stati per disegnare le mesh Pollen. La frequenza dipende dai passi effettivamente eseguiti durante la raccolta delle esperienze. La ricompensa visualizzata è quella media per episodio del log RSL-RL.
+I trainer inviano la posa della radice e gli angoli dei primi quattro ambienti CUDA fino a 10 volte al secondo. Studio usa queste pose per disegnare le mesh Pollen. La frequenza dipende dai passi effettivamente eseguiti durante la raccolta delle esperienze. I grafici usano la ricompensa media per episodio, l'errore di velocità XY e la durata media degli episodi quando il trainer li pubblica.
 
 L'opzione **Parti dalla camminata Pollen** carica pesi, normalizzatore e ottimizzatore di `velocity2/441tzs6d_3750` dalla revisione Hugging Face fissata nel launcher. Il curriculum VelStand riparte insieme alla sessione usando la modalità ufficiale `MICRODUCK_WARM_START`. [Procedura checkpoint Pollen](https://github.com/pollen-robotics/microduck_rl/blob/0daab160d3fb1c2cbaba16a4a19052f36709dd9e/docs/training_checkpoints.md)
 
@@ -54,3 +54,15 @@ bash training/isaaclab.sh export flat /percorso/model_2.pt /percorso/rete.onnx
 L'estensione legge le pose dopo il passo di Newton. Studio mostra quattro ambienti selezionabili. L'esportatore usa la riproduzione RSL-RL di Isaac Lab e incorpora i pesi nel file ONNX. La valutazione Windows esegue le reti su MuJoCo nella stessa scena e negli stessi profili. [Flusso e risultati](../documentation/flusso-nvidia.md)
 
 **Parti dalla camminata Pollen** in modalità Isaac Lab carica lo stesso checkpoint pubblico della prova Pollen e ne verifica lo SHA-256. Usa un tasso di apprendimento fisso di 0,00005 e due epoche per aggiornamento. Il rapporto confronta una copia del checkpoint iniziale con l'ultimo salvato.
+
+Il profilo sperimentale avanti da zero usa il task ufficiale piano, simmetria, 256 ambienti, 24 passi per ambiente per aggiornamento e seme 104. I valori qui sotto riproducono il profilo usato per la sessione da 4.423.680 passi. [Misure Newton e trasferimento](../documentation/flusso-nvidia.md#newton-da-zero-e-trasferimento-al-gemello-becco)
+
+```bash
+bash training/isaaclab.sh train flat --num_envs 256 --max_iterations 720 --seed 104 \
+  --agent rsl_rl_with_symmetry_cfg_entry_point agent.save_interval=60 \
+  agent.actor.distribution_cfg.init_std=0.30 agent.algorithm.entropy_coef=0.005 \
+  'env.commands.base_velocity.ranges.lin_vel_x=[0.08,0.28]' \
+  'env.commands.base_velocity.ranges.lin_vel_y=[0.0,0.0]' \
+  'env.commands.base_velocity.ranges.ang_vel_z=[0.0,0.0]' \
+  env.commands.base_velocity.rel_turn_in_place_envs=0.0
+```

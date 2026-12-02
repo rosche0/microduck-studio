@@ -1,5 +1,7 @@
 """Interactive MuJoCo rendering using the original STL meshes."""
 
+from collections.abc import Iterable
+
 import mujoco as mj
 import numpy as np
 from OpenGL.GL import GL_RENDERER, glGetString
@@ -87,12 +89,31 @@ class Viewport(QWidget):
         self.camera.distance = 0.60
 
     def render_image(self, data, *, inspection=False) -> QImage:
-        if self.follow:
-            self.camera.lookat[:] = data.xpos[self.twin.trunk] + [0.0, 0.0, 0.025]
-        self.renderer.update_scene(data, camera=self.camera, scene_option=self.options)
+        self.update_scene(data)
         if inspection and (self.open_shell or self.explosion):
             self._apply_exploded_view(data)
         return image_from_rgb(self.renderer.render())
+
+    def update_scene(self, data: mj.MjData) -> None:
+        if self.follow:
+            self.camera.lookat[:] = data.xpos[self.twin.trunk] + [0.0, 0.0, 0.025]
+        self.renderer.update_scene(data, camera=self.camera, scene_option=self.options)
+
+    def render_grid(self, states: Iterable[mj.MjData]) -> list[QImage]:
+        """Draw four views into one framebuffer and read it back once."""
+        renderer = self.renderer
+        renderer._gl_context.make_current()
+        context = renderer._mjr_context
+        width, height = renderer.width // 2, renderer.height // 2
+        positions = []
+        for index, state in enumerate(states):
+            x, y = (index % 2) * width, (index // 2) * height
+            self.update_scene(state)
+            mj.mjr_render(mj.MjrRect(x, y, width, height), renderer.scene, context)
+            positions.append((x, y))
+        pixels = np.empty((renderer.height, renderer.width, 3), dtype=np.uint8)
+        mj.mjr_readPixels(pixels, None, mj.MjrRect(0, 0, renderer.width, renderer.height), context)
+        return [image_from_rgb(pixels[y:y + height, x:x + width][::-1]) for x, y in positions]
 
     def render(self, data, *, inspection=False) -> None:
         self.image = self.render_image(data, inspection=inspection)

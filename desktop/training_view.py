@@ -54,7 +54,7 @@ class TrainingChart(QWidget):
 class TrainingView(QWidget):
     def __init__(self, scene: str = "piano", *, parallel: bool = False) -> None:
         super().__init__()
-        self.viewport = Viewport(width=720, height=480) if parallel else Viewport()
+        self.viewport = Viewport()
         self.viewport.setMinimumSize(320, 260)
         self.caption = label("In attesa della prima posa del simulatore.", "muted")
         self.caption.setWordWrap(True)
@@ -120,7 +120,7 @@ class TrainingView(QWidget):
         if self.first_angles is None:
             self.first_angles = angles.copy()
         self.max_joint_delta = max(self.max_joint_delta, float(np.max(np.abs(angles - self.first_angles))))
-        samples = frame.get("samples", []) if together else []
+        samples = frame.get("samples", [])[:len(self.tiles)] if together else []
         scope = (f"{len(samples)} ambienti di {frame['environments']}" if samples
                  else f"ambiente {self.last_environment} di {frame['environments']}")
         self.caption.setText(caption or f"In diretta · {scope} · passo PPO {step}")
@@ -129,14 +129,17 @@ class TrainingView(QWidget):
         self.grid.setVisible(bool(samples))
         self.viewport.setVisible(not samples)
         if samples:
-            for tile, state in zip(self.tiles, samples):
-                self.set_pose(state)
-                tile.image = self.viewport.render_image(self.twin.data)
+            for tile, image in zip(self.tiles, self.viewport.render_grid(self.pose_data(state) for state in samples)):
+                tile.image = image
                 tile.update()
             self.grid_frames_shown += 1
         else:
             self.viewport.render(self.twin.data)
         self.frames_shown += 1
+
+    def pose_data(self, frame: dict) -> mj.MjData:
+        self.set_pose(frame)
+        return self.twin.data
 
     def set_pose(self, frame: dict) -> np.ndarray:
         root = np.asarray(frame["root"], dtype=float)

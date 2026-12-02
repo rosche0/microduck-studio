@@ -11,7 +11,7 @@ import onnxruntime as ort
 from PySide6.QtWidgets import QApplication
 
 from desktop.main import PAGES, Studio
-from desktop.pages import ISAAC_TASK
+from desktop.pages import ISAAC_TASK, VELSTAND_TASK
 from manufacturing.bom import SOURCE
 from models.sources import ROOT, digest
 from simulation.policies import LOCAL_WALK
@@ -210,6 +210,33 @@ def isaaclab_trial(app, studio, out: Path) -> dict:
             "comparison": [{k: v for k, v in row.items() if k != "poses"} for row in comparison["trials"]]}
 
 
+def stop_training_trial(app, studio, out: Path, task: str) -> dict:
+    studio.navigate("Addestramento")
+    training = studio.training
+    training.tasks.setCurrentIndex(training.tasks.findData(task))
+    training.envs.setValue(16 if task == ISAAC_TASK else 32)
+    training.iterations.setValue(50)
+    training.auto_compare.setChecked(True)
+    training.start_button.click()
+    deadline = perf_counter() + 180
+    while len(training.progress.iterations) < 2 and perf_counter() < deadline:
+        assert not training.start_button.isEnabled(), training.log.toPlainText()
+        poll(app, 0.1)
+    assert training.stop_button.isEnabled()
+    training.stop_button.click()
+    assert training.status.text().startswith("Arresto richiesto")
+    while not training.start_button.isEnabled() and perf_counter() < deadline:
+        poll(app, 0.1)
+    assert training.status.text().startswith("Sessione interrotta"), training.log.toPlainText()
+    assert training.last_checkpoint.is_file() and training.last_checkpoint.name == training.progress.stopped_checkpoint
+    count = len(training.progress.iterations)
+    assert 2 <= count < 50
+    engine = "newton" if task == ISAAC_TASK else "pollen"
+    assert studio.grab().save(str(out / f"{engine}-stopped.png"))
+    return {"iterations_before_stop": count, "checkpoint": training.last_checkpoint.name,
+            "checkpoint_bytes": training.last_checkpoint.stat().st_size}
+
+
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--out", type=Path, default=Path("runs/workspace"))
@@ -217,6 +244,7 @@ def main() -> None:
     cli.add_argument("--runtime", action="store_true")
     cli.add_argument("--training", action="store_true")
     cli.add_argument("--isaaclab", action="store_true")
+    cli.add_argument("--stop-training", action="store_true")
     cli.add_argument("--electronics", action="store_true")
     args = cli.parse_args()
     out = args.out.resolve()
@@ -310,6 +338,9 @@ def main() -> None:
             report["training"]["warm_start"] = warm_start_trial(app, studio, out)
         if args.isaaclab:
             report["isaaclab"] = isaaclab_trial(app, studio, out)
+        if args.stop_training:
+            tasks = (VELSTAND_TASK, ISAAC_TASK) if args.isaaclab else (VELSTAND_TASK,)
+            report["training_stop"] = {task: stop_training_trial(app, studio, out, task) for task in tasks}
         if args.electronics:
             studio.navigate("Elettronica")
             panel = studio.electronics

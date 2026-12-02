@@ -7,6 +7,7 @@ from mjlab.envs import ManagerBasedRlEnv
 from mjlab.scripts import train
 import torch
 
+from training.checkpoint_stop import attach_checkpoint_stop
 from training.progress import pose_packet
 
 
@@ -42,4 +43,11 @@ if __name__ == "__main__":
         install_init_checkpoint_patch()
     # The pinned train runner still owns configuration, reset, rollout and optimization.
     train.ManagerBasedRlEnv = LiveTrainingEnv
+    registered_runner = train.load_runner_cls
+
+    def local_runner(task_id):
+        constructor = registered_runner(task_id) or train.MjlabOnPolicyRunner
+        return lambda *args, **kwargs: attach_checkpoint_stop(constructor(*args, **kwargs))
+
+    train.load_runner_cls = local_runner
     train.main()

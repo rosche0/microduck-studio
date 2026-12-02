@@ -5,6 +5,7 @@ from pathlib import Path
 from shutil import copyfile
 from time import monotonic
 
+from training.checkpoint_stop import attach_checkpoint_stop
 from training.progress import pose_packet
 
 
@@ -24,7 +25,7 @@ def install() -> None:
             if reference:
                 copyfile(reference, path / "reference.pt")
             print(f"[INFO] Logging experiment in directory: {path}", flush=True)
-        return runner
+        return attach_checkpoint_stop(runner)
 
     def wrap_with_stream(env, agent_cfg):
         wrapped = wrap(env, agent_cfg)

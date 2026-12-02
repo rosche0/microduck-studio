@@ -4,6 +4,7 @@ from math import isfinite
 import json
 import re
 
+from training.checkpoint_stop import STOPPED_PREFIX
 
 ITERATION = re.compile(r"^Learning iteration (\d+)/(\d+)$")
 GPU = re.compile(r'^"cuda:\d+"\s*:\s*"([^"]+)"')
@@ -30,6 +31,7 @@ class TrainingProgress:
         self.iterations: dict[int, dict] = {}
         self.frame: dict | None = None
         self.frames_received = 0
+        self.stopped_checkpoint = ""
 
     def consume(self, chunk: str, *, finished: bool = False) -> str:
         lines = (self.pending + chunk).split("\n")
@@ -49,6 +51,8 @@ class TrainingProgress:
             console.append(raw)
             if line.startswith("[INFO] Logging experiment in directory: "):
                 self.run_directory = line.removeprefix("[INFO] Logging experiment in directory: ")
+            if line.startswith(STOPPED_PREFIX):
+                self.stopped_checkpoint = line.removeprefix(STOPPED_PREFIX)
             gpu = GPU.match(line)
             if gpu:
                 self.gpu = gpu[1]

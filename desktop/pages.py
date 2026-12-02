@@ -110,6 +110,7 @@ class Training(QWidget):
         self.quick_check = False
         self.evaluate_after = False
         self.automatic_comparison = False
+        self.stop_file: Path | None = None
         self.comparison: tuple[Path, Path, Path] | None = None
         self.progress = TrainingProgress()
         self.job_log: Path | None = None
@@ -231,6 +232,9 @@ class Training(QWidget):
         self.progress_summary = label("", "muted")
         self.progress_summary.setWordWrap(True)
         progress_layout.addWidget(self.progress_summary)
+        self.stop_button = button("Ferma al prossimo checkpoint", self.request_stop)
+        self.stop_button.hide()
+        progress_layout.addWidget(self.stop_button)
         progress_layout.addWidget(self.compare_button)
         progress_layout.addWidget(button("Apri i risultati", lambda: self.open_results()))
         log_button = button("Mostra log", self.log.setVisible)
@@ -288,6 +292,8 @@ class Training(QWidget):
             run = Path(path).parent.name
             arguments += ["--agent.resume", "True", "--agent.load-run", f"^{re.escape(run)}$",
                           "--agent.load-checkpoint", Path(path).name, "--agent.run-name", "studio_resume"]
+        if mode != "smoke":
+            arguments += ["--agent.save-interval", "20"]
         self.launch(mode, arguments, "PPO")
 
     def linux_checkpoint(self, checkpoint: Path, task: str | None = None) -> str:
@@ -305,7 +311,7 @@ class Training(QWidget):
             try:
                 checkpoint = Path(selected)
                 if action == "resume":
-                    self.train(checkpoint)
+                    self.train(checkpoint, automatic=self.auto_compare.isEnabled() and self.auto_compare.isChecked())
                 else:
                     self.export_checkpoint(checkpoint)
             except ValueError as exc:
@@ -398,17 +404,34 @@ class Training(QWidget):
             self.preview_policy(self.preview_path)
 
     def launch(self, mode: str, arguments: list[str], operation: str, *, task: str | None = None) -> None:
+        if self.process.state() != QProcess.ProcessState.NotRunning:
+            return
         wsl_path = self.windows_path_in_wsl(ROOT)
         task = task or self.tasks.currentData()
+        environment = []
         if operation == "PPO":
             self.checkpoint_task = task
+            self.stop_file = ROOT / "runs" / "training-ui" / f"stop-{time_ns()}"
+            environment.append(f"MICRODUCK_STOP_FILE={self.windows_path_in_wsl(self.stop_file)}")
         if task == ISAAC_TASK:
             command = ["bash", "training/isaaclab.sh", mode, "flat"]
         else:
-            command = ["env", f"MICRODUCK_TASK={task}", "MICRODUCK_LIVE=1", "bash", "training/mjlab.sh", mode]
+            environment.extend([f"MICRODUCK_TASK={task}", "MICRODUCK_LIVE=1"])
+            command = ["bash", "training/mjlab.sh", mode]
         self.start_job("wsl.exe", [
-            "-d", self.distro, "-u", "ducklab", "--cd", wsl_path, "--exec", *command, *arguments,
+            "-d", self.distro, "-u", "ducklab", "--cd", wsl_path, "--exec", "env", *environment, *command, *arguments,
         ], operation)
+
+    def request_stop(self) -> None:
+        if self.stop_file is None or self.process.state() == QProcess.ProcessState.NotRunning:
+            return
+        try:
+            self.stop_file.touch()
+        except OSError as exc:
+            self.status.setText(f"Impossibile richiedere l'arresto. {exc}")
+            return
+        self.stop_button.setEnabled(False)
+        self.status.setText("Arresto richiesto. Salvataggio al prossimo checkpoint.")
 
     def start_job(self, program: str, arguments: list[str], operation: str) -> None:
         if self.process.state() != QProcess.ProcessState.NotRunning:
@@ -434,6 +457,8 @@ class Training(QWidget):
             with QSignalBlocker(self.environment_choice):
                 self.environment_choice.clear()
         self.enable_actions(False)
+        self.stop_button.setEnabled(operation == "PPO")
+        self.stop_button.setVisible(operation == "PPO")
         if operation == "PPO":
             self.status.setText("Verifica GPU in corso" if self.quick_check else "Addestramento in corso")
         else:
@@ -533,6 +558,8 @@ class Training(QWidget):
 
     def finished(self, status, reason) -> None:
         self.read(finished=True)
+        self.stop_button.setEnabled(False)
+        self.stop_button.hide()
         ok = status == 0 and reason == QProcess.ExitStatus.NormalExit
         if self.operation == "PPO":
             saved = self.find_checkpoints() if ok else []
@@ -543,7 +570,8 @@ class Training(QWidget):
         if self.operation == "Valutazione ONNX" and not ok:
             self.preview_path = None
         self.enable_actions(True)
-        if ok and self.operation == "PPO" and self.evaluate_after and self.compare_button.isEnabled():
+        if (ok and self.operation == "PPO" and self.evaluate_after and not self.progress.stopped_checkpoint
+                and self.compare_button.isEnabled()):
             self.compare_checkpoints(automatic=True)
             return
         if ok and self.operation == "Esportazione confronto" and self.comparison is not None:
@@ -574,6 +602,8 @@ class Training(QWidget):
             success = "Verifica GPU completata" if self.quick_check else "Addestramento completato"
             if self.last_checkpoint is None:
                 success = "La sessione si è chiusa senza salvare un checkpoint."
+            elif self.progress.stopped_checkpoint:
+                success = f"Sessione interrotta. Salvato {self.last_checkpoint.name}."
         else:
             success = f"{self.operation} completata"
         result = success if ok else f"{self.operation} terminata con codice {status}"
@@ -583,6 +613,8 @@ class Training(QWidget):
             self.progress_summary.setText(self.progress_summary.text() + f" · {self.last_checkpoint.name} salvato")
 
     def error(self, _error) -> None:
+        self.stop_button.setEnabled(False)
+        self.stop_button.hide()
         if self.operation == "Valutazione ONNX":
             self.preview_path = None
         if self.operation == "PPO":

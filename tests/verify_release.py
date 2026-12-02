@@ -19,6 +19,7 @@ def main() -> None:
     cli.add_argument("--fixtures", type=Path, default=Path("runs/assistant-fixtures"))
     cli.add_argument("--full-platform", action="store_true", help="Run the real local FreeCAD and WSL2 jobs.")
     cli.add_argument("--isaaclab", action="store_true", help="Include the real local Isaac Lab Newton run.")
+    cli.add_argument("--stop-training", action="store_true", help="Verify graceful PPO checkpoint stops.")
     cli.add_argument("--audio-device", action="store_true", help="Exercise Windows microphone and speaker.")
     cli.add_argument("--require-clean", action="store_true")
     args = cli.parse_args()
@@ -29,6 +30,8 @@ def main() -> None:
     platform = ["--cad", "--runtime", "--training", "--electronics"] if args.full_platform else []
     if args.isaaclab:
         platform.append("--isaaclab")
+    if args.stop_training:
+        platform.append("--stop-training")
     checks = [
         ("models.sources", "--verify"), ("pytest", "-q"),
         ("mechanical.verify_home",), ("simulation.verify",), ("simulation.robustness",),

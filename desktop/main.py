@@ -707,7 +707,7 @@ class Studio(QMainWindow):
 
     def closeEvent(self, event) -> None:
         if self.training.process.state() != self.training.process.ProcessState.NotRunning:
-            self.show_message("Attendere la fine della prova PPO locale prima di chiudere Studio.")
+            self.show_message("Attendi la fine del compito in Addestramento. Puoi fermare il PPO al prossimo checkpoint.")
             event.ignore()
             return
         if any(panel.busy for panel in (self.diagnostics, self.manufacturing, self.runtime_panel, self.electronics)):

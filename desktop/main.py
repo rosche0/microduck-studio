@@ -733,7 +733,7 @@ def main() -> int:
     options, qt_args = cli.parse_known_args()
     app = QApplication([sys.argv[0], *qt_args])
     app.setApplicationName("Microduck Robotics Studio")
-    app.setApplicationVersion("0.2.0")
+    app.setApplicationVersion("0.3.0")
     try:
         verify()
         window = Studio()

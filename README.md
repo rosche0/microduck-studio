@@ -15,7 +15,7 @@ La panoramica collega i controlli, i sensori e i flussi di verifica, esportazion
 - **FreeCAD**. Apri **Apri-CAD.cmd** per il modello di studio separato. Gli STEP e le STL verificati sono raccolti in `mechanical/reference`.
 - **Becco ricostruito**. Studio si apre con 15 attuatori. In **Controllo** puoi muovere la mandibola con il cursore oppure scegliere **Presa a terra** per sincronizzarla con il corpo. [Verifica della presa a terra](documentation/becco-presa.md)
 - **Sensori** e **Telemetria**. Ispeziona camera, ToF, IMU e tracce del controller. Il CSV registra a 50 Hz la velocità misurata, il comando richiesto e l'ingresso effettivo della policy.
-- **Addestramento**. Guarda in diretta il primo ambiente CUDA e la curva della ricompensa. Avvia VelStand dai pesi Pollen e rivedi due checkpoint affiancati. [Prove di apprendimento](documentation/addestramento-misure.md)
+- **Addestra e Risultati**. Avvia VelStand dai pesi Pollen o il task ufficiale Isaac Lab su Newton. Osserva le pose CUDA, guarda la ricompensa e valuta due checkpoint nelle stesse condizioni su MuJoCo. [Flusso NVIDIA e prove](documentation/flusso-nvidia.md)
 - **Assistente**. Installa i modelli per i comandi vocali italiani e l'analisi della camera. Studio risponde con i versi originali del Microduck. [Uso, riproduzione delle prove e licenze](ai/README.md)
 
 ## Riproduzione delle prove

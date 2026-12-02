@@ -37,3 +37,18 @@ Il confronto offline tra due revisioni ufficiali si esegue su Windows con `pytho
 Il confronto della rete locale si ripete con `python -m training.evaluate_onnx percorso/al/modello.onnx`. Il risultato registra i contatti dei due piedi, la velocità media e gli scostamenti dopo cinque secondi. Il superamento del contratto ONNX abilita l'ispezione del modello. La qualità della marcia si valuta con le metriche della prova.
 
 Per il confronto fra due checkpoint VelStand esportati usa `python -m training.evaluate_onnx ultimo.onnx --baseline primo.onnx`. Il report riproducibile in Studio è in `runs/policy-evaluation`.
+
+## Isaac Lab e Newton su WSL2
+
+Il launcher usa Isaac Lab alla revisione `467b34575a08c73e5da40b9e61f3c3a202221916`, Python 3.12 e il suo `uv.lock`. L'installazione WSL usa il checkout Linux `/opt/microduck/isaaclab-467b345` e `uv sync --frozen --python /usr/bin/python3.12 --python-preference only-system`. L'installazione senza Isaac Sim esegue il task ufficiale con il solutore Newton MJWarp. [Documentazione di installazione](https://docs.nvidia.com/isaaclab/3.0/isaac-lab/installation)
+
+```bash
+bash training/isaaclab.sh list
+bash training/isaaclab.sh train flat --num_envs 16 --max_iterations 3 --seed 42 agent.save_interval=1
+bash training/isaaclab.sh warm flat --num_envs 32 --max_iterations 60 --seed 42
+bash training/isaaclab.sh export flat /percorso/model_2.pt /percorso/rete.onnx
+```
+
+L'estensione legge le pose dopo il passo di Newton. Studio mostra quattro ambienti selezionabili. L'esportatore usa la riproduzione RSL-RL di Isaac Lab e incorpora i pesi nel file ONNX. La valutazione Windows esegue le reti su MuJoCo nella stessa scena e negli stessi profili. [Flusso e risultati](../documentation/flusso-nvidia.md)
+
+**Parti dalla camminata Pollen** in modalità Isaac Lab carica lo stesso checkpoint pubblico della prova Pollen e ne verifica lo SHA-256. Usa un tasso di apprendimento fisso di 0,00005 e due epoche per aggiornamento. Il rapporto confronta una copia del checkpoint iniziale con l'ultimo salvato.

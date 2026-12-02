@@ -173,7 +173,7 @@ class Training(QWidget):
         advanced_layout.addLayout(settings)
         self.pollen_start = QCheckBox("Parti dalla camminata Pollen")
         self.pollen_start.setChecked(True)
-        self.pollen_start.setToolTip("Carica il checkpoint Pollen pubblicato e avvia un nuovo ciclo PPO VelStand.")
+        self.pollen_start.setToolTip("Carica i pesi di camminata Pollen. Isaac Lab usa aggiornamenti più piccoli.")
         advanced_layout.addWidget(self.pollen_start)
         self.start_button = button("Avvia addestramento", self.start, primary=True)
         option_layout.addWidget(self.start_button)
@@ -229,7 +229,8 @@ class Training(QWidget):
         self.show_profile()
 
     def show_profile(self) -> None:
-        weights = " · checkpoint Pollen" if self.tasks.currentData() == VELSTAND_TASK and self.pollen_start.isChecked() else ""
+        from_pollen = self.tasks.currentData() in {VELSTAND_TASK, ISAAC_TASK} and self.pollen_start.isChecked()
+        weights = " · checkpoint Pollen" if from_pollen else ""
         self.profile_hint.setText(f"{self.envs.value()} ambienti · {self.iterations.value()} iterazioni{weights}")
 
     def start(self) -> None:
@@ -252,7 +253,8 @@ class Training(QWidget):
                     "agent.save_interval=20"]
             if checkpoint is not None:
                 args += ["--checkpoint", self.linux_checkpoint(checkpoint, task)]
-            self.launch("train", args, "PPO", task=task)
+            mode = "warm" if checkpoint is None and self.pollen_start.isChecked() else "train"
+            self.launch(mode, args, "PPO", task=task)
             return
         short_run = self.iterations.value() <= 3
         mode = "smoke" if short_run else "train"
@@ -312,7 +314,11 @@ class Training(QWidget):
             return []
         folder = self.runs(self.checkpoint_task).joinpath(*run.parts[2:])
         candidates = [p for p in folder.glob("model_*.pt") if p.stem.removeprefix("model_").isdecimal()]
-        return sorted(candidates, key=lambda p: int(p.stem.removeprefix("model_")))
+        candidates.sort(key=lambda p: int(p.stem.removeprefix("model_")))
+        reference = folder / "reference.pt"
+        if candidates and self.checkpoint_task == ISAAC_TASK and reference.is_file():
+            candidates.insert(0, reference)
+        return candidates
 
     def compare_checkpoints(self) -> None:
         if self.first_checkpoint is None or self.last_checkpoint is None:
@@ -424,10 +430,11 @@ class Training(QWidget):
             except OSError as exc:
                 self.status.setToolTip(f"Log su disco non disponibile. {exc}")
         if self.operation == "PPO":
+            waiting_for_pose = self.progress.frames_received == 0
             value = self.progress.consume(value, finished=finished)
             if self.progress.frame is not None:
                 self.present_training_pose()
-            if value or finished:
+            if value or finished or (waiting_for_pose and self.progress.frames_received):
                 self.show_progress()
         if value:
             self.log.moveCursor(QTextCursor.MoveOperation.End)
@@ -549,7 +556,7 @@ class Training(QWidget):
         self.update_weight_option()
 
     def update_weight_option(self) -> None:
-        self.pollen_start.setEnabled(self.start_button.isEnabled() and self.tasks.currentData() == VELSTAND_TASK)
+        self.pollen_start.setEnabled(self.start_button.isEnabled() and self.tasks.currentData() in {VELSTAND_TASK, ISAAC_TASK})
         self.show_profile()
 
     def runs(self, task: str | None = None) -> Path:

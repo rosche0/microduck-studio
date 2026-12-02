@@ -1,7 +1,9 @@
 """Send measured poses from the pinned Isaac Lab Newton rollout to Studio."""
 
 import json
+import os
 from pathlib import Path
+from shutil import copyfile
 from time import monotonic
 
 from training.progress import FRAME_PREFIX
@@ -19,6 +21,9 @@ def install() -> None:
         runner = create_runner(env, agent_cfg, log_dir=log_dir, **options)
         if log_dir is not None:
             path = Path(log_dir).relative_to(Path.cwd())
+            reference = os.getenv("MICRODUCK_NEWTON_REFERENCE")
+            if reference:
+                copyfile(reference, path / "reference.pt")
             print(f"[INFO] Logging experiment in directory: {path}", flush=True)
         return runner
 

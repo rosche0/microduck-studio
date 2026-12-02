@@ -36,9 +36,27 @@ export_onnx() {
         "$(dirname -- "$checkpoint")/exported/policy.onnx" "$output"
 }
 case "$mode" in
-    train)
+    train|warm)
+        initial_weights=()
+        if [[ "$mode" == warm ]]; then
+            reference=$("$(dirname -- "$isaaclab")/python" -c '
+from hashlib import sha256
+from pathlib import Path
+from huggingface_hub import hf_hub_download
+
+path = Path(hf_hub_download("pollen-robotics/microduck-training", "bundles/velocity2/441tzs6d_3750/model_3750.pt",
+                            revision="64d28ce092253c509b51031ec7ccb53790a00d0d"))
+if sha256(path.read_bytes()).hexdigest() != "702c01bd02aeda1d7869390342e00298193e7071d475f3776e0a6eedfc5c8209":
+    raise SystemExit("SHA-256 del checkpoint Pollen inatteso")
+print(path)
+')
+            export MICRODUCK_NEWTON_REFERENCE="$reference"
+            initial_weights=(--checkpoint "$reference" --no-resume_optimizer_state
+                agent.algorithm.learning_rate=0.00005 agent.algorithm.schedule=fixed agent.algorithm.num_learning_epochs=2)
+        fi
         exec "$isaaclab" train --rl_library rsl_rl --task "$task" --device cuda:0 \
-            --logger tensorboard --external_callback training.live_isaaclab.install presets=backlash "$@"
+            --logger tensorboard --external_callback training.live_isaaclab.install presets=backlash \
+            "${initial_weights[@]}" "$@"
         ;;
     export)
         [[ "$#" -eq 2 ]] || exit 2
@@ -49,5 +67,5 @@ case "$mode" in
         export_onnx "$1" "$2"
         export_onnx "$3" "$4"
         ;;
-    *) printf 'Uso: bash training/isaaclab.sh list|train|export|export-pair flat|rough [argomenti]\n' >&2; exit 2 ;;
+    *) printf 'Uso: bash training/isaaclab.sh list|train|warm|export|export-pair flat|rough [argomenti]\n' >&2; exit 2 ;;
 esac

@@ -167,6 +167,7 @@ def isaaclab_trial(app, studio, out: Path) -> dict:
     training.tasks.setCurrentIndex(training.tasks.findData(ISAAC_TASK))
     training.envs.setValue(16)
     training.iterations.setValue(3)
+    assert training.pollen_start.isEnabled() and training.pollen_start.isChecked()
     training.start_button.click()
     deadline = perf_counter() + 300
     captured = False
@@ -182,7 +183,8 @@ def isaaclab_trial(app, studio, out: Path) -> dict:
     iterations = list(training.progress.iterations.values())
     assert captured and "RTX 4050" in training.progress.gpu and training.progress.frames_received >= 3
     assert len(iterations) == 3 and iterations[-1]["steps"] == 16 * 24 * 3
-    assert training.first_checkpoint.name == "model_0.pt" and training.last_checkpoint.name == "model_2.pt"
+    assert training.first_checkpoint.name == "reference.pt" and training.last_checkpoint.name == "model_3752.pt"
+    assert digest(training.first_checkpoint.read_bytes()) == "702c01bd02aeda1d7869390342e00298193e7071d475f3776e0a6eedfc5c8209"
     assert training.compare_button.isEnabled()
     training.compare_button.click()
     deadline = perf_counter() + 300
@@ -197,6 +199,7 @@ def isaaclab_trial(app, studio, out: Path) -> dict:
     assert comparison["sha256"] != comparison["baseline"]["sha256"]
     return {"gpu": training.progress.gpu, "iterations": iterations, "frames": training.progress.frames_received,
             "viewable_environments": training.environment_choice.count(),
+            "initial_checkpoint": training.first_checkpoint.name, "exported_checkpoint": training.last_checkpoint.name,
             "comparison": [{k: v for k, v in row.items() if k != "poses"} for row in comparison["trials"]]}
 
 

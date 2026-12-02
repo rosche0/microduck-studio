@@ -1,6 +1,7 @@
 """Send measured poses from the pinned Isaac Lab Newton rollout to Studio."""
 
 import json
+from pathlib import Path
 from time import monotonic
 
 from training.progress import FRAME_PREFIX
@@ -12,6 +13,14 @@ def install() -> None:
     from isaaclab_rl.entrypoints.backends import train_rsl_rl
 
     wrap = train_rsl_rl.wrap_rsl_rl_env
+    create_runner = train_rsl_rl.create_rsl_rl_runner
+
+    def log_session(env, agent_cfg, log_dir=None, **options):
+        runner = create_runner(env, agent_cfg, log_dir=log_dir, **options)
+        if log_dir is not None:
+            path = Path(log_dir).relative_to(Path.cwd())
+            print(f"[INFO] Logging experiment in directory: {path}", flush=True)
+        return runner
 
     def wrap_with_stream(env, agent_cfg):
         wrapped = wrap(env, agent_cfg)
@@ -51,3 +60,15 @@ def install() -> None:
         return wrapped
 
     train_rsl_rl.wrap_rsl_rl_env = wrap_with_stream
+    train_rsl_rl.create_rsl_rl_runner = log_session
+
+
+def export_only() -> None:
+    from isaaclab_rl.entrypoints.backends import play_rsl_rl
+
+    play = play_rsl_rl.play_policy
+
+    def play_one_step(env, policy, args, cfg):
+        return play(env, policy, args, cfg, max_steps=1)
+
+    play_rsl_rl.play_policy = play_one_step

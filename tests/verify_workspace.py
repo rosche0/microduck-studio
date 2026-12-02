@@ -71,8 +71,16 @@ def training_trial(app, studio, out: Path) -> dict:
     replay.condition.setCurrentIndex(1)
     assert replay.index == 1 and "0.25" in replay.condition.currentText()
     replay.close()
-    assert training.open_comparison(training.comparison[2])
+    studio.group_buttons["Risultati"].click()
+    assert studio.page == "Risultati" and studio.results.select_report(training.comparison[2])
+    assert studio.results.play_button.isEnabled() and studio.results.metrics.count() == 2
+    assert studio.grab().save(str(out / "results.png"))
+    studio.results.play_button.click()
+    poll(app, 0.3)
+    assert training.comparison_popup.isVisible()
     training.comparison_popup.close()
+    studio.group_buttons["Addestra"].click()
+    assert studio.page == "Addestramento"
     (out / "ppo-live.json").write_text(json.dumps(live, indent=2) + "\n", encoding="utf-8")
     training.train(checkpoint)
     deadline = perf_counter() + 150
@@ -159,7 +167,13 @@ def main() -> None:
         studio.show()
         app.processEvents()
         assert studio.page == "Panoramica" and studio.overview.values["Quota HOME"].text() == "250.000 mm"
+        assert not studio.overview.preview.pixmap().isNull()
         studio.grab().save(str(out / "overview.png"))
+        studio.overview.control.click()
+        assert studio.page == "Gemello digitale" and studio.group_buttons["Simula"].isChecked()
+        studio.group_buttons["Progetto"].click()
+        studio.page_buttons["Elettronica"].click()
+        assert studio.page == "Elettronica" and studio.page_buttons["Elettronica"].isChecked()
         for name, (index, _) in PAGES.items():
             studio.navigate(name)
             assert studio.stack.currentIndex() == index and studio.title.text() == name

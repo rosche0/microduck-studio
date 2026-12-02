@@ -1,0 +1,108 @@
+"""Browse measured checkpoint comparisons saved on this computer."""
+
+import json
+from pathlib import Path
+
+from PySide6.QtWidgets import QComboBox, QFileDialog, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
+
+from desktop.widgets import button, card, label
+from models.sources import ROOT
+
+
+class Results(QWidget):
+    def __init__(self, play, start_training) -> None:
+        super().__init__()
+        self.play = play
+        self.records: dict[Path, dict] = {}
+        self.folder = ROOT / "runs" / "policy-evaluation"
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        controls = QHBoxLayout()
+        self.record = QComboBox()
+        self.record.setAccessibleName("Confronto salvato")
+        self.record.currentIndexChanged.connect(self.show_metrics)
+        controls.addWidget(self.record, 1)
+        self.play_button = button("Riproduci le due prove", self.play_selected, primary=True)
+        controls.addWidget(self.play_button)
+        controls.addWidget(button("Apri report", self.choose_report))
+        layout.addLayout(controls)
+        self.status = label("", "muted")
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.metrics = QGridLayout()
+        self.metrics.setSpacing(12)
+        layout.addLayout(self.metrics)
+        self.train_button = button("Vai ad Addestramento", start_training)
+        layout.addWidget(self.train_button)
+        layout.addStretch(1)
+        self.show_metrics()
+
+    def refresh(self) -> None:
+        files = sorted(self.folder.glob("*/result.json"), key=lambda path: path.stat().st_mtime, reverse=True)
+        for path in files:
+            if path not in self.records:
+                self.add_report(path)
+        self.show_metrics()
+
+    def add_report(self, path: Path) -> bool:
+        try:
+            report = json.loads(path.read_text(encoding="utf-8"))
+            if "baseline" not in report or not report["trials"]:
+                return False
+            if not isinstance(report["baseline"]["model"], str) or not isinstance(report["model"], str):
+                return False
+            for row in report["trials"]:
+                if not isinstance(row["target_mps"], (int, float)) or not isinstance(row["issues"], list):
+                    return False
+                for key in ("baseline", "candidate"):
+                    result = row[key]
+                    if not row["poses"][key] or not isinstance(result["forward_speed_mps"], (int, float)):
+                        return False
+                    if not isinstance(result["alternating_touchdowns"], int):
+                        return False
+        except (OSError, KeyError, TypeError, ValueError):
+            return False
+        self.records[path] = report
+        self.record.addItem(path.parent.name.replace("-", " "), path)
+        return True
+
+    def choose_report(self) -> None:
+        selected, _ = QFileDialog.getOpenFileName(self, "Apri confronto tra checkpoint", str(self.folder),
+                                                  "Rapporto di confronto (*.json)")
+        if selected:
+            self.select_report(Path(selected))
+
+    def select_report(self, path: Path) -> bool:
+        if path not in self.records and not self.add_report(path):
+            self.status.setText("Scegli un rapporto che contenga il confronto fra due checkpoint.")
+            return False
+        self.record.setCurrentIndex(self.record.findData(path))
+        return True
+
+    def play_selected(self) -> None:
+        path = self.record.currentData()
+        if path and not self.play(path):
+            self.status.setText("Il rapporto selezionato non è riproducibile.")
+
+    def show_metrics(self) -> None:
+        while self.metrics.count():
+            self.metrics.takeAt(0).widget().deleteLater()
+        report = self.records.get(self.record.currentData())
+        self.play_button.setEnabled(report is not None)
+        self.train_button.setVisible(report is None)
+        if report is None:
+            self.status.setText("Le prove del primo e dell’ultimo checkpoint appariranno qui dopo la valutazione.")
+            return
+        self.status.setText(f"{report['baseline']['model']} → {report['model']} · stessa scena, 5 s di prova")
+        for i, row in enumerate(report["trials"]):
+            target = row["target_mps"]
+            before, after = row["baseline"], row["candidate"]
+            errors = [abs(result["forward_speed_mps"] - target) * 1000 for result in (before, after)]
+            panel, content = card(f"Comando {target:.2f} m/s")
+            content.addWidget(label(f"{before['forward_speed_mps']:.3f} → {after['forward_speed_mps']:.3f} m/s",
+                                    "statValue"))
+            content.addWidget(label(f"Scarto dal comando  {errors[0]:.1f} → {errors[1]:.1f} mm/s", "muted"))
+            content.addWidget(label(f"Appoggi alternati  {before['alternating_touchdowns']} → "
+                                    f"{after['alternating_touchdowns']}", "muted"))
+            content.addWidget(label("Fuori soglia" if row["issues"] else "Entro le soglie nominali", "metric"))
+            self.metrics.addWidget(panel, i // 2, i % 2)

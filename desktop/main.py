@@ -10,13 +10,14 @@ from time import perf_counter
 import mujoco as mj
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer
 from PySide6.QtWidgets import (
-    QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout,
+    QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout,
     QMainWindow, QMessageBox, QPushButton, QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from ai.assistant import AssistDrive
 from desktop.assistant_panel import AssistantPanel
 from desktop.pages import References, Sensors, Training
+from desktop.results import Results
 from desktop.viewport import Viewport
 from desktop.widgets import Plot, button, card, decimal, label
 from desktop.workspace import Diagnostics, Electronics, Environment, Manufacturing, Overview, PartsPanel, RuntimePanel
@@ -40,7 +41,16 @@ PAGES = {
     "Produzione": (9, "Assiemi FreeCAD e parti di riferimento"),
     "Componenti": (10, "Distinta, prezzi retail e fonti di approvvigionamento"),
     "Runtime": (11, "Collaudo dei demoni Pollen in simulazione WSL2"),
+    "Risultati": (12, "Confronta le reti sulla stessa prova di marcia"),
 }
+NAVIGATION = {
+    "Inizio": ("Panoramica",),
+    "Simula": ("Gemello digitale", "Ambiente", "Meccanica", "Sensori", "Telemetria"),
+    "Addestra": ("Addestramento",),
+    "Risultati": ("Risultati",),
+    "Progetto": ("Assistente", "Componenti", "Elettronica", "Produzione", "Diagnostica", "Runtime"),
+}
+PAGE_GROUP = {page: group for group, pages in NAVIGATION.items() for page in pages}
 SCENE_LABELS = {
     "piano": "Piano · backlash", "appartamento": "Appartamento · backlash",
     "palla": "Palla · backlash", "roller": "Roller", "contatti": "Tutti i contatti",
@@ -96,40 +106,29 @@ class Studio(QMainWindow):
 
     def layout_shell(self) -> QWidget:
         shell = QWidget()
-        frame = QHBoxLayout(shell)
+        frame = QVBoxLayout(shell)
         frame.setContentsMargins(0, 0, 0, 0)
         frame.setSpacing(0)
-        rail = QWidget()
-        rail.setObjectName("sidebar")
-        rail.setFixedWidth(202)
-        side = QVBoxLayout(rail)
-        side.setContentsMargins(16, 24, 16, 18)
-        side.setSpacing(6)
-        side.addWidget(label("Microduck", "brand"))
-        side.addWidget(label("Robotics Studio", "muted"))
-        side.addSpacing(19)
-        self.navigation = QButtonGroup(self)
-        scrolling = QScrollArea()
-        scrolling.setWidgetResizable(True)
-        scrolling.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        menu = QWidget()
-        menu.setObjectName("navigation")
-        entries = QVBoxLayout(menu)
-        entries.setContentsMargins(0, 0, 4, 0)
-        entries.setSpacing(3)
-        for title in PAGES:
-            item = QPushButton(title)
-            item.setCheckable(True)
-            item.setObjectName("nav")
-            item.clicked.connect(lambda _checked=False, page=title: self.navigate(page))
-            self.navigation.addButton(item)
-            entries.addWidget(item)
-        entries.addStretch()
-        scrolling.setWidget(menu)
-        side.addWidget(scrolling, 1)
-        text = label(f"MuJoCo {mj.__version__} · CPU\nPPO su CUDA via WSL2", "muted")
-        side.addWidget(text)
-        frame.addWidget(rail)
+        bar = QWidget()
+        bar.setObjectName("masthead")
+        tabs = QHBoxLayout(bar)
+        tabs.setContentsMargins(25, 12, 24, 12)
+        tabs.setSpacing(6)
+        tabs.addWidget(label("Microduck Studio", "brand"))
+        tabs.addStretch(1)
+        self.group_buttons = {}
+        self.page_buttons = {}
+        for group, pages in NAVIGATION.items():
+            tab = button(group, lambda _checked=False, target=pages[0]: self.navigate(target))
+            tab.setObjectName("mainTab")
+            tab.setCheckable(True)
+            self.group_buttons[group] = tab
+            tabs.addWidget(tab)
+        tabs.addStretch(1)
+        self.status = label("Pausa", "status")
+        self.status.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        tabs.addWidget(self.status)
+        frame.addWidget(bar)
 
         body = QWidget()
         body_layout = QVBoxLayout(body)
@@ -143,10 +142,22 @@ class Studio(QMainWindow):
         titles.addWidget(self.title)
         titles.addWidget(self.subtitle)
         heading.addLayout(titles, 1)
-        self.status = label("Pausa", "status")
-        self.status.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        heading.addWidget(self.status)
         body_layout.addLayout(heading)
+        self.section_bar = QWidget()
+        entries = QHBoxLayout(self.section_bar)
+        entries.setContentsMargins(0, 0, 0, 0)
+        entries.setSpacing(6)
+        for group, pages in NAVIGATION.items():
+            if len(pages) <= 1:
+                continue
+            for page in pages:
+                tab = button(page, lambda _checked=False, target=page: self.navigate(target))
+                tab.setObjectName("subTab")
+                tab.setCheckable(True)
+                self.page_buttons[page] = tab
+                entries.addWidget(tab)
+        entries.addStretch(1)
+        body_layout.addWidget(self.section_bar)
         self.message = label("", "error")
         self.message.setWordWrap(True)
         self.message.setVisible(False)
@@ -178,6 +189,8 @@ class Studio(QMainWindow):
         self.stack.addWidget(self.parts)
         self.runtime_panel = RuntimePanel()
         self.stack.addWidget(self.runtime_panel)
+        self.results = Results(self.training.open_comparison, lambda: self.navigate("Addestramento"))
+        self.stack.addWidget(self.results)
         return shell
 
     def simulation_page(self) -> QWidget:
@@ -324,9 +337,15 @@ class Studio(QMainWindow):
         self.title.setText(page)
         self.subtitle.setText(caption)
         self.stack.setCurrentIndex(index)
-        self.status.setVisible(page != "Addestramento")
-        for item in self.navigation.buttons():
-            item.setChecked(item.text() == page)
+        selected = "Gemello digitale" if page == "Controllo" else page
+        group = PAGE_GROUP[selected]
+        self.status.setVisible(group == "Simula")
+        self.section_bar.setVisible(len(NAVIGATION[group]) > 1)
+        for title, tab in self.group_buttons.items():
+            tab.setChecked(title == group)
+        for title, tab in self.page_buttons.items():
+            tab.setVisible(PAGE_GROUP[title] == group)
+            tab.setChecked(title == selected)
         if page == "Meccanica":
             self.running = False
             self.assistant.disarm()
@@ -335,6 +354,11 @@ class Studio(QMainWindow):
             self.inspector.setCurrentIndex(1)
         elif page in {"Gemello digitale", "Controllo"}:
             self.inspector.setCurrentIndex(0)
+        elif page == "Panoramica":
+            self.viewport.render(self.twin.data)
+            self.overview.set_preview(self.viewport.image)
+        elif page == "Risultati":
+            self.results.refresh()
         self.refresh_status()
 
     def load_scene(self, scene: str) -> None:
@@ -713,10 +737,12 @@ def main() -> int:
         QMessageBox.critical(None, "Microduck Studio", str(exc))
         return 1
     window.show()
-    if options.addestramento or options.confronto:
-        window.navigate("Addestramento")
     if options.confronto:
-        window.training.open_comparison(options.confronto)
+        window.navigate("Risultati")
+        if window.results.select_report(options.confronto.resolve()):
+            window.results.play_selected()
+    elif options.addestramento:
+        window.navigate("Addestramento")
     return app.exec()
 
 

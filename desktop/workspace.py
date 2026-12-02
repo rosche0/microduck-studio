@@ -7,9 +7,9 @@ import shutil
 import sys
 
 from PySide6.QtCore import QProcess, QProcessEnvironment, Qt, QUrl
-from PySide6.QtGui import QDesktopServices, QTextCursor
+from PySide6.QtGui import QDesktopServices, QPixmap, QTextCursor
 from PySide6.QtWidgets import (
-    QCheckBox, QFileDialog, QFormLayout, QGridLayout, QHBoxLayout, QHeaderView, QLineEdit,
+    QCheckBox, QFileDialog, QFormLayout, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
     QPlainTextEdit, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -43,6 +43,25 @@ class Overview(QWidget):
         super().__init__()
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        launch, content = card("")
+        row = QHBoxLayout()
+        actions = QVBoxLayout()
+        actions.addStretch(1)
+        actions.addWidget(label("Il tuo Microduck", "heroTitle"))
+        self.control = button("Guida il robot", lambda: navigate("Gemello digitale"), primary=True)
+        self.learn = button("Addestra la camminata", lambda: navigate("Addestramento"))
+        self.compare = button("Apri i risultati", lambda: navigate("Risultati"))
+        for action in (self.control, self.learn, self.compare):
+            actions.addWidget(action)
+        actions.addStretch(1)
+        row.addLayout(actions, 3)
+        self.preview = QLabel()
+        self.preview.setObjectName("overviewImage")
+        self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.preview.setMinimumSize(320, 235)
+        row.addWidget(self.preview, 5)
+        content.addLayout(row)
+        layout.addWidget(launch)
         dashboard = QGridLayout()
         self.values = {}
         for index, title in enumerate(("Ambiente", "Quota HOME", "Massa simulata", "Attuatori",
@@ -56,12 +75,13 @@ class Overview(QWidget):
         self.session = label("", "muted")
         self.session.setWordWrap(True)
         content.addWidget(self.session)
-        links = QHBoxLayout()
-        for title in ("Gemello digitale", "Assistente", "Addestramento", "Diagnostica"):
-            links.addWidget(button(title, lambda _checked=False, target=title: navigate(target)))
-        content.addLayout(links)
         layout.addWidget(view)
         layout.addStretch()
+
+    def set_preview(self, image) -> None:
+        self.preview.setPixmap(QPixmap.fromImage(image).scaled(
+            520, 265, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation,
+        ))
 
     def refresh(self, scene: str, twin, home: dict, running: bool) -> None:
         state = twin.state()

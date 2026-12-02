@@ -12,7 +12,7 @@ import numpy as np
 from PySide6.QtCore import QProcess, QProcessEnvironment, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap, QTextCursor
 from PySide6.QtWidgets import (
-    QCheckBox, QFileDialog, QComboBox, QHBoxLayout, QLabel, QPlainTextEdit, QProgressBar, QSpinBox,
+    QCheckBox, QFileDialog, QComboBox, QFormLayout, QHBoxLayout, QLabel, QPlainTextEdit, QProgressBar, QScrollArea, QSpinBox,
     QTextBrowser, QVBoxLayout, QWidget,
 )
 
@@ -89,14 +89,17 @@ class Sensors(QWidget):
 
 
 class Training(QWidget):
-    def __init__(self, preview_policy) -> None:
+    def __init__(self, preview_policy, open_results) -> None:
         super().__init__()
         self.preview_policy = preview_policy
+        self.open_results = open_results
         self.preview_path: Path | None = None
         self.export_path: Path | None = None
         self.last_checkpoint: Path | None = None
         self.first_checkpoint: Path | None = None
         self.checkpoint_task: str | None = None
+        self.requested_envs = 0
+        self.requested_iterations = 0
         self.comparison: tuple[Path, Path, Path] | None = None
         self.progress = TrainingProgress()
         self.job_log: Path | None = None
@@ -105,115 +108,137 @@ class Training(QWidget):
         self.process.readyReadStandardOutput.connect(self.read)
         self.process.finished.connect(self.finished)
         self.process.errorOccurred.connect(self.error)
-        layout = QVBoxLayout(self)
+        layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        heading = label("Scegli un obiettivo, addestra sulla RTX e prova il tuo ONNX nel gemello.")
-        heading.setWordWrap(True)
-        layout.addWidget(heading)
-        options, option_layout = card("Configurazione sessione")
-        settings = QHBoxLayout()
+        layout.setSpacing(14)
+        arena, arena_layout = card("Ambiente di addestramento")
+        self.live_view = TrainingView()
+        arena_layout.addWidget(self.live_view, 1)
+        self.reward_plot = Plot("Ricompensa media per episodio", "", "#ffba62", (-1.0, 0.0),
+                                time_unit="iter.", span=20)
+        self.reward_plot.setVisible(False)
+        arena_layout.addWidget(self.reward_plot)
+        self.log = QPlainTextEdit()
+        self.log.setReadOnly(True)
+        self.log.setMaximumBlockCount(1000)
+        self.log.setMaximumHeight(176)
+        self.log.hide()
+        arena_layout.addWidget(self.log)
+        layout.addWidget(arena, 3)
+
+        controls = QScrollArea()
+        controls.setWidgetResizable(True)
+        controls.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        controls.setMinimumWidth(335)
+        side = QWidget()
+        side_layout = QVBoxLayout(side)
+        side_layout.setContentsMargins(0, 0, 2, 0)
+        options, option_layout = card("Avvia una sessione")
         self.tasks = QComboBox()
         for caption, task in (
-            ("VelStand con backlash", VELSTAND_TASK),
-            ("Camminata", "Mjlab-Velocity-Flat-MicroDuck"),
+            ("Camminata ed equilibrio", VELSTAND_TASK),
+            ("Camminata su piano", "Mjlab-Velocity-Flat-MicroDuck"),
             ("Rialzata", "Mjlab-StandUp-Flat-MicroDuck"),
             ("Seduta e rialzata", "Mjlab-SitStand-Flat-MicroDuck"),
             ("Presa a terra", "Mjlab-GroundPick-Flat-MicroDuck"),
         ):
             self.tasks.addItem(caption, task)
+        self.tasks.setAccessibleName("Obiettivo della sessione")
+        option_layout.addWidget(self.tasks)
+        self.profile_hint = label("", "muted")
+        self.profile_hint.setWordWrap(True)
+        option_layout.addWidget(self.profile_hint)
         self.envs = QSpinBox()
         self.envs.setRange(8, 1024)
         self.envs.setValue(32)
         self.iterations = QSpinBox()
         self.iterations.setRange(1, 20000)
         self.iterations.setValue(120)
-        for caption, field in (("Task", self.tasks), ("Ambienti CUDA", self.envs), ("Iterazioni", self.iterations)):
-            settings.addWidget(label(caption, "muted"))
-            settings.addWidget(field, int(field is self.tasks))
-            field.setAccessibleName(caption)
-        option_layout.addLayout(settings)
+        self.advanced = QWidget()
+        self.advanced.setObjectName("transparent")
+        advanced_layout = QVBoxLayout(self.advanced)
+        advanced_layout.setContentsMargins(0, 5, 0, 0)
+        settings = QFormLayout()
+        settings.addRow("Ambienti CUDA", self.envs)
+        settings.addRow("Iterazioni", self.iterations)
+        advanced_layout.addLayout(settings)
         self.pollen_start = QCheckBox("Parti dalla camminata Pollen")
         self.pollen_start.setChecked(True)
         self.pollen_start.setToolTip("Carica il checkpoint Pollen pubblicato e avvia un nuovo ciclo PPO VelStand.")
-        option_layout.addWidget(self.pollen_start)
-        layout.addWidget(options)
-        command = QHBoxLayout()
+        advanced_layout.addWidget(self.pollen_start)
         self.start_button = button("Avvia addestramento", self.start, primary=True)
-        command.addWidget(self.start_button)
-        self.smoke_button = button("Prova rapida", self.start_smoke)
-        command.addWidget(self.smoke_button)
+        option_layout.addWidget(self.start_button)
+        self.smoke_button = button("Verifica la GPU", self.start_smoke)
+        option_layout.addWidget(self.smoke_button)
+        advanced_button = button("Opzioni e checkpoint", self.advanced.setVisible)
+        advanced_button.setCheckable(True)
+        option_layout.addWidget(advanced_button)
+        option_layout.addWidget(self.advanced)
+        self.advanced.hide()
         self.resume_button = button("Riprendi checkpoint", lambda: self.choose_checkpoint("resume"))
         self.export_button = button("Esporta ONNX", lambda: self.choose_checkpoint("export"))
-        command.addWidget(self.resume_button)
-        command.addWidget(self.export_button)
-        command.addWidget(button("Apri log e checkpoint", self.open_runs))
-        command.addStretch()
-        self.status = label("La prova rapida verifica CUDA con 32 ambienti e 3 iterazioni.", "muted")
-        self.status.setWordWrap(True)
-        layout.addLayout(command)
-        evaluation = QHBoxLayout()
         self.export_last_button = button("Esporta ultimo checkpoint", self.export_last)
-        evaluation.addWidget(self.export_last_button)
         self.export_last_button.setEnabled(False)
         self.evaluate_button = button("Valuta ONNX VelStand", self.choose_onnx)
-        evaluation.addWidget(self.evaluate_button)
         self.evaluate_last_button = button("Valuta ultimo ONNX", self.evaluate_last)
         self.evaluate_last_button.setEnabled(False)
-        evaluation.addWidget(self.evaluate_last_button)
         self.preview_button = button("Prova nel gemello", self.preview_candidate)
         self.preview_button.setEnabled(False)
-        evaluation.addWidget(self.preview_button)
         self.restore_button = button("Usa rete Pollen", lambda: self.preview_policy(None))
-        evaluation.addWidget(self.restore_button)
-        evaluation.addStretch()
-        layout.addLayout(evaluation)
-        compare = QHBoxLayout()
-        self.compare_button = button("Confronta primo e ultimo checkpoint", self.compare_checkpoints, primary=True)
+        for action in (self.resume_button, self.export_button, self.export_last_button, self.evaluate_button,
+                       self.evaluate_last_button, self.preview_button, self.restore_button):
+            advanced_layout.addWidget(action)
+        advanced_layout.addWidget(button("Apri log e checkpoint", self.open_runs))
+        side_layout.addWidget(options)
+
+        progress, progress_layout = card("Stato della sessione")
+        self.status = label("Pronto a iniziare. Verifica la GPU esegue tre iterazioni.", "muted")
+        self.status.setWordWrap(True)
+        progress_layout.addWidget(self.status)
+        self.compare_button = button("Confronta i checkpoint", self.compare_checkpoints)
         self.compare_button.setEnabled(False)
-        compare.addWidget(self.compare_button)
-        self.open_comparison_button = button("Apri un confronto salvato", self.choose_comparison)
-        compare.addWidget(self.open_comparison_button)
-        compare.addStretch()
-        layout.addLayout(compare)
-        layout.addWidget(self.status)
         self.progress_bar = QProgressBar()
         self.progress_bar.setVisible(False)
-        layout.addWidget(self.progress_bar)
+        progress_layout.addWidget(self.progress_bar)
         self.progress_summary = label("", "muted")
         self.progress_summary.setWordWrap(True)
-        layout.addWidget(self.progress_summary)
-        self.reward_plot = Plot("Ricompensa media per episodio", "", "#77dbcc", (-1.0, 0.0),
-                                time_unit="iter.", span=20)
-        self.reward_plot.setVisible(False)
-        self.live_view = TrainingView()
-        self.log = QPlainTextEdit()
-        self.log.setReadOnly(True)
-        self.log.setMaximumBlockCount(1000)
-        body = QHBoxLayout()
-        body.addWidget(self.live_view, 5)
-        monitoring = QVBoxLayout()
-        monitoring.addWidget(self.reward_plot)
-        monitoring.addWidget(self.log, 1)
-        body.addLayout(monitoring, 4)
-        layout.addLayout(body, 1)
+        progress_layout.addWidget(self.progress_summary)
+        progress_layout.addWidget(self.compare_button)
+        progress_layout.addWidget(button("Apri i risultati", self.open_results))
+        log_button = button("Mostra log", self.log.setVisible)
+        log_button.setCheckable(True)
+        progress_layout.addWidget(log_button)
+        side_layout.addWidget(progress)
+        side_layout.addStretch(1)
+        controls.setWidget(side)
+        layout.addWidget(controls, 1)
         self.distro = os.environ.get("MICRODUCK_WSL_DISTRO", "Microduck-Ubuntu")
         self.tasks.currentIndexChanged.connect(self.update_weight_option)
+        self.envs.valueChanged.connect(self.show_profile)
+        self.iterations.valueChanged.connect(self.show_profile)
+        self.pollen_start.toggled.connect(self.show_profile)
+        self.show_profile()
+
+    def show_profile(self) -> None:
+        weights = " · checkpoint Pollen" if self.tasks.currentData() == VELSTAND_TASK and self.pollen_start.isChecked() else ""
+        self.profile_hint.setText(f"{self.envs.value()} ambienti · {self.iterations.value()} iterazioni{weights}")
 
     def start(self) -> None:
         self.train()
 
     def start_smoke(self) -> None:
-        self.tasks.setCurrentIndex(0)
-        self.envs.setValue(32)
-        self.iterations.setValue(3)
-        self.train(smoke=True)
+        self.requested_envs = 32
+        self.requested_iterations = 3
+        self.launch("smoke", [], "PPO", task=VELSTAND_TASK)
 
-    def train(self, checkpoint: Path | None = None, *, smoke: bool = False) -> None:
+    def train(self, checkpoint: Path | None = None) -> None:
+        self.requested_envs = self.envs.value()
+        self.requested_iterations = self.iterations.value()
         short_run = self.iterations.value() <= 3
         mode = "smoke" if short_run else "train"
         count, steps = str(self.envs.value()), str(self.iterations.value())
         arguments = ["--env.scene.num-envs", count, "--agent.max-iterations", steps]
-        if not smoke and checkpoint is None and self.tasks.currentData() == VELSTAND_TASK and self.pollen_start.isChecked():
+        if checkpoint is None and self.tasks.currentData() == VELSTAND_TASK and self.pollen_start.isChecked():
             mode = "warm"
         if checkpoint is not None:
             path = self.linux_checkpoint(checkpoint)
@@ -279,13 +304,6 @@ class Training(QWidget):
             self.launch("export-pair", paths, "Esportazione confronto", task=self.checkpoint_task)
         except (OSError, ValueError) as exc:
             self.status.setText(str(exc))
-
-    def choose_comparison(self) -> None:
-        folder = ROOT / "runs" / "policy-evaluation"
-        selected, _ = QFileDialog.getOpenFileName(self, "Apri confronto tra checkpoint", str(folder),
-                                                  "Rapporto di confronto (*.json)")
-        if selected:
-            self.open_comparison(Path(selected))
 
     def open_comparison(self, path: Path) -> bool:
         try:
@@ -393,11 +411,11 @@ class Training(QWidget):
             if self.progress.gpu:
                 self.progress_summary.setText(f"{self.progress.gpu} · inizializzazione degli ambienti")
             return
-        self.progress_bar.setRange(0, self.iterations.value())
+        self.progress_bar.setRange(0, self.requested_iterations)
         self.progress_bar.setValue(len(metrics))
         self.progress_bar.setFormat("%v / %m iterazioni")
         last = next(reversed(metrics.values()))
-        details = [self.progress.gpu, f"{self.envs.value()} ambienti"]
+        details = [self.progress.gpu, f"{self.requested_envs} ambienti"]
         if "steps" in last:
             details.append(f"{last['steps']} passi")
         if "steps_per_second" in last:
@@ -432,6 +450,8 @@ class Training(QWidget):
                 return
             console, flags = python_command("-m", "training.evaluate_onnx", str(final), "--baseline", str(first),
                                             "--out", str(report))
+            if self.requested_iterations > 3:
+                flags.append("--robust")
             self.start_job(console, flags, "Confronto checkpoint")
             return
         if ok and self.operation == "Confronto checkpoint" and self.comparison is not None:
@@ -460,7 +480,7 @@ class Training(QWidget):
 
     def enable_actions(self, enabled: bool) -> None:
         for item in (self.start_button, self.smoke_button, self.resume_button, self.export_button, self.tasks,
-                     self.envs, self.iterations, self.evaluate_button, self.restore_button, self.open_comparison_button):
+                     self.envs, self.iterations, self.evaluate_button, self.restore_button):
             item.setEnabled(enabled)
         self.preview_button.setEnabled(enabled and self.preview_path is not None)
         self.evaluate_last_button.setEnabled(enabled and self.export_path is not None and self.export_path.is_file())
@@ -472,6 +492,7 @@ class Training(QWidget):
 
     def update_weight_option(self) -> None:
         self.pollen_start.setEnabled(self.start_button.isEnabled() and self.tasks.currentData() == VELSTAND_TASK)
+        self.show_profile()
 
     def runs(self) -> Path:
         return Path(f"//wsl.localhost/{self.distro}/opt/microduck/microduck_rl/logs/rsl_rl")

@@ -106,3 +106,13 @@ class Results(QWidget):
                                     f"{after['alternating_touchdowns']}", "muted"))
             content.addWidget(label("Fuori soglia" if row["issues"] else "Entro le soglie nominali", "metric"))
             self.metrics.addWidget(panel, i // 2, i % 2)
+        summary = report.get("robustness", {}).get("summary", [])
+        for i, row in enumerate(summary):
+            before, after = row["baseline"], row["candidate"]
+            panel, content = card(f"Varianti a {row['target_mps']:.2f} m/s")
+            content.addWidget(label(f"{before['passed']} → {after['passed']} su {row['cases']} entro soglia",
+                                    "statValue"))
+            before_mm = 1000 * before["mean_abs_error_mps"]
+            after_mm = 1000 * after["mean_abs_error_mps"]
+            content.addWidget(label(f"Scarto medio  {before_mm:.1f} → {after_mm:.1f} mm/s", "muted"))
+            self.metrics.addWidget(panel, (len(report["trials"]) + 1) // 2 + i // 2, i % 2)

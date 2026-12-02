@@ -28,8 +28,10 @@ def training_trial(app, studio, out: Path) -> dict:
     training = studio.training
     before = {path for path in training.runs().rglob("model_2.pt")}
     studio.navigate("Addestramento")
+    configured = training.envs.value(), training.iterations.value()
     training.smoke_button.click()
-    assert training.envs.value() == 32 and training.iterations.value() == 3
+    assert (training.requested_envs, training.requested_iterations) == (32, 3)
+    assert (training.envs.value(), training.iterations.value()) == configured
     deadline = perf_counter() + 150
     live_picture = False
     while not training.start_button.isEnabled() and perf_counter() < deadline:
@@ -82,6 +84,7 @@ def training_trial(app, studio, out: Path) -> dict:
     studio.group_buttons["Addestra"].click()
     assert studio.page == "Addestramento"
     (out / "ppo-live.json").write_text(json.dumps(live, indent=2) + "\n", encoding="utf-8")
+    training.iterations.setValue(3)
     training.train(checkpoint)
     deadline = perf_counter() + 150
     while not training.start_button.isEnabled() and perf_counter() < deadline:

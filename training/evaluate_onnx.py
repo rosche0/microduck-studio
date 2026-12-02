@@ -3,14 +3,15 @@
 import argparse
 import json
 from pathlib import Path
+from statistics import mean
 
 from models.sources import ROOT, digest
 from simulation.policies import PolicyBank
 from simulation.twin import Twin
-from simulation.verify_gait import SPEEDS_MPS, failures, walk
+from simulation.verify_gait import SPEEDS_MPS, VALIDATION_SEEDS, failures, validation_world, walk
 
 
-def evaluate(path: Path, baseline_path: Path | None = None) -> dict:
+def evaluate(path: Path, baseline_path: Path | None = None, *, robust: bool = False) -> dict:
     bank = PolicyBank.with_walk_candidate(path)
     baseline_bank = PolicyBank.with_walk_candidate(baseline_path) if baseline_path is not None else None
     reference = Twin("becco", home_pose="250mm", bank=baseline_bank)
@@ -29,17 +30,42 @@ def evaluate(path: Path, baseline_path: Path | None = None) -> dict:
             row["poses"] = comparisons
             row["baseline_issues"] = failures(expected)
         result["trials"].append(row)
+    if robust:
+        result["robustness"] = paired_validation(baseline_bank, bank, key)
     return result
+
+
+def paired_validation(baseline: PolicyBank | None, candidate: PolicyBank, key: str) -> dict:
+    trials = []
+    for seed in VALIDATION_SEEDS:
+        first, settings = validation_world(seed, baseline, "becco")
+        last, _ = validation_world(seed, candidate, "becco")
+        for speed in SPEEDS_MPS:
+            pair = {key: walk(first, speed), "candidate": walk(last, speed)}
+            trials.append({**settings, "target_mps": speed, **pair,
+                           "issues": {model: failures(values) for model, values in pair.items()}})
+    summary = []
+    for speed in SPEEDS_MPS:
+        rows = [row for row in trials if row["target_mps"] == speed]
+        measurements = {}
+        for model in (key, "candidate"):
+            measurements[model] = {
+                "passed": sum(not row["issues"][model] for row in rows),
+                "mean_abs_error_mps": mean(abs(row[model]["forward_speed_mps"] - speed) for row in rows),
+            }
+        summary.append({"target_mps": speed, "cases": len(rows), **measurements})
+    return {"summary": summary, "trials": trials}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
     parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--robust", action="store_true", help="Test both policies on 12 fixed perturbed worlds per speed.")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     try:
-        result = evaluate(args.model, args.baseline)
+        result = evaluate(args.model, args.baseline, robust=args.robust)
     except (OSError, RuntimeError, ValueError, FloatingPointError) as exc:
         raise SystemExit(str(exc)) from exc
     signature = result["sha256"][:12]
@@ -55,6 +81,11 @@ def main() -> None:
         print(f"{row['target_mps']:.2f} m/s | {reference} {expected['forward_speed_mps']:.4f}, rete locale "
               f"{actual['forward_speed_mps']:.4f} m/s | appoggi "
               f"{actual['touchdowns']['left']}/{actual['touchdowns']['right']} | {issue}")
+    if args.robust:
+        key = "baseline" if args.baseline else "pollen"
+        for row in result["robustness"]["summary"]:
+            print(f"{row['target_mps']:.2f} m/s | casi entro soglia "
+                  f"{row[key]['passed']} → {row['candidate']['passed']} su {row['cases']}")
     print(f"Report: {out}")
 
 

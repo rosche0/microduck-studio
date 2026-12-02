@@ -123,6 +123,19 @@ def failures(result: dict) -> list[str]:
     return problems
 
 
+def validation_world(seed: int, bank: PolicyBank | None = None, scene: str = "piano") -> tuple[Twin, dict]:
+    rng = np.random.default_rng(seed)
+    voltage = float(rng.uniform(6.5, 8.2))
+    sag = float(rng.uniform(0.0, 0.2))
+    friction = float(rng.uniform(0.7, 1.3))
+    delay_ticks = int(rng.integers(0, 3))
+    twin = Twin(scene, bank=bank, home_pose="250mm", voltage=voltage, sag=sag, delay_ticks=delay_ticks)
+    for geom in ("floor", "left_foot_collision", "right_foot_collision"):
+        twin.model.geom(geom).friction[0] = friction
+    return twin, {"seed": seed, "voltage_v": voltage, "sag_gain": sag,
+                  "sliding_friction": friction, "delay_ticks": delay_ticks}
+
+
 def verify_gait() -> dict:
     bank = PolicyBank()
     reference = Twin(bank=bank, forward_tracking=False)
@@ -138,22 +151,8 @@ def verify_gait() -> dict:
     }
     validation = []
     for seed in VALIDATION_SEEDS:
-        rng = np.random.default_rng(seed)
-        voltage = float(rng.uniform(6.5, 8.2))
-        sag = float(rng.uniform(0.0, 0.2))
-        friction = float(rng.uniform(0.7, 1.3))
-        delay_ticks = int(rng.integers(0, 3))
-        twin = Twin(bank=bank, home_pose="250mm", voltage=voltage, sag=sag, delay_ticks=delay_ticks)
-        for geom in ("floor", "left_foot_collision", "right_foot_collision"):
-            twin.model.geom(geom).friction[0] = friction
-        validation.append({
-            "seed": seed,
-            "voltage_v": voltage,
-            "sag_gain": sag,
-            "sliding_friction": friction,
-            "delay_ticks": delay_ticks,
-            "runs": [walk(twin, speed) for speed in SPEEDS_MPS],
-        })
+        twin, profile = validation_world(seed, bank)
+        validation.append({**profile, "runs": [walk(twin, speed) for speed in SPEEDS_MPS]})
     checked = {name: trials[name] for name in ("studio_tracked", "studio_from_reset", "studio_beak")}
     checked.update({f"seed_{entry['seed']}": entry["runs"] for entry in validation})
     errors = {}

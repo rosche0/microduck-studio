@@ -34,7 +34,15 @@ class TrainingView(QWidget):
         self.first_angles = None
         self.max_joint_delta = 0.0
         self.viewport.setVisible(False)
+        self.viewport.setEnabled(True)
         self.caption.setText("In attesa della prima posa di mjlab.")
+
+    def show_idle(self, image) -> None:
+        self.caption.setText("Vista del gemello · avvia la sessione per vedere gli ambienti CUDA")
+        self.viewport.image = image.copy()
+        self.viewport.setEnabled(False)
+        self.viewport.show()
+        self.viewport.update()
 
     def present(self, frame: dict, caption: str = "") -> None:
         step = frame["step"]

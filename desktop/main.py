@@ -169,7 +169,7 @@ class Studio(QMainWindow):
         self.sensors = Sensors()
         self.stack.addWidget(self.sensors)
         self.stack.addWidget(self.telemetry_page())
-        self.training = Training(self.use_training_policy)
+        self.training = Training(self.use_training_policy, lambda: self.navigate("Risultati"))
         self.stack.addWidget(self.training)
         self.references = References()
         self.electronics = Electronics(self.references)
@@ -359,6 +359,10 @@ class Studio(QMainWindow):
             self.overview.set_preview(self.viewport.image)
         elif page == "Risultati":
             self.results.refresh()
+        elif page == "Addestramento" and self.training.live_view.last_step == 0:
+            if self.training.process.state() == self.training.process.ProcessState.NotRunning:
+                self.viewport.render(self.twin.data)
+                self.training.live_view.show_idle(self.viewport.image)
         self.refresh_status()
 
     def load_scene(self, scene: str) -> None:

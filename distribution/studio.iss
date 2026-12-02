@@ -6,7 +6,7 @@ AppPublisher=Microduck Studio
 DefaultDirName={localappdata}\Programs\Microduck Studio
 DefaultGroupName=Microduck Studio
 DisableProgramGroupPage=yes
-DisableReadyPage=yes
+DisableDirPage=yes
 DisableWelcomePage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -20,7 +20,8 @@ CloseApplications=yes
 RestartApplications=no
 OutputDir={#Output}
 OutputBaseFilename=Microduck-Studio-{#Version}-Windows-x64-Setup
-UninstallDisplayIcon={app}\.runtime\python\pythonw.exe
+SetupIconFile={#Stage}\desktop\studio.ico
+UninstallDisplayIcon={app}\desktop\studio.ico
 
 [Languages]
 Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
@@ -29,7 +30,7 @@ Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
 Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Microduck Studio"; Filename: "{app}\.runtime\python\pythonw.exe"; Parameters: "-m desktop.launcher"; WorkingDir: "{app}"
+Name: "{autoprograms}\Microduck Studio"; Filename: "{app}\.runtime\python\pythonw.exe"; Parameters: "-m desktop.launcher"; WorkingDir: "{app}"; IconFilename: "{app}\desktop\studio.ico"
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\DirectX\UserGpuPreferences"; ValueType: string; ValueName: "{app}\.runtime\python\pythonw.exe"; ValueData: "GpuPreference=2;"; Flags: uninsdeletevalue

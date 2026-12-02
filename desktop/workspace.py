@@ -10,7 +10,7 @@ from PySide6.QtCore import QProcess, QProcessEnvironment, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap, QTextCursor
 from PySide6.QtWidgets import (
     QCheckBox, QFileDialog, QFormLayout, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QPlainTextEdit, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+    QPlainTextEdit, QSizePolicy, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
 from desktop.widgets import button, card, decimal, label
@@ -48,23 +48,33 @@ class Overview(QWidget):
         super().__init__()
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(12)
         launch, content = card("")
+        launch.setObjectName("welcomeCard")
         row = QHBoxLayout()
+        row.setSpacing(24)
         actions = QVBoxLayout()
+        actions.setSpacing(11)
         actions.addStretch(1)
         actions.addWidget(label("Il tuo Microduck", "heroTitle"))
-        self.control = button("Guida il robot", lambda: navigate("Gemello digitale"), primary=True)
+        prompt = label("Fallo camminare, mettine alla prova l’equilibrio o addestra una nuova camminata.", "welcomeCopy")
+        prompt.setWordWrap(True)
+        actions.addWidget(prompt)
+        self.control = button("Apri Simula", lambda: navigate("Gemello digitale"), primary=True)
+        self.control.setMinimumHeight(36)
         self.learn = button("Addestra la camminata", lambda: navigate("Addestramento"))
-        self.compare = button("Apri i risultati", lambda: navigate("Risultati"))
-        for action in (self.control, self.learn, self.compare):
+        self.guide = button("Guida rapida", lambda: navigate("Guida"))
+        for action in (self.control, self.learn, self.guide):
             actions.addWidget(action)
         actions.addStretch(1)
-        row.addLayout(actions, 3)
+        row.addLayout(actions, 4)
         self.preview = QLabel()
         self.preview.setObjectName("overviewImage")
+        self.preview.setAccessibleName("Microduck nella scena simulata")
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview.setMinimumSize(320, 235)
-        row.addWidget(self.preview, 5)
+        self.preview.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        row.addWidget(self.preview, 6)
         content.addLayout(row)
         layout.addWidget(launch)
         dashboard = QGridLayout()
@@ -77,28 +87,35 @@ class Overview(QWidget):
             dashboard.addWidget(panel, index // 3, index % 3)
         layout.addLayout(dashboard)
         view, content = card("Sessione")
+        activity = QHBoxLayout()
         self.session = label("", "muted")
         self.session.setWordWrap(True)
-        content.addWidget(self.session)
+        activity.addWidget(self.session, 1)
+        self.compare = button("Apri i risultati", lambda: navigate("Risultati"))
+        activity.addWidget(self.compare)
+        content.addLayout(activity)
         layout.addWidget(view)
         layout.addStretch()
 
     def set_preview(self, image) -> None:
-        self.preview.setPixmap(QPixmap.fromImage(image).scaled(
-            520, 265, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation,
+        height = min(image.height(), round(image.width() / 2.2))
+        crop = image.copy(0, (image.height() - height) // 2, image.width(), height)
+        self.preview.setPixmap(QPixmap.fromImage(crop).scaled(
+            600, 265, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation,
         ))
 
     def refresh(self, scene: str, twin, home: dict, running: bool) -> None:
         state = twin.state()
         values = (
-            scene, f"{home['aabb_size_m'][2] * 1000:.3f} mm", f"{home['mass_kg'] * 1000:.2f} g",
+            scene.split(" · ", 1)[0], f"{home['aabb_size_m'][2] * 1000:.3f} mm", f"{home['mass_kg'] * 1000:.2f} g",
             str(len(twin.motor_names)), f"{state['time_s']:.2f} s", f"{state['velocity_trunk_mps'][0]:+.3f} m/s",
         )
         for widget, value in zip(self.values.values(), values):
             widget.setText(value)
+        contacts = "1 contatto" if state["contacts"] == 1 else f"{state['contacts']} contatti"
         self.session.setText(
             f"{'In esecuzione' if running else 'In pausa'} · {state['policy']} · "
-            f"{'Coppia attiva' if twin.torque else 'Coppia disinserita'} · {state['contacts']} contatti.\n"
+            f"{'Coppia attiva' if twin.torque else 'Coppia disinserita'} · {contacts}.\n"
             f"BAM {twin.voltage:.2f} V · Ritardo {twin.delay_ticks} cicli · "
             f"Baricentro Z {state['center_of_mass_m'][2] * 1000:.1f} mm."
         )

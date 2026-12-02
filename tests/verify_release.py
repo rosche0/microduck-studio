@@ -39,7 +39,7 @@ def main() -> None:
         ("simulation.verify_pick",), ("simulation.verify_push",),
         ("simulation.verify_getup",),
         ("ai.verify_assistant", "--fixtures", fixtures, *audio),
-        ("tests.verify_desktop",),
+        ("tests.verify_desktop",), ("tests.verify_product",),
         ("tests.verify_assistant_desktop", "--fixtures", fixtures, *audio),
         ("tests.verify_workspace", *platform), ("manufacturing.bom",),
     ]

@@ -2,11 +2,11 @@
 
 Gemello ingegneristico del Microduck di Pollen Robotics e Hugging Face, con modello MuJoCo, policy ONNX v10 e addestramento CUDA con Pollen mjlab o Isaac Lab e Newton su Windows 11 tramite WSL2. Il riferimento locale è il modello pubblico Alpha. Lo stato di maturità e le differenze osservate sono in [Collaudo](documentation/collaudo.md).
 
-## Avvio sul Victus
+## Installa su Windows 11
 
-Apri **Apri-Microduck.cmd**. L'ambiente Python e le risorse ufficiali sono già presenti in questa cartella. In una nuova copia esegui **Installa-Microduck.cmd** con Python Launcher o `uv` e la rete disponibile per la prima installazione.
+Apri **Microduck-Studio-0.4.0-Windows-x64-Setup.exe** e premi **Installa**. Il pacchetto offline contiene il simulatore, i comandi vocali e i modelli di visione. Al termine ritrovi **Microduck Studio** nel menu Start. L’addestramento CUDA e gli strumenti di ingegneria richiedono la configurazione descritta nel manuale.
 
-La panoramica collega i controlli, i sensori e i flussi di verifica, esportazione e addestramento. [Manuale di Robotics Studio](documentation/robotics-studio.md) · [Misure Studio 0.3.0](documentation/flusso-nvidia.md) · [Distinta costi](manufacturing/distinta-costi.md)
+Per partire apri **Guida** o premi **F1**. In una copia di sviluppo usa **Installa-Microduck.cmd** per preparare l’ambiente e **Apri-Microduck.cmd** per avviare Studio. [Guida rapida](documentation/primi-passi.md) · [Manuale](documentation/robotics-studio.md) · [Distinta costi](manufacturing/distinta-costi.md)
 
 - **Gemello digitale**. Premi **Cammina** per la prova a 0,25 m/s. In Piano e Becco il comando **Avanti** supporta il controllo della velocità e della direzione in marcia rettilinea. Per la prova lenta imposta **Avanti** a 0,15 m/s e premi **Avvia**. **Fermo** azzera il comando mantenendo l'equilibrio e **Passo** avanza di 20 ms.
 - **Manovre direzionali**. In Piano e Becco, [rotazione, laterale, retromarcia e curva](documentation/manovre.md) usano il feedback del gemello agli intervalli indicati.
@@ -16,7 +16,7 @@ La panoramica collega i controlli, i sensori e i flussi di verifica, esportazion
 - **Becco ricostruito**. Studio si apre con 15 attuatori. In **Controllo** puoi muovere la mandibola con il cursore oppure scegliere **Presa a terra** per sincronizzarla con il corpo. [Verifica della presa a terra](documentation/becco-presa.md)
 - **Sensori** e **Telemetria**. Ispeziona camera, ToF, IMU e tracce del controller. Il CSV registra a 50 Hz la velocità misurata, il comando richiesto e l'ingresso effettivo della policy.
 - **Addestra e Risultati**. Avvia VelStand dai pesi Pollen o il task ufficiale Isaac Lab su Newton. Osserva fino a quattro ambienti CUDA, rivedi il confronto e prova nel gemello la rete misurata. [Flusso NVIDIA e prove](documentation/flusso-nvidia.md)
-- **Assistente**. Installa i modelli per i comandi vocali italiani e l'analisi della camera. Studio risponde con i versi originali del Microduck. [Uso, riproduzione delle prove e licenze](ai/README.md)
+- **Assistente**. Usa i modelli locali per i comandi vocali italiani e l’analisi della camera. Studio risponde con i quattro versi originali del Microduck. [Uso, riproduzione delle prove e licenze](ai/README.md)
 
 ## Riproduzione delle prove
 

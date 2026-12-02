@@ -1,0 +1,33 @@
+# Primi passi con Microduck Studio
+
+## Metti in moto il paperotto
+
+1. Apri **Simula** e lascia la scena **Becco**. Premi **Cammina** per provare la marcia a 0,25 m/s.
+2. Premi **Prova spinta laterale** per vedere la correzione di equilibrio, oppure **Prova rialzata** per vedere la caduta, la rialzata e la ripartenza. Attendi il risultato sotto la vista 3D. Le misure si riferiscono alla scena e alla rete in uso.
+3. Premi **Fermo** per arrestare la marcia o **Ripristina** per tornare alla posa iniziale. Il cursore **Becco** muove la mandibola. Trovi **Presa a terra** nell’elenco dei comportamenti.
+
+## Prova la voce e la visione
+
+Apri **Progetto → Assistente**. Scrivi «cammina» oppure premi **Parla** e pronuncialo. Il microfono parte quando lo chiedi. Puoi provare lo stesso comando con **Apri audio**. Le risposte sonore sono i quattro versi Pollen per conferma, errore, felicità e curiosità. Puoi sentirli con **Ascolta verso**.
+
+Premi **Camera del gemello** per analizzare l’inquadratura simulata, oppure **Apri immagine** per una foto dal PC. Voce e visione lavorano in locale. Registra un volto solo con il consenso della persona. **Cancella volti** rimuove i volti registrati.
+
+## Addestra e confronta
+
+Apri **Addestra** e premi **Verifica la GPU** dopo aver configurato l’ambiente di addestramento. Scegli il task, premi **Avvia addestramento** e osserva le pose e i grafici mentre il trainer lavora. Usa **Ferma al prossimo checkpoint** per concludere con un salvataggio.
+
+In **Risultati**, confronta le traiettorie e le misure alle stesse velocità. **Prova in Simula** apre il checkpoint scelto nel gemello. Per ripristinare il controller di riferimento vai in **Addestra** e premi **Usa rete Pollen**.
+
+## Installazione e dati
+
+Su Windows 11 a 64 bit apri il setup e scegli **Installa**. Al termine puoi avviare Studio dalla procedura o dal menu Start. Simulazione, voce e visione sono incluse nel setup offline. L’addestramento richiede il runtime Linux per WSL 2 e una GPU NVIDIA compatibile con CUDA. Le prove CAD, del runtime e di elettronica richiedono anche i rispettivi strumenti descritti nel manuale.
+
+**Apri dati e registro** apre la cartella personale. I rapporti, i file CSV e i modelli esportati si trovano in `runs`. La cronologia dell’assistente e i volti registrati si trovano in `assistant`. Puoi copiare queste cartelle per fare un backup prima di spostarti su un altro PC.
+
+## Se qualcosa si blocca
+
+- **Studio si riapre nella stessa finestra.** Se la finestra è ridotta a icona, usa la voce nel menu Start per riportarla in primo piano.
+- **Un file del programma manca o è danneggiato.** Chiudi Studio e riapri il setup nella stessa posizione. Il setup riscrive i file dell’app e conserva la cartella personale.
+- **La vista è lenta.** Controlla in **Impostazioni → Sistema → Schermo → Grafica** che Studio usi la GPU ad alte prestazioni. In modalità batteria ripeti la prova con l’alimentatore collegato.
+- **Il microfono non risponde.** Verifica il dispositivo di ingresso e l’accesso per le app desktop nelle impostazioni di Windows. **Apri audio** permette di provare il riconoscimento su un file.
+- **L’app non parte.** Apri `%LOCALAPPDATA%\Microduck Studio\runs\startup\studio.log` per trovare l’errore di avvio. In una copia di sviluppo il registro si trova dentro la cartella del progetto.

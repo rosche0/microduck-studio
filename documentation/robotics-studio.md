@@ -1,8 +1,8 @@
 # Microduck Robotics Studio
 
-Apri **Apri-Microduck.cmd**. La panoramica mostra misure e stato del gemello in uso. Il simulatore Windows usa le mesh e le policy Pollen vincolate ai checksum del progetto.
+Apri il setup di **Microduck Studio** e premi **Installa**. Il setup include il simulatore e i modelli locali di voce e visione. Windows 11 salva il programma in `%LOCALAPPDATA%\Programs\Microduck Studio` e i dati in `%LOCALAPPDATA%\Microduck Studio`. Puoi riaprire Studio dal menu Start. In una copia di sviluppo usa **Apri-Microduck.cmd**.
 
-La barra in alto apre **Simula**, **Addestra**, **Risultati** e **Progetto**. La pagina iniziale ha pulsanti diretti per guidare il robot, addestrarlo e rivedere le prove.
+La barra apre **Simula**, **Addestra**, **Risultati**, **Progetto** e **Guida**. Anche **F1** apre la guida. Il simulatore Windows usa le mesh e le policy Pollen fissate dai checksum del progetto. [Guida rapida](primi-passi.md)
 
 | Sezione | Operazioni |
 |---|---|
@@ -19,6 +19,7 @@ La barra in alto apre **Simula**, **Addestra**, **Risultati** e **Progetto**. La
 | Produzione | Esporta gli assiemi FreeCAD e le cinque parti di riferimento in STEP e STL |
 | Componenti | Filtra la distinta e apri i dati di approvvigionamento |
 | Runtime | Avvia il collaudo del runtime virtuale ufficiale su WSL2. Lo script chiude i processi della prova |
+| Guida | Segui i primi passi e apri la cartella dei tuoi dati e registri |
 
 Il pannello **Produzione** usa il Python incluso in FreeCAD. Per un'installazione in un percorso personalizzato imposta `MICRODUCK_FREECAD_PYTHON` sul relativo `bin/python.exe`. Gli export riaprono il modello e verificano l'ingombro e i cinque solidi. Le mesh rimangono riferimenti per identificare la futura costruzione.
 
@@ -37,6 +38,10 @@ In **Simula**, scegli **Becco** o **Piano** e premi **Prova rialzata**. Il gemel
 Finita la spinta, la rialzata usa VelStand Pollen a velocità richiesta zero e con i motori attivi. Quando il tronco rimane per 0,40 s ad almeno 100 mm dal pavimento ed entro 8° dalla verticale, con il carico del corpo sui piedi, Studio ripristina la rete di marcia selezionata e il comando di avanzamento. Osserva tre secondi di ripartenza e verifica distanza, velocità, inclinazione e alternanza degli appoggi. Il tempo mostrato parte dal primo contatto a terra qualificato. [Manifest delle reti Pollen](https://github.com/pollen-robotics/microduck/blob/1f24c194a72783e678b92df03f457db601e51544/docs/policy-manifest.md)
 
 `python -m simulation.verify_getup` salva traiettorie e misure in `runs/reference/getup`. La prova di controllo ripete la caduta e toglie la coppia appena rileva il contatto. Una seconda prova di controllo usa forza zero.
+
+## Addestramento
+
+Per eseguire il trainer servono WSL 2 e la distribuzione `Microduck-Ubuntu` con CUDA. I riferimenti per preparare e verificare l’ambiente sono nel [manuale di addestramento](../training/README.md). L’installazione di FreeCAD, KiCad e ngspice serve per i rispettivi collaudi in **Progetto**.
 
 In **Addestra**, scegli il task e premi **Avvia addestramento**. Il riquadro di sinistra mostra insieme quattro ambienti CUDA o segue quello selezionato. Sotto la scena puoi scegliere la ricompensa, l'errore di velocità del task o la durata degli episodi. **Verifica la GPU** esegue tre iterazioni con 32 ambienti e conserva i parametri scelti. **Opzioni e checkpoint** apre i parametri e i file della sessione.
 

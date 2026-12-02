@@ -1,29 +1,28 @@
 """Launch the Microduck Studio desktop."""
 
-import argparse
 import csv
+import logging
 from math import ceil, degrees, isfinite, radians
 from pathlib import Path
-import sys
 from time import perf_counter
 
 import mujoco as mj
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout,
-    QMainWindow, QMessageBox, QPushButton, QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget,
+    QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout,
+    QMainWindow, QPushButton, QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from ai.assistant import AssistDrive
 from desktop.assistant_panel import AssistantPanel
+from desktop.guide import Guide
 from desktop.pages import References, Sensors, Training
 from desktop.results import Results
-from desktop.version import VERSION
 from desktop.viewport import Viewport
 from desktop.widgets import Plot, button, card, decimal, label
 from desktop.workspace import Diagnostics, Electronics, Environment, Manufacturing, Overview, PartsPanel, RuntimePanel
 from models.paths import PROFILE
-from models.sources import ROOT, verify
 from simulation.getup_trial import FORCE_N as GETUP_FORCE_N, PULSE_S as GETUP_PULSE_S, GetUpTrial
 from simulation.policies import CONTROL_HZ, PolicyBank
 from simulation.push_trial import FORCE_N, PULSE_S, TARGET_MPS, PushTrial
@@ -46,6 +45,7 @@ PAGES = {
     "Componenti": (10, "Distinta, prezzi retail e fonti di approvvigionamento"),
     "Runtime": (11, "Collaudo dei demoni Pollen in simulazione WSL2"),
     "Risultati": (12, "Confronta le reti sulla stessa prova di marcia"),
+    "Guida": (13, "Primi passi, dati salvati e risoluzione dei problemi"),
 }
 NAVIGATION = {
     "Inizio": ("Panoramica",),
@@ -53,6 +53,7 @@ NAVIGATION = {
     "Addestra": ("Addestramento",),
     "Risultati": ("Risultati",),
     "Progetto": ("Assistente", "Componenti", "Elettronica", "Produzione", "Diagnostica", "Runtime"),
+    "Guida": ("Guida",),
 }
 PAGE_GROUP = {page: group for group, pages in NAVIGATION.items() for page in pages}
 SCENE_LABELS = {
@@ -77,7 +78,7 @@ def viewport_interval_ms(refresh_hz: float) -> int:
 class Studio(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
-        self.setWindowTitle("Microduck Robotics Studio")
+        self.setWindowTitle("Microduck Studio")
         self.resize(1340, 850)
         self.setMinimumSize(1010, 670)
         self.setStyleSheet(Path(__file__).with_name("style.qss").read_text(encoding="utf-8"))
@@ -95,6 +96,8 @@ class Studio(QMainWindow):
         self.motion_trial: PushTrial | GetUpTrial | None = None
         self.viewport = Viewport()
         self.setCentralWidget(self.layout_shell())
+        self.guide_shortcut = QShortcut(QKeySequence.StandardKey.HelpContents, self)
+        self.guide_shortcut.activated.connect(lambda: self.navigate("Guida"))
         self.environment_parameters = self.environment.values()
         self.load_scene(self.scene_box.currentData())
         self.navigate(self.page)
@@ -197,6 +200,8 @@ class Studio(QMainWindow):
         self.results = Results(self.training.open_comparison, lambda: self.navigate("Addestramento"),
                                self.use_training_policy)
         self.stack.addWidget(self.results)
+        self.guide = Guide(self.navigate, self.show_message)
+        self.stack.addWidget(self.guide)
         return shell
 
     def simulation_page(self) -> QWidget:
@@ -346,11 +351,27 @@ class Studio(QMainWindow):
     def show_message(self, issue=None) -> None:
         self.message.setText(str(issue) if issue else "")
         self.message.setVisible(issue is not None)
+        if issue is not None:
+            logging.warning("%s: %s", self.page, issue)
 
     def show_training_results(self, path: Path | None = None) -> None:
         self.navigate("Risultati")
         if path is not None:
             self.results.select_report(path)
+
+    def handle_activation(self, request: dict) -> None:
+        if self.isMinimized():
+            self.setWindowState(self.windowState() & ~Qt.WindowState.WindowMinimized)
+        self.raise_()
+        self.activateWindow()
+        report = request.get("report")
+        page = request.get("page")
+        if isinstance(report, str) and report:
+            self.navigate("Risultati")
+            if self.results.select_report(Path(report)):
+                self.results.play_selected()
+        elif isinstance(page, str) and page in PAGES:
+            self.navigate(page)
 
     def navigate(self, page: str) -> None:
         self.page = page
@@ -385,6 +406,8 @@ class Studio(QMainWindow):
             self.overview.set_preview(self.viewport.image)
         elif page == "Risultati":
             self.results.refresh()
+        elif page == "Guida":
+            self.guide.document.setFocus()
         elif page == "Addestramento" and self.training.live_view.last_step == 0:
             if self.training.process.state() == self.training.process.ProcessState.NotRunning:
                 self.viewport.render(self.twin.data)
@@ -858,27 +881,9 @@ class Studio(QMainWindow):
 
 
 def main() -> int:
-    cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--addestramento", action="store_true", help="Apri la pagina Addestramento.")
-    cli.add_argument("--confronto", type=Path, help="Apri un rapporto salvato con le traiettorie dei checkpoint.")
-    options, qt_args = cli.parse_known_args()
-    app = QApplication([sys.argv[0], *qt_args])
-    app.setApplicationName("Microduck Robotics Studio")
-    app.setApplicationVersion(VERSION)
-    try:
-        verify()
-        window = Studio()
-    except (ValueError, RuntimeError, OSError) as exc:
-        QMessageBox.critical(None, "Microduck Studio", str(exc))
-        return 1
-    window.show()
-    if options.confronto:
-        window.navigate("Risultati")
-        if window.results.select_report(options.confronto.resolve()):
-            window.results.play_selected()
-    elif options.addestramento:
-        window.navigate("Addestramento")
-    return app.exec()
+    from desktop.launcher import main as launch
+
+    return launch(Studio)
 
 
 if __name__ == "__main__":

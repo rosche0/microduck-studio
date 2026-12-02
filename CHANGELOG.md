@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 · 2 dicembre 2026
+
+- Setup offline per Windows 11 x64 con avvio dal menu Start. Rapporti e dati dell’assistente sono salvati in una cartella personale.
+- Panoramica aggiornata e guida accessibile dalla barra e da F1, con collegamenti diretti alle operazioni principali.
+- Una finestra per cartella dati. Un nuovo avvio può riaprire la finestra, la guida o un rapporto nella stessa sessione.
+- Prove di spinta laterale e rialzata in Simula, con misure di recupero e ripresa della camminata.
+
 ## 0.3.0 · 2 dicembre 2026
 
 - Navigazione rifatta con Simula, Addestra, Risultati e Progetto. Opzioni avanzate e checkpoint raccolti nel pannello sessione.

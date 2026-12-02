@@ -1,0 +1,706 @@
+{
+  "studio_version": "0.3.0",
+  "validation_date": "2026-12-02",
+  "isaaclab_revision": "467b34575a08c73e5da40b9e61f3c3a202221916",
+  "release": {
+    "revision": "c041ada2c78064f674654a7415f982e1b45bc8a5",
+    "engineering_platform": true,
+    "isaaclab": true,
+    "host_audio": false,
+    "checks": [
+      {
+        "module": "models.sources",
+        "returncode": 0,
+        "wall_s": 1.6474071000011463
+      },
+      {
+        "module": "pytest",
+        "returncode": 0,
+        "wall_s": 12.023821200000384
+      },
+      {
+        "module": "mechanical.verify_home",
+        "returncode": 0,
+        "wall_s": 2.9839815000013914
+      },
+      {
+        "module": "simulation.verify",
+        "returncode": 0,
+        "wall_s": 9.935256000000663
+      },
+      {
+        "module": "simulation.robustness",
+        "returncode": 0,
+        "wall_s": 8.963106900002458
+      },
+      {
+        "module": "training.compare_official",
+        "returncode": 0,
+        "wall_s": 4.59338900000148
+      },
+      {
+        "module": "simulation.verify_gait",
+        "returncode": 0,
+        "wall_s": 33.469412399997964
+      },
+      {
+        "module": "simulation.verify_maneuvers",
+        "returncode": 0,
+        "wall_s": 165.36138620000202
+      },
+      {
+        "module": "simulation.verify_pick",
+        "returncode": 0,
+        "wall_s": 2.164203100001032
+      },
+      {
+        "module": "ai.verify_assistant",
+        "returncode": 0,
+        "wall_s": 20.565913499998715
+      },
+      {
+        "module": "tests.verify_desktop",
+        "returncode": 0,
+        "wall_s": 22.26469670000006
+      },
+      {
+        "module": "tests.verify_assistant_desktop",
+        "returncode": 0,
+        "wall_s": 12.516643899998598
+      },
+      {
+        "module": "tests.verify_workspace",
+        "returncode": 0,
+        "wall_s": 481.5093890999997
+      },
+      {
+        "module": "manufacturing.bom",
+        "returncode": 0,
+        "wall_s": 0.29936019999877317
+      }
+    ],
+    "pollen_reference_gates": {
+      "onboard_contract_all_models": true,
+      "mass_under_0_8_kg": true,
+      "width_within_5_percent_of_press_kit": true,
+      "height_within_5_percent_of_press_kit": false,
+      "static_balance_5_seconds": true,
+      "forward_motion_025_at_least_30_cm_5_seconds": true,
+      "tracking_025_within_25_percent": false,
+      "tracking_015_within_25_percent": false,
+      "turn_at_least_30_degrees": false,
+      "recovery_from_supine_in_8_seconds": true,
+      "tof_64_and_two_imus": true,
+      "simulated_mouth_reconstructs_travel": true
+    },
+    "clean_after": true
+  },
+  "standalone_rtx_viewport": {
+    "gpu": {
+      "vendor": "NVIDIA Corporation",
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2"
+    },
+    "fps": 71.1014594653798,
+    "sim_ratio": 0.9985879066767688,
+    "step_jumps_gt30ms": 1
+  },
+  "mosaic_matched_runs": [
+    {
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+      "frames": 60,
+      "worlds": 4,
+      "first_step": 138,
+      "last_step": 218,
+      "before": {
+        "p50_ms": 24.29725000001781,
+        "p95_ms": 29.502805000674925,
+        "max_ms": 30.578800000512274,
+        "buffer_px_per_world": [
+          720,
+          480
+        ]
+      },
+      "after": {
+        "p50_ms": 16.539600000214705,
+        "p95_ms": 25.347865000094306,
+        "max_ms": 44.22080000040296,
+        "buffer_px_per_world": [
+          480,
+          320
+        ]
+      }
+    },
+    {
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+      "frames": 60,
+      "worlds": 4,
+      "first_step": 138,
+      "last_step": 218,
+      "before": {
+        "p50_ms": 27.033499999561172,
+        "p95_ms": 39.43192500028089,
+        "max_ms": 47.80230000051233,
+        "buffer_px_per_world": [
+          720,
+          480
+        ]
+      },
+      "after": {
+        "p50_ms": 18.24209999995219,
+        "p95_ms": 32.48473499993451,
+        "max_ms": 51.41349999939848,
+        "buffer_px_per_world": [
+          480,
+          320
+        ]
+      }
+    }
+  ],
+  "studio": {
+    "sections": [
+      "Panoramica",
+      "Gemello digitale",
+      "Controllo",
+      "Ambiente",
+      "Meccanica",
+      "Sensori",
+      "Telemetria",
+      "Assistente",
+      "Addestramento",
+      "Elettronica",
+      "Diagnostica",
+      "Produzione",
+      "Componenti",
+      "Runtime",
+      "Risultati"
+    ],
+    "home": {
+      "reference_floor_to_top_mm": 279.4334311270307,
+      "studio_floor_to_top_mm": 250.0
+    },
+    "freecad_home_mm": [
+      250.000000489157,
+      250.000000489157
+    ],
+    "step_roundtrips": 5,
+    "firmware_wsl_runtime": "completed",
+    "jaw": {
+      "starting_degrees": -2.755595850387844,
+      "peak_degrees": 27.915703608977015,
+      "peak_time_s": 1.2999999999999725
+    },
+    "pollen_cuda_training": {
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "frames_received": 16,
+      "frames_rendered": 15,
+      "grid_frames_rendered": 15,
+      "first_world_last_step": 24,
+      "max_joint_delta_rad": 0.6826275289058685,
+      "iterations": [
+        {
+          "iteration": 0,
+          "total_at_start": 3,
+          "steps": 256,
+          "steps_per_second": 173,
+          "velocity_error": 0.0,
+          "eta": "00:00:02"
+        },
+        {
+          "iteration": 1,
+          "total_at_start": 3,
+          "steps": 512,
+          "steps_per_second": 163,
+          "reward": -7.34,
+          "episode_steps": 15.0,
+          "velocity_error": 0.0027,
+          "eta": "00:00:01"
+        },
+        {
+          "iteration": 2,
+          "total_at_start": 3,
+          "steps": 768,
+          "steps_per_second": 180,
+          "reward": -8.59,
+          "episode_steps": 21.25,
+          "velocity_error": 0.0127,
+          "eta": "00:00:00"
+        }
+      ]
+    },
+    "newton_cuda_training": {
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "frames": 16,
+      "viewable_environments": 4,
+      "grid_frames": 13,
+      "iterations": [
+        {
+          "iteration": 3750,
+          "total_at_start": 3753,
+          "steps": 384,
+          "steps_per_second": 129,
+          "velocity_error": 0.0,
+          "eta": "0:00:05"
+        },
+        {
+          "iteration": 3751,
+          "total_at_start": 3753,
+          "steps": 768,
+          "steps_per_second": 615,
+          "velocity_error": 0.0,
+          "eta": "0:00:01"
+        },
+        {
+          "iteration": 3752,
+          "total_at_start": 3753,
+          "steps": 1152,
+          "steps_per_second": 567,
+          "velocity_error": 0.0,
+          "eta": "0:00:00"
+        }
+      ],
+      "initial_checkpoint": "reference.pt",
+      "exported_checkpoint": "model_3752.pt"
+    },
+    "saved_checkpoints_at_graceful_stop": {
+      "Mjlab-VelStand-Flat-Backlash-MicroDuck": {
+        "iterations_before_stop": 21,
+        "checkpoint": "model_20.pt",
+        "checkpoint_bytes": 4843281
+      },
+      "IsaacContrib-Velocity-Flat-MicroDuck": {
+        "iterations_before_stop": 11,
+        "checkpoint": "model_3760.pt",
+        "checkpoint_bytes": 4843381
+      }
+    },
+    "delivered_pollen_report": {
+      "report": "Pollen-qualifica-indipendente",
+      "cards": 4,
+      "chart_iterations": 45,
+      "matched_model_preview": true,
+      "reference_restored": true,
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2"
+    }
+  },
+  "checkpoint_evaluations": {
+    "pollen_tuned": {
+      "baseline": {
+        "model": "model_3750.onnx",
+        "sha256": "97103945ad2808c409611ba12df60b755028ad658188fa8f704ce510bc3cc310"
+      },
+      "checkpoint": "model_44.onnx",
+      "checkpoint_sha256": "eaa50015b03074794a61debb3956f9989f1f80e074090d26f7bb48a9c1eafa71",
+      "raw_result_sha256": "15c8c09d9ea2e531734c94b09cac5f4f15a5735d5327b6454d366dfafc9e9c1d",
+      "training_log_sha256": "21383ae16178057471e047f4d5ab2fd93ff463f7a6366f38f471c076b335ecf2",
+      "environments": 32,
+      "updates": 45,
+      "steps": 34560,
+      "pose_packets": 0,
+      "first_and_last_training_metrics": [
+        {
+          "iteration": 0,
+          "total_at_start": 45,
+          "steps": 768,
+          "steps_per_second": 279,
+          "reward": 1.45,
+          "episode_steps": 15.0,
+          "velocity_error": 0.0036,
+          "eta": "00:02:00"
+        },
+        {
+          "iteration": 44,
+          "total_at_start": 45,
+          "steps": 34560,
+          "steps_per_second": 333,
+          "reward": 47.5,
+          "episode_steps": 415.91,
+          "velocity_error": 0.3457,
+          "eta": "00:00:00"
+        }
+      ],
+      "nominal": [
+        {
+          "command_mps": 0.15,
+          "before_mps": 0.14784467715546457,
+          "after_mps": 0.1425826847306361,
+          "candidate_issues": []
+        },
+        {
+          "command_mps": 0.25,
+          "before_mps": 0.24862303563346116,
+          "after_mps": 0.24871948930903645,
+          "candidate_issues": []
+        }
+      ],
+      "robustness": [
+        {
+          "target_mps": 0.15,
+          "cases": 12,
+          "baseline": {
+            "passed": 12,
+            "mean_abs_error_mps": 0.006012871420884945
+          },
+          "candidate": {
+            "passed": 12,
+            "mean_abs_error_mps": 0.005491408943829833
+          }
+        },
+        {
+          "target_mps": 0.25,
+          "cases": 12,
+          "baseline": {
+            "passed": 12,
+            "mean_abs_error_mps": 0.0026551832172513287
+          },
+          "candidate": {
+            "passed": 12,
+            "mean_abs_error_mps": 0.001551488764610737
+          }
+        }
+      ]
+    },
+    "newton_cold_general": {
+      "baseline": {
+        "model": "model_0.onnx",
+        "sha256": "ecb854ca0d2a81fc05c1d312ef2376445b4b59c693aa43b78cc0632e2bf917e4"
+      },
+      "checkpoint": "model_320.onnx",
+      "checkpoint_sha256": "3d6d5880d1c51b2b7340dc40e246694f40ff4d167da5c6014cb3ec8564b48f06",
+      "raw_result_sha256": "3cb953d2c67d243ce6cc0417006869a6896babf61ee025b4b56edc2cf020df8a",
+      "training_log_sha256": "f5ada419b88283b40e6c44bbd6b778f1a05966af3f781680032f267d140b5aaa",
+      "environments": 128,
+      "updates": 640,
+      "steps": 1966080,
+      "pose_packets": 8896,
+      "first_and_last_training_metrics": [
+        {
+          "iteration": 0,
+          "total_at_start": 640,
+          "steps": 3072,
+          "steps_per_second": 459,
+          "reward": -0.15,
+          "episode_steps": 20.08,
+          "velocity_error": 0.3011,
+          "eta": "1:11:15"
+        },
+        {
+          "iteration": 639,
+          "total_at_start": 640,
+          "steps": 1966080,
+          "steps_per_second": 966,
+          "reward": 4.92,
+          "episode_steps": 91.73,
+          "velocity_error": 0.3434,
+          "eta": "0:00:00"
+        }
+      ],
+      "nominal": [
+        {
+          "command_mps": 0.15,
+          "before_mps": -0.0004115455627685946,
+          "after_mps": 0.03094030952833804,
+          "candidate_issues": [
+            "forward_speed",
+            "foot_contacts",
+            "upright"
+          ]
+        },
+        {
+          "command_mps": 0.25,
+          "before_mps": -0.00041154556276852935,
+          "after_mps": 0.03156015498550135,
+          "candidate_issues": [
+            "forward_speed",
+            "foot_contacts",
+            "upright"
+          ]
+        }
+      ],
+      "robustness": [
+        {
+          "target_mps": 0.15,
+          "cases": 12,
+          "baseline": {
+            "passed": 0,
+            "mean_abs_error_mps": 0.1504627577161589
+          },
+          "candidate": {
+            "passed": 0,
+            "mean_abs_error_mps": 0.1321411561094406
+          }
+        },
+        {
+          "target_mps": 0.25,
+          "cases": 12,
+          "baseline": {
+            "passed": 0,
+            "mean_abs_error_mps": 0.2504627577161589
+          },
+          "candidate": {
+            "passed": 0,
+            "mean_abs_error_mps": 0.23192673289637278
+          }
+        }
+      ]
+    },
+    "newton_cold_forward": {
+      "baseline": {
+        "model": "model_0.onnx",
+        "sha256": "3238f7f46709dacc879c3a96d9faf25415b0e26c35635cce20d73fb428bc9473"
+      },
+      "checkpoint": "model_480.onnx",
+      "checkpoint_sha256": "fffb9b8a9254288647fc5145dbcf6334aea13fa568478c0dbc3ae34d7dd5a25f",
+      "raw_result_sha256": "ba934f89b9ef8f277265d72a85a4eb7e2c3287f85fe4497f1f546adbcd1abcc0",
+      "training_log_sha256": "b2d7c4b03fc6d023e2257f83ed050f9d534fc4e487fb82f520dce3250cf8110b",
+      "environments": 256,
+      "updates": 720,
+      "steps": 4423680,
+      "pose_packets": 7797,
+      "first_and_last_training_metrics": [
+        {
+          "iteration": 0,
+          "total_at_start": 720,
+          "steps": 6144,
+          "steps_per_second": 1301,
+          "reward": 1.76,
+          "episode_steps": 13.33,
+          "velocity_error": 0.0797,
+          "eta": "0:56:34"
+        },
+        {
+          "iteration": 719,
+          "total_at_start": 720,
+          "steps": 4423680,
+          "steps_per_second": 4811,
+          "reward": 54.31,
+          "episode_steps": 504.82,
+          "velocity_error": 0.2232,
+          "eta": "0:00:00"
+        }
+      ],
+      "nominal": [
+        {
+          "command_mps": 0.15,
+          "before_mps": -0.0006169186817221585,
+          "after_mps": 0.027624642649255484,
+          "candidate_issues": [
+            "forward_speed",
+            "foot_contacts",
+            "upright",
+            "heading"
+          ]
+        },
+        {
+          "command_mps": 0.25,
+          "before_mps": -0.0006169186817221698,
+          "after_mps": 0.026764553212898307,
+          "candidate_issues": [
+            "forward_speed",
+            "foot_contacts",
+            "upright",
+            "heading"
+          ]
+        }
+      ],
+      "robustness": [
+        {
+          "target_mps": 0.15,
+          "cases": 12,
+          "baseline": {
+            "passed": 0,
+            "mean_abs_error_mps": 0.15059708644125583
+          },
+          "candidate": {
+            "passed": 0,
+            "mean_abs_error_mps": 0.12465178890992673
+          }
+        },
+        {
+          "target_mps": 0.25,
+          "cases": 12,
+          "baseline": {
+            "passed": 0,
+            "mean_abs_error_mps": 0.25059708644125583
+          },
+          "candidate": {
+            "passed": 0,
+            "mean_abs_error_mps": 0.22530434337750635
+          }
+        }
+      ]
+    },
+    "newton_warm_conservative": {
+      "baseline": {
+        "model": "model_3750.onnx",
+        "sha256": "97103945ad2808c409611ba12df60b755028ad658188fa8f704ce510bc3cc310"
+      },
+      "checkpoint": "model_3809.onnx",
+      "checkpoint_sha256": "5a581578069339103e14d17bfea0650f794a49cc07beb0e58d88590a73903736",
+      "raw_result_sha256": "14382969ae1ff8c3910d6e6cca56ebd4ac67c36adf5ba1e4a51eadac0ceeb274",
+      "training_log_sha256": "a644cf5825753919c14d6b869dbec2e9f641383737c9c37a16d859df93956883",
+      "environments": 32,
+      "updates": 60,
+      "steps": 46080,
+      "pose_packets": 322,
+      "first_and_last_training_metrics": [
+        {
+          "iteration": 3750,
+          "total_at_start": 3810,
+          "steps": 768,
+          "steps_per_second": 200,
+          "reward": 2.61,
+          "episode_steps": 23.0,
+          "velocity_error": 0.0352,
+          "eta": "0:03:46"
+        },
+        {
+          "iteration": 3809,
+          "total_at_start": 3810,
+          "steps": 46080,
+          "steps_per_second": 1433,
+          "reward": 100.33,
+          "episode_steps": 688.71,
+          "velocity_error": 0.2618,
+          "eta": "0:00:00"
+        }
+      ],
+      "nominal": [
+        {
+          "command_mps": 0.15,
+          "before_mps": 0.14784467715546457,
+          "after_mps": 0.15351740754383306,
+          "candidate_issues": []
+        },
+        {
+          "command_mps": 0.25,
+          "before_mps": 0.24862303563346116,
+          "after_mps": 0.2611711694030389,
+          "candidate_issues": []
+        }
+      ],
+      "robustness": [
+        {
+          "target_mps": 0.15,
+          "cases": 12,
+          "baseline": {
+            "passed": 12,
+            "mean_abs_error_mps": 0.006377654850979038
+          },
+          "candidate": {
+            "passed": 12,
+            "mean_abs_error_mps": 0.006779511957441188
+          }
+        },
+        {
+          "target_mps": 0.25,
+          "cases": 12,
+          "baseline": {
+            "passed": 12,
+            "mean_abs_error_mps": 0.0035709248519902106
+          },
+          "candidate": {
+            "passed": 12,
+            "mean_abs_error_mps": 0.00942130630578683
+          }
+        }
+      ]
+    }
+  },
+  "newton_direct_evaluation": {
+    "seed": 371,
+    "initial": {
+      "episodes": 32,
+      "duration_s": 0.766,
+      "mean_reward": 4.441,
+      "falls": 32,
+      "log_sha256": "65d682ca0431de2a2c1766ddeaad6b211b52df7f9adec7d089297f768cf54581"
+    },
+    "trained": {
+      "episodes": 32,
+      "duration_s": 12.035,
+      "mean_reward": 102.376,
+      "falls": 26,
+      "log_sha256": "d1a2665b28da4861611962051dba9aa73bffbcf21524fe31bb2828693042a568"
+    },
+    "recorded_repetition": [
+      {
+        "episodes": 32,
+        "duration_s": 0.766,
+        "mean_reward": 4.441,
+        "falls": 32,
+        "log_sha256": "74eeff94b10bd4ea541b14e78439836b58c5bc800ea441cef2821f6438c3d950"
+      },
+      {
+        "episodes": 32,
+        "duration_s": 10.981,
+        "mean_reward": 94.217,
+        "falls": 25,
+        "log_sha256": "3f8133227527200c57706e73f16201e2e48ec4a8057648521f9e011df394f73a"
+      }
+    ],
+    "recording_world_one_duration_before_after_s": [
+      0.86,
+      5.54
+    ],
+    "video_fps": 25,
+    "video_frames": 157,
+    "video_sha256": "066c3119e55c5659643169ccd4131b24496fdfce49ef02569a057e76da875ea3"
+  },
+  "assistant_local_fixtures": {
+    "word_error_rate": 0.02127659574468085,
+    "gates": {
+      "human_audio": true,
+      "voice_motion_and_expiry": true,
+      "two_cats": true,
+      "person_and_bus": true,
+      "face_enrollment": true,
+      "simulated_camera_ball": true,
+      "command_persistence": true,
+      "four_distinct_original_cues": true
+    },
+    "duck_sounds": {
+      "Conferma": "0831b5f9d6b80a1f8e5893a521ed6a557069860b81b0c21333ffb312e00d2736",
+      "Errore": "6ae280991fcbbe4acf2c68ddfd2dbf81d7ba6c1aef561b774e4a10d828ccf360",
+      "Felicità": "ecdf67431d502a20981ab1cfc74da6457f4c8ac59e810a4c2efc5ec28be07205",
+      "Curiosità": "d137a4708ae0bdb342c0fd36aedb81ce2d96cdfbcc0ee5dfb00750567f6519a6"
+    }
+  },
+  "component_quote_2026_12_01": {
+    "banco": {
+      "subtotal_eur": "55.95",
+      "priced_lines": 1,
+      "open_lines": []
+    },
+    "prototipo": {
+      "subtotal_eur": "890.68",
+      "priced_lines": 13,
+      "open_lines": [
+        "PCB",
+        "BRIDGE",
+        "POWER",
+        "WIRE",
+        "FAST",
+        "PRINT"
+      ]
+    },
+    "line_totals_eur": {
+      "ACT": "603.00",
+      "SBC": "69.50",
+      "SD": "26.90",
+      "IMU": "52.40",
+      "TOF": "34.90",
+      "CAM": "16.90",
+      "NFC": "14.00",
+      "MIC": "5.45",
+      "AMP": "7.60",
+      "SPK": "5.50",
+      "BAT": "21.95",
+      "PETG": "14.29",
+      "TPU": "18.29",
+      "U2D2": "55.95"
+    },
+    "price_dates": [
+      "2026-12-01"
+    ]
+  }
+}

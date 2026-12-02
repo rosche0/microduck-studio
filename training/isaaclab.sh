@@ -30,7 +30,10 @@ export_onnx() {
     local checkpoint="$1" output="$2"
     "$isaaclab" play --rl_library rsl_rl --task "$task" --device cuda:0 --num_envs 1 \
         --checkpoint "$checkpoint" --external_callback training.live_isaaclab.export_only presets=backlash
-    cp -- "$(dirname -- "$checkpoint")/exported/policy.onnx" "$output"
+    # Each official export may use a sidecar named policy.onnx.data. Embed it before the next export.
+    "$(dirname -- "$isaaclab")/python" -c \
+        'import sys, onnx; onnx.save_model(onnx.load(sys.argv[1]), sys.argv[2], save_as_external_data=False)' \
+        "$(dirname -- "$checkpoint")/exported/policy.onnx" "$output"
 }
 case "$mode" in
     train)

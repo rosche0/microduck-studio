@@ -7,6 +7,7 @@ import json
 from math import isclose, hypot
 from pathlib import Path
 
+from models.sources import POLICIES
 from simulation.getup_trial import (
     FALL_HEIGHT_M, FALL_TILT_DEG, FORCE_N, PULSE_S, PUSH_END, PUSH_TICKS, RISE_LIMIT_TICKS, STAND_CONFIRM_TICKS,
     STAND_HEIGHT_M, STAND_TILT_DEG, TARGET_MPS, WALK_TICKS, GetUpTrial,
@@ -43,7 +44,7 @@ def verify_getup(out: Path) -> dict:
     with (out / "trajectory.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(("scene", "case", "sim_s", "trunk_x_m", "trunk_y_m", "trunk_z_m", "tilt_deg",
-                         "body_ground_load_n", "force_since_previous_tick_n"))
+                         "body_ground_load_n", "feet_ground_load_n", "force_since_previous_tick_n"))
         for scene in ("becco", "piano"):
             twin = Twin(scene, bank=bank, home_pose="250mm")
             active = run_trial(twin, FORCE_N)
@@ -68,6 +69,7 @@ def verify_getup(out: Path) -> dict:
                 "unperturbed_control_stays_up": (unpushed.result.fall_at_s is None and unpushed.result.rise_s is None),
             }
             report["scenes"][scene] = {
+                "recovery_policy": active.recovery_policy, "walking_policy": active.twin.gait,
                 "trial": asdict(result), "torque_cut_at_fall": asdict(passive.result),
                 "no_force": asdict(unpushed.result), "matched_trajectory_until_fall_max_delta_m": match_m,
                 "first_fall_sample": asdict(contact) if contact else None,
@@ -78,10 +80,23 @@ def verify_getup(out: Path) -> dict:
             for name, trial in (("active", active), ("torque_cut", passive), ("no_force", unpushed)):
                 for tick, sample in enumerate(trial.samples):
                     writer.writerow((scene, name, tick / CONTROL_HZ, *sample.trunk_m, sample.tilt_deg,
-                                     sample.body_ground_load_n, sample.applied_force_n))
+                                     sample.body_ground_load_n, sample.feet_ground_load_n, sample.applied_force_n))
             print(f"{scene} | minimo {1000 * result.lowest_trunk_m:.1f} mm | rialzata {result.rise_s} s | "
                   f"ripartenza {result.walked_m} m | velocità {result.final_speed_mps} m/s | "
                   f"appoggi alternati {result.alternating_steps_final_s}", flush=True)
+    same_weights = PolicyBank.with_walk_candidate(POLICIES / bank.metadata[bank.walk]["file"])
+    twin = Twin("becco", bank=same_weights, home_pose="250mm")
+    twin.command_mouth(0)
+    handoff = GetUpTrial(twin)
+    policies = {}
+    while handoff.result is None:
+        handoff.step()
+        policies[handoff.phase] = twin.policy
+    report["handoff_with_reference_weights_loaded_as_candidate"] = {
+        "first_walk": policies.get("walk"), "rise": policies.get("rise"), "second_walk": policies.get("resume"),
+        "passed": (not handoff.result.issues and policies.get("walk") == policies.get("resume") == twin.gait
+                   and twin.gait != handoff.recovery_policy and policies.get("rise") == handoff.recovery_policy),
+    }
     (out / "result.json").write_text(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
                                     encoding="utf-8")
     return report
@@ -92,7 +107,8 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=Path("runs/reference/getup"))
     args = parser.parse_args()
     report = verify_getup(args.out)
-    if not all(all(result["checks"].values()) for result in report["scenes"].values()):
+    if not (all(all(result["checks"].values()) for result in report["scenes"].values())
+            and report["handoff_with_reference_weights_loaded_as_candidate"]["passed"]):
         raise SystemExit(f"Prova di rialzata fuori soglia. Misure in {args.out}")
 
 

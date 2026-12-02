@@ -16,7 +16,7 @@ class Footfalls:
         self.events: list[tuple[int, str]] = []
         self.wrench = np.zeros(6)
 
-    def sample(self, model: mj.MjModel, data: mj.MjData, tick: int) -> None:
+    def sample(self, model: mj.MjModel, data: mj.MjData, tick: int) -> float:
         loads = {"left": 0.0, "right": 0.0}
         for contact_id in range(data.ncon):
             contact = data.contact[contact_id]
@@ -32,6 +32,7 @@ class Footfalls:
             if self.airborne[side] >= MIN_SWING_TICKS:
                 self.events.append((tick, side))
             self.airborne[side] = 0
+        return sum(loads.values())
 
 
 def alternating_touchdowns(events: list[tuple[int, str]]) -> int:

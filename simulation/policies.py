@@ -23,7 +23,8 @@ class PolicyBank:
         if declared != (2, 1, OBSERVATIONS, ACTIONS, CONTROL_HZ):
             raise ValueError(f"Contratto policy inatteso: {declared}")
         self.metadata = {entry["file"].removesuffix(".onnx"): entry for entry in manifest["policies"]}
-        self.walk = next(name for name, entry in self.metadata.items() if entry.get("slot") == "walk")
+        self.reference_walk = next(name for name, entry in self.metadata.items() if entry.get("slot") == "walk")
+        self.walk = self.reference_walk
         self.sessions: dict[str, ort.InferenceSession] = {}
 
     def session(self, name: str) -> ort.InferenceSession:

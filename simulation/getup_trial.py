@@ -37,6 +37,7 @@ class GetUpSample:
     trunk_m: tuple[float, float, float]
     tilt_deg: float
     body_ground_load_n: float
+    feet_ground_load_n: float
     applied_force_n: float
 
     @property
@@ -72,6 +73,8 @@ class GetUpTrial:
             raise ValueError("La spinta richiede una forza finita e positiva o nulla.")
         self.twin = twin
         self.force_n = force_n
+        self.recovery_policy = twin.bank.reference_walk
+        twin.bank.session(self.recovery_policy)
         self.direction = np.zeros(3)
         self.forward = np.zeros(2)
         self.footfalls = Footfalls(twin.model)
@@ -80,7 +83,8 @@ class GetUpTrial:
         self.fall_tick: int | None = None
         self.walk_tick: int | None = None
         self.standing_ticks = 0
-        self.samples = [self.read_sample(0.0)]
+        feet_load = self.footfalls.sample(twin.model, twin.data, 0)
+        self.samples = [self.read_sample(0.0, feet_load)]
         self.result: GetUpResult | None = None
 
     @property
@@ -108,7 +112,7 @@ class GetUpTrial:
         yaw = atan2(rotation[3], rotation[0])
         return cos(yaw), sin(yaw)
 
-    def read_sample(self, force_n: float) -> GetUpSample:
+    def read_sample(self, force_n: float, feet_load_n: float) -> GetUpSample:
         twin = self.twin
         load = 0.0
         for index in range(twin.data.ncon):
@@ -121,7 +125,7 @@ class GetUpTrial:
         x, y, z = twin.data.xpos[twin.trunk]
         upright = float(twin.data.xmat[twin.trunk, 8])
         return GetUpSample((float(x), float(y), float(z)), degrees(acos(max(-1.0, min(1.0, upright)))),
-                           float(load), force_n)
+                           float(load), float(feet_load_n), force_n)
 
     def step(self) -> None:
         if self.result is not None:
@@ -140,9 +144,9 @@ class GetUpTrial:
             twin.nudge(tuple(force * self.direction))
         else:
             twin.step()
-        sample = self.read_sample(force)
+        feet_load = self.footfalls.sample(twin.model, twin.data, tick + 1)
+        sample = self.read_sample(force, feet_load)
         self.samples.append(sample)
-        self.footfalls.sample(twin.model, twin.data, self.tick)
         self.check_progress(sample)
 
     def check_progress(self, sample: GetUpSample) -> None:
@@ -160,10 +164,14 @@ class GetUpTrial:
             if self.tick >= PUSH_END + FALL_LIMIT_TICKS:
                 self.finish("caduta a terra non rilevata")
             return
-        self.standing_ticks = self.standing_ticks + 1 if sample.stable else 0
+        if self.twin.policy != self.recovery_policy:
+            self.twin.policy = self.recovery_policy
+        supported = sample.stable and sample.feet_ground_load_n >= MIN_NORMAL_FORCE_N
+        self.standing_ticks = self.standing_ticks + 1 if supported else 0
         if self.standing_ticks == STAND_CONFIRM_TICKS:
             self.walk_tick = self.tick
             self.forward[:] = self.heading()
+            self.twin.policy = self.twin.gait
             self.twin.command((TARGET_MPS, 0.0, 0.0))
         elif self.tick - self.fall_tick >= RISE_LIMIT_TICKS:
             self.finish("rialzata non confermata entro 5 s")
@@ -191,6 +199,7 @@ class GetUpTrial:
             )
             issues.extend(name for name, passed in gates if not passed)
         if issues:
+            self.twin.policy = self.twin.gait
             self.twin.command()
         fall_motion = self.samples[PUSH_AT:self.walk_tick + 1] if self.walk_tick is not None else self.samples[PUSH_AT:]
         self.result = GetUpResult(

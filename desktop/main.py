@@ -588,6 +588,8 @@ class Studio(QMainWindow):
         trial = self.motion_trial
         if trial is not None and trial.result is None:
             subject = "rialzata" if isinstance(trial, GetUpTrial) else "spinta"
+            if isinstance(trial, GetUpTrial):
+                self.twin.policy = self.twin.gait
             self.motion_trial = None
             self.trial_status.setText(f"Prova di {subject} interrotta")
             self.refresh_status()
@@ -642,7 +644,7 @@ class Studio(QMainWindow):
             return "Caduta in corso · rilevamento del contatto con il pavimento"
         if trial.phase == "rise":
             sample = trial.samples[-1]
-            phase = "A terra · rialzata in corso" if sample.fallen else "Rialzata in corso"
+            phase = "A terra · rialzata con VelStand Pollen" if sample.fallen else "Rialzata con VelStand Pollen"
             return f"{phase} · inclinazione {sample.tilt_deg:.1f}°"
         if trial.phase == "resume":
             return "In piedi · ripartenza a 0.25 m/s in verifica"

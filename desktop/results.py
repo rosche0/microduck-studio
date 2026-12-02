@@ -130,7 +130,9 @@ class Results(QWidget):
 
     def show_metrics(self) -> None:
         while self.metrics.count():
-            self.metrics.takeAt(0).widget().deleteLater()
+            panel = self.metrics.takeAt(0).widget()
+            panel.hide()
+            panel.deleteLater()
         report = self.records.get(self.record.currentData())
         self.chart.set_iterations(report["session"] if report is not None else [])
         self.play_button.setEnabled(report is not None)
@@ -143,7 +145,7 @@ class Results(QWidget):
         title = f"{report['baseline']['model']} → {report['model']} · stessa scena, 5 s di prova"
         selection = report.get("selection")
         if selection and "tested_models" in selection:
-            title += f"\nScelto fra {selection['tested_models']} checkpoint e verificato su condizioni indipendenti."
+            title += f"\nScelto fra {selection['tested_models']} checkpoint e testato su condizioni indipendenti."
         self.status.setText(title)
         for i, row in enumerate(report["trials"]):
             target = row["target_mps"]

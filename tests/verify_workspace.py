@@ -96,6 +96,9 @@ def training_trial(app, studio, out: Path) -> dict:
     studio.group_buttons["Risultati"].click()
     assert studio.page == "Risultati" and studio.results.select_report(training.comparison[2])
     assert studio.results.play_button.isEnabled() and studio.results.metrics.count() == 2
+    old_cards = [studio.results.metrics.itemAt(index).widget() for index in range(studio.results.metrics.count())]
+    studio.results.refresh()
+    assert all(card.isHidden() for card in old_cards) and studio.results.metrics.count() == 2
     poll(app, 0.1)
     assert studio.grab().save(str(out / "results.png"))
     studio.results.play_button.click()

@@ -7,7 +7,7 @@ La barra in alto apre **Simula**, **Addestra**, **Risultati** e **Progetto**. La
 | Sezione | Operazioni |
 |---|---|
 | Panoramica | Leggi ambiente, HOME, massa, attuatori, tempo, velocità, stato BAM e contatti della sessione |
-| Gemello digitale e Controllo | Scegli la scena, avanza a passi di 20 ms, guida, aziona il becco e avvia i comportamenti disponibili |
+| Gemello digitale e Controllo | Scegli la scena, avanza a passi di 20 ms, guida, aziona il becco e avvia la prova di spinta laterale |
 | Ambiente | Applica tensione virtuale, calo BAM, ritardo, modello di lettura encoder e attrito delle suole e del piano. L'applicazione ripristina la scena |
 | Meccanica | Ispeziona mesh, parti nascoste, assieme esploso e giunti con una copia dello stato cinematica |
 | Sensori e Telemetria | Guarda RGB, ToF 8×8 e IMU. Esporta la traccia a 50 Hz con comando richiesto e comando della policy |
@@ -21,6 +21,14 @@ La barra in alto apre **Simula**, **Addestra**, **Risultati** e **Progetto**. La
 | Runtime | Avvia il collaudo del runtime virtuale ufficiale su WSL2. Lo script chiude i processi della prova |
 
 Il pannello **Produzione** usa il Python incluso in FreeCAD. Per un'installazione in un percorso personalizzato imposta `MICRODUCK_FREECAD_PYTHON` sul relativo `bin/python.exe`. Gli export riaprono il modello e verificano l'ingombro e i cinque solidi. Le mesh rimangono riferimenti per identificare la futura costruzione.
+
+## Spinta laterale
+
+In **Simula**, scegli **Becco** o **Piano** e premi **Prova spinta laterale** sopra la vista 3D. Il gemello riparte da HOME, si stabilizza per 1,5 s e marcia per 1,5 s con un comando di 0,25 m/s. La freccia arancione indica una forza di 2,2 N applicata al tronco per 0,16 s, orizzontale e perpendicolare alla direzione di marcia. [Forze cartesiane in MuJoCo](https://mujoco.readthedocs.io/en/3.4.0/computation/#user-inputs)
+
+Studio osserva altri 3 s. Per confermare il recupero richiede 0,40 s consecutivi entro 8° di inclinazione, con uno scarto medio di velocità al massimo di 0,045 m/s. L'ultimo secondo deve rispettare le stesse soglie e contenere almeno tre appoggi alternati. Il pannello misura il tempo dalla fine della spinta, il picco di inclinazione e la velocità media nel secondo prima e nel secondo finale. Dopo la prova il comando di marcia prosegue. **Fermo** interrompe la prova e azzera il comando.
+
+`python -m simulation.verify_push` confronta entrambe le scene con il controllo a spinta zero e con un impulso più forte. Salva il rapporto e la traiettoria a 50 Hz in `runs/reference/lateral-push`.
 
 In **Addestra**, scegli il task e premi **Avvia addestramento**. Il riquadro di sinistra mostra insieme quattro ambienti CUDA o segue quello selezionato. Sotto la scena puoi scegliere la ricompensa, l'errore di velocità del task o la durata degli episodi. **Verifica la GPU** esegue tre iterazioni con 32 ambienti e conserva i parametri scelti. **Opzioni e checkpoint** apre i parametri e i file della sessione.
 

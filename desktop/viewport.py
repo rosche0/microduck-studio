@@ -88,10 +88,12 @@ class Viewport(QWidget):
         self.camera.elevation = -16
         self.camera.distance = 0.60
 
-    def render_image(self, data, *, inspection=False) -> QImage:
+    def render_image(self, data, *, inspection=False, push_direction: np.ndarray | None = None) -> QImage:
         self.update_scene(data)
         if inspection and (self.open_shell or self.explosion):
             self._apply_exploded_view(data)
+        if push_direction is not None:
+            self.draw_push_arrow(data, push_direction)
         return image_from_rgb(self.renderer.render())
 
     def update_scene(self, data: mj.MjData) -> None:
@@ -115,9 +117,22 @@ class Viewport(QWidget):
         mj.mjr_readPixels(pixels, None, mj.MjrRect(0, 0, renderer.width, renderer.height), context)
         return [image_from_rgb(pixels[y:y + height, x:x + width][::-1]) for x, y in positions]
 
-    def render(self, data, *, inspection=False) -> None:
-        self.image = self.render_image(data, inspection=inspection)
+    def render(self, data, *, inspection=False, push_direction: np.ndarray | None = None) -> None:
+        self.image = self.render_image(data, inspection=inspection, push_direction=push_direction)
         self.update()
+
+    def draw_push_arrow(self, data: mj.MjData, direction: np.ndarray) -> None:
+        scene = self.renderer.scene
+        if scene.ngeom >= scene.maxgeom:
+            return
+        center = data.xipos[self.twin.trunk]
+        arrow = scene.geoms[scene.ngeom]
+        tip = mj.mjtGeom.mjGEOM_ARROW
+        mj.mjv_initGeom(arrow, tip, np.zeros(3), np.zeros(3), np.eye(3).ravel(),
+                        np.array([1.0, 0.58, 0.13, 1.0], dtype=np.float32))
+        mj.mjv_connector(arrow, tip, 0.008, center - 0.19 * direction, center - 0.035 * direction)
+        arrow.category = mj.mjtCatBit.mjCAT_DECOR
+        scene.ngeom += 1
 
     def _apply_exploded_view(self, data) -> None:
         origin = data.xpos[self.twin.trunk]

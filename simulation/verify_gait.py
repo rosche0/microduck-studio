@@ -10,6 +10,7 @@ import mujoco as mj
 import numpy as np
 import onnxruntime as ort
 
+from simulation.footfalls import MIN_NORMAL_FORCE_N, MIN_SWING_TICKS, Footfalls, alternating_touchdowns
 from simulation.forward_tracking import MAX_POLICY_FORWARD_MPS, MAX_POLICY_LATERAL_MPS, MAX_POLICY_YAW_RAD_S
 from simulation.policies import CONTROL_HZ, PolicyBank
 from simulation.twin import Twin
@@ -18,8 +19,6 @@ from simulation.twin import Twin
 SPEEDS_MPS = (0.15, 0.25)
 BALANCE_S = 1.5
 WALK_S = 5.0
-MIN_NORMAL_FORCE_N = 0.04
-MIN_SWING_TICKS = 3
 VALIDATION_SEEDS = range(12, 24)
 LIMITS = {
     "absolute_speed_error_mps": 0.020,
@@ -40,17 +39,13 @@ def walk(twin: Twin, target_mps: float, balance_s: float = BALANCE_S, *, poses: 
     direction = np.array([cos(yaw), sin(yaw)])
     normal = np.array([-sin(yaw), cos(yaw)])
     start = twin.data.time
-    floor = twin.model.geom("floor").id
-    feet = {twin.model.geom(f"{side}_foot_collision").id: index for index, side in enumerate(("left", "right"))}
+    footfalls = Footfalls(twin.model)
     joints = {}
     if poses is not None:
         for i in range(twin.model.njnt):
             joint = twin.model.joint(i)
             if joint.type[0] == mj.mjtJoint.mjJNT_HINGE:
                 joints[joint.name] = int(joint.qposadr[0])
-    wrench = np.zeros(6)
-    airborne = [0, 0]
-    touchdowns = []
     positions, headings, upright, applied = [], [], [], []
 
     twin.command((target_mps, 0.0, 0.0))
@@ -65,27 +60,12 @@ def walk(twin: Twin, target_mps: float, balance_s: float = BALANCE_S, *, poses: 
         headings.append(state["yaw_rad"])
         upright.append(state["upright"])
         applied.append(state["policy_twist"])
-        load = [0.0, 0.0]
-        for contact_id in range(twin.data.ncon):
-            contact = twin.data.contact[contact_id]
-            geom1, geom2 = contact.geom
-            foot = feet.get(geom2 if geom1 == floor else geom1 if geom2 == floor else -1)
-            if foot is not None and contact.efc_address >= 0:
-                mj.mj_contactForce(twin.model, twin.data, contact_id, wrench)
-                load[foot] += wrench[0]
-        for foot, force in enumerate(load):
-            if force >= MIN_NORMAL_FORCE_N:
-                if airborne[foot] >= MIN_SWING_TICKS:
-                    touchdowns.append((tick, "left" if foot == 0 else "right"))
-                airborne[foot] = 0
-            else:
-                airborne[foot] += 1
+        footfalls.sample(twin.model, twin.data, tick)
 
     elapsed = float(twin.data.time - start)
     travel = np.subtract(positions, origin)
     heading_error = np.rad2deg(np.unwrap([yaw, *headings])[1:] - yaw)
-    alternate = sum(prev_tick != tick and prev != foot
-                    for (prev_tick, prev), (tick, foot) in zip(touchdowns, touchdowns[1:]))
+    touchdowns = footfalls.events
     return {
         "target_mps": target_mps,
         "elapsed_sim_s": elapsed,
@@ -100,7 +80,7 @@ def walk(twin: Twin, target_mps: float, balance_s: float = BALANCE_S, *, poses: 
         "peak_abs_torque_nm": twin.peak_torque,
         "peak_abs_policy_twist": np.max(np.abs(applied), axis=0).tolist(),
         "touchdowns": {side: sum(foot == side for _, foot in touchdowns) for side in ("left", "right")},
-        "alternating_touchdowns": alternate,
+        "alternating_touchdowns": alternating_touchdowns(touchdowns),
         "touchdown_events": [{"t_s": tick / CONTROL_HZ, "foot": foot} for tick, foot in touchdowns],
     }
 

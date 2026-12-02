@@ -2,13 +2,17 @@
 
 import argparse
 import csv
+from dataclasses import asdict
+import json
 from math import degrees
 from pathlib import Path
 import time
 
+import mujoco as mj
 from PySide6.QtWidgets import QApplication
 
 from desktop.main import Studio
+from simulation.push_trial import END, PUSH_TICKS, PushTrial
 from simulation.verify_gait import LIMITS, WALK_S
 
 
@@ -28,6 +32,56 @@ def measure_walk(app, studio) -> float:
     studio.play_button.click()
     end = studio.twin.state()
     return (end["xyz_m"][0] - start["xyz_m"][0]) / (end["time_s"] - start["time_s"])
+
+
+def measure_push(app, studio, out: Path) -> None:
+    assert studio.push_button.isVisible() and studio.push_button.isEnabled()
+    studio.push_button.click()
+    studio.play_button.click()
+    paused_tick = studio.twin.tick_count
+    poll(app, 0.1)
+    assert studio.twin.tick_count == paused_tick and "in pausa" in studio.push_status.text()
+    studio.halt_button.click()
+    assert studio.push_trial is None and "interrotta" in studio.push_status.text()
+    assert studio.push_button.isEnabled() and not studio.twin.data.xfrc_applied.any()
+
+    studio.push_button.click()
+    trial = studio.push_trial
+    deadline = time.perf_counter() + 24
+    arrow_captured = False
+    while trial.result is None:
+        assert time.perf_counter() < deadline and studio.running and studio.push_trial is trial, studio.message.text()
+        poll(app, 0.009)
+        if trial.phase == "push" and not arrow_captured:
+            studio.update_viewport()
+            scene = studio.viewport.renderer.scene
+            arrow_captured = (scene.geoms[scene.ngeom - 1].type == mj.mjtGeom.mjGEOM_ARROW
+                              and studio.grab().save(str(out / "spinta-laterale.png")))
+            if arrow_captured:
+                studio.play_button.click()
+                paused_tick = trial.tick
+                poll(app, 0.15)
+                assert trial.tick == paused_tick and not studio.twin.data.xfrc_applied.any()
+                studio.play_button.click()
+    result = trial.result
+    assert arrow_captured and not result.issues, (arrow_captured, result)
+    assert sum(sample.applied_force_n > 0 for sample in trial.samples) == PUSH_TICKS
+    assert studio.push_button.isEnabled() and studio.running and studio.twin.tick_count >= END
+    assert "Equilibrio recuperato" in studio.push_status.text() and not studio.twin.data.xfrc_applied.any()
+    after_x = studio.twin.data.xpos[studio.twin.trunk, 0]
+    poll(app, 0.35)
+    assert studio.twin.data.xpos[studio.twin.trunk, 0] > after_x + 0.04
+    assert studio.grab().save(str(out / "spinta-recupero.png"))
+    (out / "spinta-misure.json").write_text(json.dumps(asdict(result), indent=2) + "\n", encoding="utf-8")
+    studio.reset()
+    assert studio.push_trial is None and studio.push_status.isHidden()
+    studio.push_trial = PushTrial(studio.twin, force_n=3.0)
+    for _ in range(END):
+        studio.step_once()
+    assert "Prova fuori soglia" in studio.push_status.text(), studio.push_status.text()
+    studio.reset()
+    print(f"Spinta in Simula verificata. {result.impulse_ns:.3f} N·s, "
+          f"recupero {result.recovery_after_pulse_s:.2f} s, marcia finale {result.after_mps:.4f} m/s.")
 
 
 def main() -> None:
@@ -108,9 +162,11 @@ def main() -> None:
         studio.navigate("Gemello digitale")
         studio.scene_box.setCurrentIndex(studio.scene_box.findData("appartamento"))
         assert studio.twin.scene_name == "appartamento"
+        assert not studio.push_button.isEnabled()
         studio.scene_box.setCurrentIndex(studio.scene_box.findData("becco"))
         assert studio.twin.scene_name == "becco"
         assert studio.beak.isVisible()
+        measure_push(app, studio, out)
         studio.skill_selector.setCurrentIndex(studio.skill_selector.findData("alpha_ground_pick"))
         studio.skill_button.click()
         jaw = studio.twin.motor_names.index("mouth")

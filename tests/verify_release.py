@@ -36,7 +36,7 @@ def main() -> None:
         ("models.sources", "--verify"), ("pytest", "-q"),
         ("mechanical.verify_home",), ("simulation.verify",), ("simulation.robustness",),
         ("training.compare_official",), ("simulation.verify_gait",), ("simulation.verify_maneuvers",),
-        ("simulation.verify_pick",),
+        ("simulation.verify_pick",), ("simulation.verify_push",),
         ("ai.verify_assistant", "--fixtures", fixtures, *audio),
         ("tests.verify_desktop",),
         ("tests.verify_assistant_desktop", "--fixtures", fixtures, *audio),

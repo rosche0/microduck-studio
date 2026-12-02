@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 
 from desktop.widgets import button, card, decimal, label
 from manufacturing.bom import SOURCE, estimate, load, money
+from models.paths import CAD, RUNS
 from models.sources import ROOT, SOURCES
 from simulation.upstream import inference
 
@@ -29,13 +30,17 @@ def python_command(*args: str) -> tuple[str, list[str]]:
     return str(console if console.is_file() else executable), list(args)
 
 
-def wsl_command(script: str, *args: str) -> tuple[str, list[str]]:
-    project = ROOT.as_posix()
-    if not ROOT.drive or project[1:3] != ":/":
+def wsl_path(path: Path) -> str:
+    path = path.resolve()
+    project = path.as_posix()
+    if not path.drive or project[1:3] != ":/":
         raise ValueError("Il runtime WSL richiede una cartella Windows su un'unità locale.")
+    return f"/mnt/{project[0].lower()}{project[2:]}"
+
+
+def wsl_command(script: str, *args: str) -> tuple[str, list[str]]:
     distro = os.getenv("MICRODUCK_WSL_DISTRO", "Microduck-Ubuntu")
-    directory = f"/mnt/{project[0].lower()}{project[2:]}"
-    return "wsl.exe", ["-d", distro, "-u", "ducklab", "--cd", directory, "--exec", "bash", script, *args]
+    return "wsl.exe", ["-d", distro, "-u", "ducklab", "--cd", wsl_path(ROOT), "--exec", "bash", script, *args]
 
 
 class Overview(QWidget):
@@ -212,20 +217,22 @@ class Diagnostics(JobPanel):
         super().__init__("Collaudo del gemello")
         self.run_button = button("Esegui collaudo", self.check, primary=True)
         self.actions.addWidget(self.run_button)
-        self.actions.addWidget(button("Apri evidenze", lambda: self.open(ROOT / "runs" / "reference")))
+        self.actions.addWidget(button("Apri evidenze", lambda: self.open(RUNS / "reference")))
         self.actions.addWidget(button("Collaudo di riferimento",
                                       lambda: self.open(ROOT / "documentation" / "collaudo.md")))
         self.status.setText("Verifica fonti, HOME e velocità sulle due marce nominali e 24 prove di robustezza.")
 
     def check(self) -> None:
+        folder = RUNS / "reference"
         self.run([python_command("-m", "models.sources", "--verify"),
-                  python_command("-m", "mechanical.verify_home"), python_command("-m", "simulation.verify_gait")])
+                  python_command("-m", "mechanical.verify_home", "--out", str(folder / "home-position.json")),
+                  python_command("-m", "simulation.verify_gait", "--out", str(folder / "gait-tracking.json"))])
 
 
 class Electronics(JobPanel):
     def __init__(self, reference) -> None:
         super().__init__("HAT D1 · riferimento Pollen")
-        self.report_dir = ROOT / "runs" / "electronics"
+        self.report_dir = RUNS / "electronics"
         self.verify_button = button("Esegui KiCad e SPICE", self.verify_circuits, primary=True)
         self.actions.addWidget(self.verify_button)
         self.actions.addWidget(button("Apri schema SVG", lambda: self.open(self.report_dir / "schema")))
@@ -237,7 +244,7 @@ class Electronics(JobPanel):
 
     def verify_circuits(self) -> None:
         try:
-            self.run([wsl_command("electronics/verify-hat.sh")])
+            self.run([wsl_command("electronics/verify-hat.sh", wsl_path(self.report_dir))])
         except ValueError as exc:
             self.status.setText(str(exc))
 
@@ -271,7 +278,7 @@ class Manufacturing(JobPanel):
         super().__init__("Assiemi FreeCAD e parti di riferimento")
         self.export_button = button("Esporta assiemi HOME", self.choose_destination, primary=True)
         self.actions.addWidget(self.export_button)
-        self.actions.addWidget(button("Apri CAD locale", lambda: self.open(ROOT / "mechanical" / "reference")))
+        self.actions.addWidget(button("Apri CAD locale", lambda: self.open(CAD)))
         self.actions.addWidget(button("Note di produzione",
                                       lambda: self.open(ROOT / "manufacturing" / "README.md")))
         self.parts_checkbox = QCheckBox("Includi le parti STEP e STL validate")
@@ -281,8 +288,8 @@ class Manufacturing(JobPanel):
 
     def choose_destination(self) -> None:
         if not self.busy:
-            result = QFileDialog.getExistingDirectory(self, "Destinazione FreeCAD",
-                                                      str(ROOT / "mechanical" / "reference"))
+            start = CAD if CAD.is_dir() else RUNS.parent
+            result = QFileDialog.getExistingDirectory(self, "Destinazione FreeCAD", str(start))
             if result:
                 self.export(Path(result))
 

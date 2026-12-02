@@ -20,6 +20,7 @@ from desktop.training_view import CheckpointPlayback, TrainingChart, TrainingVie
 from desktop.viewport import close_render_context, image_from_rgb
 from desktop.widgets import DepthGrid, button, card, label
 from desktop.workspace import python_command
+from models.paths import RUNS
 from models.sources import ROOT
 from simulation.upstream import runtime
 from training.progress import TrainingProgress
@@ -306,7 +307,7 @@ class Training(QWidget):
     def export_checkpoint(self, checkpoint: Path, task: str | None = None) -> None:
         task = task or self.tasks.currentData()
         linux_checkpoint = self.linux_checkpoint(checkpoint, task)
-        self.export_path = ROOT / "runs" / "trained" / f"{checkpoint.stem}-{time_ns()}.onnx"
+        self.export_path = RUNS / "trained" / f"{checkpoint.stem}-{time_ns()}.onnx"
         self.export_path.parent.mkdir(parents=True, exist_ok=True)
         linux_output = self.windows_path_in_wsl(self.export_path)
         flags = [linux_checkpoint, linux_output] if task == ISAAC_TASK else [
@@ -338,7 +339,7 @@ class Training(QWidget):
             return
         try:
             engine = "newton" if self.checkpoint_task == ISAAC_TASK else "pollen"
-            folder = ROOT / "runs" / "policy-evaluation" / f"{engine}-{self.last_checkpoint.parent.name}-{time_ns()}"
+            folder = RUNS / "policy-evaluation" / f"{engine}-{self.last_checkpoint.parent.name}-{time_ns()}"
             folder.mkdir(parents=True, exist_ok=True)
             first, final = folder / "primo.onnx", folder / "ultimo.onnx"
             self.comparison = first, final, folder / "result.json"
@@ -368,7 +369,7 @@ class Training(QWidget):
         return f"/mnt/{text[0].lower()}{text[2:]}"
 
     def choose_onnx(self) -> None:
-        folder = ROOT / "runs" / "trained"
+        folder = RUNS / "trained"
         selected, _ = QFileDialog.getOpenFileName(self, "Scegli rete VelStand", str(self.export_path or folder),
                                                   "Policy ONNX (*.onnx)")
         if selected:
@@ -397,7 +398,7 @@ class Training(QWidget):
         environment = []
         if operation == "PPO":
             self.checkpoint_task = task
-            self.stop_file = ROOT / "runs" / "training-ui" / f"stop-{time_ns()}"
+            self.stop_file = RUNS / "training-ui" / f"stop-{time_ns()}"
             environment.append(f"MICRODUCK_STOP_FILE={self.windows_path_in_wsl(self.stop_file)}")
         if task == ISAAC_TASK:
             command = ["bash", "training/isaaclab.sh", mode, "flat"]
@@ -424,7 +425,7 @@ class Training(QWidget):
             return
         self.log.clear()
         self.operation = operation
-        self.job_log = ROOT / "runs" / "training-ui" / f"session-{time_ns()}.log"
+        self.job_log = RUNS / "training-ui" / f"session-{time_ns()}.log"
         self.job_log.parent.mkdir(parents=True, exist_ok=True)
         self.console_decoder = getincrementaldecoder("utf-8")(errors="replace")
         if operation == "PPO":

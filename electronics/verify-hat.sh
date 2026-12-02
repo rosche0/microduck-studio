@@ -3,7 +3,7 @@ set -euo pipefail
 
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 hat="$root/.sources/elec_RPI_Robot_HAT/elec_RPI_Robot_HAT"
-output="$root/runs/electronics"
+output="${1:-$root/runs/electronics}"
 mkdir -p "$output/schema"
 kicad-cli version
 kicad-cli sch export netlist --output "$output/hat-d1.net" "$hat.kicad_sch"

@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from models.sources import ROOT, digest
+from models.paths import RUNS
+from models.sources import digest
 from simulation.policies import PolicyBank
 from simulation.twin import Twin
 from simulation.verify_gait import SPEEDS_MPS, VALIDATION_SEEDS, failures, validation_world, walk
@@ -77,7 +78,7 @@ def main() -> None:
     signature = result["sha256"][:12]
     if args.baseline is not None:
         signature += "-vs-" + result["baseline"]["sha256"][:12]
-    out = args.out or ROOT / "runs" / "policy-evaluation" / signature / "result.json"
+    out = args.out or RUNS / "policy-evaluation" / signature / "result.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     for row in result["trials"]:

@@ -18,9 +18,11 @@ from ai.assistant import AssistDrive
 from desktop.assistant_panel import AssistantPanel
 from desktop.pages import References, Sensors, Training
 from desktop.results import Results
+from desktop.version import VERSION
 from desktop.viewport import Viewport
 from desktop.widgets import Plot, button, card, decimal, label
 from desktop.workspace import Diagnostics, Electronics, Environment, Manufacturing, Overview, PartsPanel, RuntimePanel
+from models.paths import PROFILE
 from models.sources import ROOT, verify
 from simulation.getup_trial import FORCE_N as GETUP_FORCE_N, PULSE_S as GETUP_PULSE_S, GetUpTrial
 from simulation.policies import CONTROL_HZ, PolicyBank
@@ -723,7 +725,7 @@ class Studio(QMainWindow):
         if self.recording is not None:
             self.stop_recording()
             return
-        name, _ = QFileDialog.getSaveFileName(self, "Registra telemetria", str(ROOT / "telemetria.csv"),
+        name, _ = QFileDialog.getSaveFileName(self, "Registra telemetria", str(PROFILE / "telemetria.csv"),
                                             "Fogli CSV (*.csv)")
         if name:
             try:
@@ -862,7 +864,7 @@ def main() -> int:
     options, qt_args = cli.parse_known_args()
     app = QApplication([sys.argv[0], *qt_args])
     app.setApplicationName("Microduck Robotics Studio")
-    app.setApplicationVersion("0.3.0")
+    app.setApplicationVersion(VERSION)
     try:
         verify()
         window = Studio()

@@ -8,7 +8,8 @@ from PySide6.QtWidgets import QComboBox, QFileDialog, QGridLayout, QHBoxLayout, 
 
 from desktop.training_view import METRICS, TrainingChart
 from desktop.widgets import button, card, label
-from models.sources import ROOT, digest
+from models.paths import RUNS
+from models.sources import digest
 
 
 class Results(QWidget):
@@ -17,7 +18,7 @@ class Results(QWidget):
         self.play = play
         self.preview = preview
         self.records: dict[str, dict] = {}
-        self.folder = ROOT / "runs" / "policy-evaluation"
+        self.folder = RUNS / "policy-evaluation"
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         controls = QHBoxLayout()

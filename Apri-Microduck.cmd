@@ -1,12 +1,14 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-if not exist ".venv\Scripts\pythonw.exe" (
-  echo Ambiente locale mancante. Eseguire Installa-Microduck.cmd.
+set "MICRODUCK_PYBIN=.venv\Scripts"
+if exist "build-info.json" set "MICRODUCK_PYBIN=.runtime\python"
+if not exist "%MICRODUCK_PYBIN%\pythonw.exe" (
+  if exist "build-info.json" (echo Eseguire di nuovo il setup di Microduck Studio.) else (echo Eseguire Installa-Microduck.cmd.)
   pause
   exit /b 1
 )
 if exist "runs\startup\prefer-rtx" (
-  ".venv\Scripts\python.exe" -m desktop.gpu_preference >> "runs\startup\gpu-preference.log" 2>&1
+  "%MICRODUCK_PYBIN%\python.exe" -m desktop.gpu_preference >> "runs\startup\gpu-preference.log" 2>&1
 )
-start "" ".venv\Scripts\pythonw.exe" -m desktop.launcher %*
+start "" "%MICRODUCK_PYBIN%\pythonw.exe" -m desktop.launcher %*

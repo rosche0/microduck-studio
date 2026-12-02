@@ -19,13 +19,14 @@ from ai.vision import image_rgb
 from ai.voice import record
 from desktop.viewport import image_from_rgb
 from desktop.widgets import button, card, label
+from models.paths import ASSISTANT_DATA, INSTALLED
 from models.sources import ROOT
 
 
 class AssistantPanel(QWidget):
     def __init__(self, *, capture, seated, drive, stop, parent=None) -> None:
         super().__init__(parent)
-        location = Path(os.environ.get("MICRODUCK_ASSISTANT_DATA", ROOT / ".runtime" / "assistant"))
+        location = Path(os.environ.get("MICRODUCK_ASSISTANT_DATA", ASSISTANT_DATA))
         self.engine = Assistant(location)
         self.capture, self.seated, self.drive, self.stop = capture, seated, drive, stop
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="microduck-ai")
@@ -58,7 +59,8 @@ class AssistantPanel(QWidget):
         self.status = label("", "muted")
         self.status.setWordWrap(True)
         bar.addWidget(self.status, 1)
-        bar.addWidget(button("Installa modelli", self.install_models))
+        self.install_button = button("Installa modelli", self.install_models)
+        bar.addWidget(self.install_button)
         layout.addLayout(bar)
         split = QHBoxLayout()
         chat, chat_layout = card("Comandi e trascrizioni")
@@ -132,7 +134,14 @@ class AssistantPanel(QWidget):
 
     def refresh_models(self) -> None:
         self.ready_models = available()
-        self.status.setText("Modelli locali disponibili" if self.ready_models else "Installa i modelli locali per voce e visione.")
+        if self.ready_models:
+            message = "Voce e visione locali disponibili"
+        elif INSTALLED:
+            message = "Ripeti il setup per ripristinare i modelli di voce e visione."
+        else:
+            message = "Installa i modelli locali per voce e visione."
+        self.install_button.setVisible(not self.ready_models and not INSTALLED)
+        self.status.setText(message)
         self.refresh_buttons()
 
     def refresh_buttons(self) -> None:

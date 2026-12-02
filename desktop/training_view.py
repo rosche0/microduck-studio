@@ -173,10 +173,11 @@ class CheckpointPlayback(QDialog):
             poses = trial["poses"]
             if not poses["baseline"] or len(poses["baseline"]) != len(poses["candidate"]):
                 raise ValueError("Il rapporto contiene traiettorie incomplete.")
-        self.setWindowTitle("Primo e ultimo checkpoint · stessa prova MuJoCo")
+        self.setWindowTitle("Confronto fra checkpoint · stessa prova MuJoCo")
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.resize(1050, 480)
         self.trials = trials
+        self.model_names = {"baseline": report["baseline"]["model"], "candidate": report["model"]}
         self.views = {key: TrainingView("becco") for key in ("baseline", "candidate")}
         layout = QVBoxLayout(self)
         controls = QHBoxLayout()
@@ -226,7 +227,7 @@ class CheckpointPlayback(QDialog):
             for key, view in self.views.items():
                 values = trial[key]
                 frame = trial["poses"][key][self.index]
-                which = "Primo checkpoint" if key == "baseline" else "Ultimo checkpoint"
+                which = self.model_names[key]
                 speed = values["forward_speed_mps"]
                 error = abs(speed - trial["target_mps"])
                 tilt = degrees(acos(max(-1.0, min(1.0, values["minimum_upright"]))))

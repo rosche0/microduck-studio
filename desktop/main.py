@@ -189,7 +189,8 @@ class Studio(QMainWindow):
         self.stack.addWidget(self.parts)
         self.runtime_panel = RuntimePanel()
         self.stack.addWidget(self.runtime_panel)
-        self.results = Results(self.training.open_comparison, lambda: self.navigate("Addestramento"))
+        self.results = Results(self.training.open_comparison, lambda: self.navigate("Addestramento"),
+                               self.use_training_policy)
         self.stack.addWidget(self.results)
         return shell
 
@@ -419,7 +420,7 @@ class Studio(QMainWindow):
         else:
             self.environment.status.setText("Parametri applicati. Scena ripristinata.")
 
-    def use_training_policy(self, path: Path | None) -> None:
+    def use_training_policy(self, path: Path | None) -> bool:
         previous = self.bank
         try:
             self.bank = PolicyBank.with_walk_candidate(path) if path is not None else self.reference_bank
@@ -427,12 +428,13 @@ class Studio(QMainWindow):
         except (RuntimeError, ValueError, OSError) as exc:
             self.bank = previous
             self.training.status.setText(str(exc))
-            return
+            return False
         with QSignalBlocker(self.scene_box):
             self.scene_box.setCurrentIndex(self.scene_box.findData("becco"))
         self.navigate("Controllo")
         if path is not None:
             self.show_message(f"Rete di prova in simulazione · {path.name}")
+        return True
 
     def change_scene(self) -> None:
         try:

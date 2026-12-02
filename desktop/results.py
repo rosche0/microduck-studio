@@ -8,13 +8,14 @@ from PySide6.QtWidgets import QComboBox, QFileDialog, QGridLayout, QHBoxLayout, 
 
 from desktop.training_view import METRICS, TrainingChart
 from desktop.widgets import button, card, label
-from models.sources import ROOT
+from models.sources import ROOT, digest
 
 
 class Results(QWidget):
-    def __init__(self, play, start_training) -> None:
+    def __init__(self, play, start_training, preview) -> None:
         super().__init__()
         self.play = play
+        self.preview = preview
         self.records: dict[str, dict] = {}
         self.folder = ROOT / "runs" / "policy-evaluation"
         layout = QVBoxLayout(self)
@@ -26,6 +27,8 @@ class Results(QWidget):
         controls.addWidget(self.record, 1)
         self.play_button = button("Riproduci le due prove", self.play_selected, primary=True)
         controls.addWidget(self.play_button)
+        self.preview_button = button("Prova in Simula", self.preview_selected)
+        controls.addWidget(self.preview_button)
         controls.addWidget(button("Apri report", self.choose_report))
         layout.addLayout(controls)
         self.status = label("", "muted")
@@ -103,12 +106,36 @@ class Results(QWidget):
         if path and not self.play(Path(path)):
             self.status.setText("Il rapporto selezionato non è riproducibile.")
 
+    def local_model(self) -> Path | None:
+        identity = self.record.currentData()
+        if identity:
+            report = self.records[identity]
+            name = Path(report["model"])
+            if name.name == report["model"] and name.suffix.casefold() == ".onnx" and report.get("sha256"):
+                return Path(identity).with_name(name.name)
+        return None
+
+    def preview_selected(self) -> None:
+        path = self.local_model()
+        if path is None:
+            return
+        expected = self.records[self.record.currentData()]["sha256"]
+        try:
+            if digest(path.read_bytes()) != expected:
+                raise ValueError(f"{path.name} è diverso dal modello misurato nel report.")
+            if not self.preview(path):
+                raise ValueError(f"Impossibile caricare {path.name} nel gemello.")
+        except (OSError, ValueError) as exc:
+            self.status.setText(str(exc))
+
     def show_metrics(self) -> None:
         while self.metrics.count():
             self.metrics.takeAt(0).widget().deleteLater()
         report = self.records.get(self.record.currentData())
         self.chart.set_iterations(report["session"] if report is not None else [])
         self.play_button.setEnabled(report is not None)
+        model = self.local_model()
+        self.preview_button.setVisible(model is not None and model.is_file())
         self.train_button.setVisible(report is None)
         if report is None:
             self.status.setText("Le prove del primo e dell’ultimo checkpoint appariranno qui dopo la valutazione.")

@@ -101,6 +101,19 @@ def training_trial(app, studio, out: Path) -> dict:
     studio.results.play_button.click()
     await_replay(app, training.comparison_popup)
     training.comparison_popup.close()
+    model = training.comparison[1]
+    weights = model.read_bytes()
+    try:
+        model.write_bytes(weights + b"\x00")
+        studio.results.preview_button.click()
+        assert studio.page == "Risultati" and "diverso dal modello misurato" in studio.results.status.text()
+    finally:
+        model.write_bytes(weights)
+    studio.results.preview_button.click()
+    assert studio.page == "Controllo" and studio.twin.gait == LOCAL_WALK
+    studio.step_button.click()
+    assert studio.twin.state()["policy"] == LOCAL_WALK
+    assert studio.use_training_policy(None) and studio.twin.gait == studio.reference_bank.walk
     studio.group_buttons["Addestra"].click()
     assert studio.page == "Addestramento"
     (out / "ppo-live.json").write_text(json.dumps(live, indent=2) + "\n", encoding="utf-8")

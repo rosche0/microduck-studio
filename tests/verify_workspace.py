@@ -24,6 +24,14 @@ def await_job(app, panel, limit: float = 65) -> None:
     assert panel.result == 0 and not panel.busy, panel.log.toPlainText()
 
 
+def await_replay(app, replay) -> None:
+    deadline = perf_counter() + 8
+    while min(view.frames_shown for view in replay.views.values()) < 3 and perf_counter() < deadline:
+        poll(app, 0.1)
+    assert replay.isVisible() and all(view.frames_shown >= 3 and not view.viewport.image.isNull()
+                                     for view in replay.views.values())
+
+
 def training_trial(app, studio, out: Path) -> dict:
     training = studio.training
     before = {path for path in training.runs().rglob("model_2.pt")}
@@ -62,9 +70,8 @@ def training_trial(app, studio, out: Path) -> dict:
     assert training.status.text() == "Confronto checkpoint completato", comparison_log
     comparison = json.loads(training.comparison[2].read_text(encoding="utf-8"))
     assert comparison["sha256"] != comparison["baseline"]["sha256"]
-    poll(app, 0.4)
     replay = training.comparison_popup
-    assert all(view.frames_shown >= 3 and not view.viewport.image.isNull() for view in replay.views.values())
+    await_replay(app, replay)
     assert replay.grab().save(str(out / "training-comparison.png"))
     replay.pause_button.click()
     paused_at = replay.index
@@ -76,10 +83,10 @@ def training_trial(app, studio, out: Path) -> dict:
     studio.group_buttons["Risultati"].click()
     assert studio.page == "Risultati" and studio.results.select_report(training.comparison[2])
     assert studio.results.play_button.isEnabled() and studio.results.metrics.count() == 2
+    poll(app, 0.1)
     assert studio.grab().save(str(out / "results.png"))
     studio.results.play_button.click()
-    poll(app, 0.3)
-    assert training.comparison_popup.isVisible()
+    await_replay(app, training.comparison_popup)
     training.comparison_popup.close()
     studio.group_buttons["Addestra"].click()
     assert studio.page == "Addestramento"

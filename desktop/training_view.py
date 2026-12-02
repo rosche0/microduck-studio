@@ -95,12 +95,13 @@ class CheckpointPlayback(QDialog):
         self.setWindowTitle("Primo e ultimo checkpoint · stessa prova MuJoCo")
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.resize(1050, 480)
+        self.trials = trials
         self.views = {key: TrainingView("becco") for key in ("baseline", "candidate")}
         layout = QVBoxLayout(self)
         controls = QHBoxLayout()
         self.condition = QComboBox()
         for trial in trials:
-            self.condition.addItem(f"Avanti richiesto {trial['target_mps']:.2f} m/s", trial)
+            self.condition.addItem(f"Avanti richiesto {trial['target_mps']:.2f} m/s")
         controls.addWidget(self.condition)
         self.pause_button = button("Pausa", self.toggle_pause)
         controls.addWidget(self.pause_button)
@@ -137,7 +138,7 @@ class CheckpointPlayback(QDialog):
             view.reset()
 
     def advance(self) -> None:
-        trial = self.condition.currentData()
+        trial = self.trials[self.condition.currentIndex()]
         if self.index >= len(trial["poses"]["candidate"]):
             self.rewind()
         try:

@@ -22,6 +22,7 @@ from desktop.viewport import Viewport
 from desktop.widgets import Plot, button, card, decimal, label
 from desktop.workspace import Diagnostics, Electronics, Environment, Manufacturing, Overview, PartsPanel, RuntimePanel
 from models.sources import ROOT, verify
+from simulation.getup_trial import FORCE_N as GETUP_FORCE_N, PULSE_S as GETUP_PULSE_S, GetUpTrial
 from simulation.policies import CONTROL_HZ, PolicyBank
 from simulation.push_trial import FORCE_N, PULSE_S, TARGET_MPS, PushTrial
 from simulation.twin import HOME_250_SCENES, SCENE_FILES, SHELL_COLORS, Twin
@@ -89,7 +90,7 @@ class Studio(QMainWindow):
         self.prev_overview = 0.0
         self.accumulated = 0.0
         self.last = perf_counter()
-        self.push_trial: PushTrial | None = None
+        self.motion_trial: PushTrial | GetUpTrial | None = None
         self.viewport = Viewport()
         self.setCentralWidget(self.layout_shell())
         self.environment_parameters = self.environment.values()
@@ -204,9 +205,12 @@ class Studio(QMainWindow):
         stage, stage_layout = card("")
         top = QHBoxLayout()
         top.addWidget(label("Vista 3D", "section"), 1)
-        self.push_button = button("Prova spinta laterale", self.start_push_trial)
+        self.push_button = button("Prova spinta laterale", lambda: self.start_trial(PushTrial))
         self.push_button.setToolTip("Da HOME il gemello cammina e riceve una spinta. Disponibile in Piano e Becco.")
         top.addWidget(self.push_button)
+        self.getup_button = button("Prova rialzata", lambda: self.start_trial(GetUpTrial))
+        self.getup_button.setToolTip("Il gemello cade durante la marcia e prova a rialzarsi. Disponibile in Piano e Becco.")
+        top.addWidget(self.getup_button)
         top.addWidget(button("Centra camera", lambda: self.viewport.recenter()))
         stage_layout.addLayout(top)
         stage_layout.addWidget(self.viewport, 1)
@@ -214,10 +218,10 @@ class Studio(QMainWindow):
         stage_layout.addWidget(hint)
         self.live = label("", "metric")
         stage_layout.addWidget(self.live)
-        self.push_status = label("", "metric")
-        self.push_status.setWordWrap(True)
-        self.push_status.hide()
-        stage_layout.addWidget(self.push_status)
+        self.trial_status = label("", "metric")
+        self.trial_status.setWordWrap(True)
+        self.trial_status.hide()
+        stage_layout.addWidget(self.trial_status)
         layout.addWidget(stage, 1)
         self.inspector = QStackedWidget()
         self.inspector.setFixedWidth(312)
@@ -355,9 +359,10 @@ class Studio(QMainWindow):
         selected = "Gemello digitale" if page == "Controllo" else page
         group = PAGE_GROUP[selected]
         self.status.setVisible(group == "Simula")
-        show_push = page in {"Gemello digitale", "Controllo"}
-        self.push_button.setVisible(show_push)
-        self.push_status.setVisible(show_push and bool(self.push_status.text()))
+        show_trial = page in {"Gemello digitale", "Controllo"}
+        self.push_button.setVisible(show_trial)
+        self.getup_button.setVisible(show_trial)
+        self.trial_status.setVisible(show_trial and bool(self.trial_status.text()))
         self.section_bar.setVisible(len(NAVIGATION[group]) > 1)
         for title, tab in self.group_buttons.items():
             tab.setChecked(title == group)
@@ -366,7 +371,7 @@ class Studio(QMainWindow):
             tab.setChecked(title == selected)
         if page == "Meccanica":
             self.running = False
-            self.cancel_push_trial()
+            self.cancel_trial()
             self.assistant.disarm()
             self.assist_drive.stop()
             self.new_preview()
@@ -471,9 +476,9 @@ class Studio(QMainWindow):
 
     def reset(self) -> None:
         self.running = False
-        self.push_trial = None
-        self.push_status.clear()
-        self.push_status.hide()
+        self.motion_trial = None
+        self.trial_status.clear()
+        self.trial_status.hide()
         self.assistant.disarm()
         self.twin.reset()
         self.accumulated = 0.0
@@ -510,14 +515,14 @@ class Studio(QMainWindow):
         mj.mj_forward(self.twin.model, self.preview)
 
     def update_command(self, _value=None) -> None:
-        self.cancel_push_trial()
+        self.cancel_trial()
         if self.assist_drive.request is not None:
             self.assist_drive.stop()
         self.twin.command(tuple(axis.value() for axis in self.axes),
                           (0, 0, radians(self.head_yaw.value()), 0))
 
     def update_mouth(self, _value=None) -> None:
-        self.cancel_push_trial()
+        self.cancel_trial()
         if self.twin.mouth_slot is not None:
             self.twin.command_mouth(self.beak.value() / 100)
 
@@ -567,24 +572,43 @@ class Studio(QMainWindow):
         if self.twin.torque and not self.running:
             self.toggle_run()
 
-    def start_push_trial(self) -> None:
-        if self.twin.scene_name not in HOME_250_SCENES or not self.twin.torque:
+    def start_trial(self, trial_type: type[PushTrial] | type[GetUpTrial]) -> None:
+        if not self.trials_available():
             return
         self.reset()
-        self.push_trial = PushTrial(self.twin)
+        self.motion_trial = trial_type(self.twin)
         self.viewport.recenter()
         self.toggle_run()
 
-    def cancel_push_trial(self) -> None:
-        if self.push_trial is not None and self.push_trial.result is None:
-            self.push_trial = None
-            self.push_status.setText("Prova di spinta interrotta")
+    def trials_available(self) -> bool:
+        return (self.twin.torque and self.twin.scene_name in HOME_250_SCENES
+                and (self.motion_trial is None or self.motion_trial.result is not None))
+
+    def cancel_trial(self) -> None:
+        trial = self.motion_trial
+        if trial is not None and trial.result is None:
+            subject = "rialzata" if isinstance(trial, GetUpTrial) else "spinta"
+            self.motion_trial = None
+            self.trial_status.setText(f"Prova di {subject} interrotta")
             self.refresh_status()
 
-    def refresh_push_status(self) -> None:
-        trial = self.push_trial
+    def refresh_trial_status(self) -> None:
+        trial = self.motion_trial
         if trial is None:
             return
+        if trial.result is None and not self.running:
+            subject = "rialzata" if isinstance(trial, GetUpTrial) else "spinta"
+            message = f"Prova di {subject} in pausa"
+        elif isinstance(trial, GetUpTrial):
+            message = self.getup_message(trial)
+        else:
+            message = self.push_message(trial)
+        if self.trial_status.text() != message:
+            self.trial_status.setText(message)
+        self.trial_status.setVisible(self.page in {"Gemello digitale", "Controllo"})
+
+    @staticmethod
+    def push_message(trial: PushTrial) -> str:
         if trial.result is not None:
             result = trial.result
             if result.issues:
@@ -593,20 +617,38 @@ class Studio(QMainWindow):
                 status = f"Equilibrio recuperato in {result.recovery_after_pulse_s:.2f} s"
             detail = (f"Marcia {result.before_mps:.3f} → {result.after_mps:.3f} m/s · "
                       f"picco {result.peak_tilt_deg:.1f}° · {result.alternating_steps_after} appoggi alternati")
-            message = f"{status}\n{detail}"
-        elif not self.running:
-            message = "Prova di spinta in pausa"
-        elif trial.phase == "push":
-            message = f"Spinta laterale verso sinistra · {FORCE_N:.1f} N per {PULSE_S:.2f} s"
-        elif trial.phase == "recovery":
-            message = f"Recupero in osservazione · inclinazione {trial.samples[-1].tilt_deg:.1f}°"
-        elif trial.phase == "walk":
-            message = f"Marcia verso la spinta · comando {TARGET_MPS:.2f} m/s"
-        else:
-            message = "Stabilizzazione dalla posa HOME"
-        if self.push_status.text() != message:
-            self.push_status.setText(message)
-        self.push_status.setVisible(self.page in {"Gemello digitale", "Controllo"})
+            return f"{status}\n{detail}"
+        if trial.phase == "push":
+            return f"Spinta laterale verso sinistra · {FORCE_N:.1f} N per {PULSE_S:.2f} s"
+        if trial.phase == "recovery":
+            return f"Recupero in osservazione · inclinazione {trial.samples[-1].tilt_deg:.1f}°"
+        if trial.phase == "walk":
+            return f"Marcia verso la spinta · comando {TARGET_MPS:.2f} m/s"
+        return "Stabilizzazione dalla posa HOME"
+
+    @staticmethod
+    def getup_message(trial: GetUpTrial) -> str:
+        result = trial.result
+        if result is not None:
+            if result.issues:
+                status = "Prova di rialzata fuori soglia · " + ", ".join(result.issues)
+                return f"{status}\nPicco di inclinazione {result.peak_tilt_deg:.1f}°"
+            return (f"Si è rialzato in {result.rise_s:.2f} s dal contatto a terra\n"
+                    f"Ripartenza {result.walked_m:.2f} m · {result.final_speed_mps:.3f} m/s · "
+                    f"{result.alternating_steps_final_s} appoggi alternati")
+        if trial.phase == "push":
+            return f"Spinta per la caduta · {GETUP_FORCE_N:.1f} N per {GETUP_PULSE_S:.2f} s"
+        if trial.phase == "fall":
+            return "Caduta in corso · rilevamento del contatto con il pavimento"
+        if trial.phase == "rise":
+            sample = trial.samples[-1]
+            phase = "A terra · rialzata in corso" if sample.fallen else "Rialzata in corso"
+            return f"{phase} · inclinazione {sample.tilt_deg:.1f}°"
+        if trial.phase == "resume":
+            return "In piedi · ripartenza a 0.25 m/s in verifica"
+        if trial.phase == "walk":
+            return "Marcia prima della caduta"
+        return "Stabilizzazione dalla posa HOME"
 
     def run_skill(self) -> None:
         try:
@@ -646,15 +688,14 @@ class Studio(QMainWindow):
             self.on_error(exc)
 
     def simulate_step(self) -> None:
-        trial = self.push_trial
+        trial = self.motion_trial
         if trial is not None and trial.result is None:
             previous_phase = trial.phase
             trial.step()
             if trial.phase != previous_phase:
                 self.prev_view_status = 0.0
-                if trial.phase == "walk":
-                    with QSignalBlocker(self.axes[0]):
-                        self.axes[0].setValue(TARGET_MPS)
+                with QSignalBlocker(self.axes[0]):
+                    self.axes[0].setValue(float(self.twin.twist[0]))
                 self.refresh_status()
         else:
             self.assist_drive.tick()
@@ -716,15 +757,16 @@ class Studio(QMainWindow):
         self.step_button.setEnabled(not self.running)
         self.walk_button.setEnabled(self.twin.torque)
         self.skill_button.setEnabled(self.twin.torque)
-        self.push_button.setEnabled(self.twin.torque and self.twin.scene_name in HOME_250_SCENES
-                                    and (self.push_trial is None or self.push_trial.result is not None))
-        self.refresh_push_status()
+        available = self.trials_available()
+        self.push_button.setEnabled(available)
+        self.getup_button.setEnabled(available)
+        self.refresh_trial_status()
         if self.page == "Panoramica":
             self.overview.refresh(SCENE_LABELS[self.twin.scene_name], self.twin, self.home_measures, self.running)
 
     def on_error(self, error) -> None:
         self.running = False
-        self.cancel_push_trial()
+        self.cancel_trial()
         self.assistant.disarm()
         self.stop_recording()
         self.show_message(error)
@@ -766,12 +808,12 @@ class Studio(QMainWindow):
             view = self.preview if inspection else self.twin.data
             if self.running and not inspection:
                 view = self.viewport.between_steps(view, self.accumulated / STEP_SECONDS)
-            trial = self.push_trial
+            trial = self.motion_trial
             direction = trial.direction if trial is not None and trial.phase == "push" and self.running else None
             self.viewport.render(view, inspection=inspection, push_direction=direction)
             if clock - self.prev_view_status >= 0.1:
                 self.prev_view_status = clock
-                self.refresh_push_status()
+                self.refresh_trial_status()
                 if inspection:
                     self.live.setText("Posa di ispezione · modifiche isolate dalla dinamica")
                 else:

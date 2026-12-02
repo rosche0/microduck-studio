@@ -1,6 +1,5 @@
 """Publish the first actual environment's pose while the pinned mjlab trainer runs."""
 
-import json
 import sys
 from time import monotonic
 
@@ -8,7 +7,7 @@ from mjlab.envs import ManagerBasedRlEnv
 from mjlab.scripts import train
 import torch
 
-from training.progress import FRAME_PREFIX
+from training.progress import pose_packet
 
 
 class LiveTrainingEnv(ManagerBasedRlEnv):
@@ -22,13 +21,12 @@ class LiveTrainingEnv(ManagerBasedRlEnv):
             self.next_frame = now + 0.10
             try:
                 robot = self.scene["robot"]
-                root = robot.data.root_link_pose_w[0]
-                position = root[:3] - self.scene.env_origins[0]
-                angles = robot.data.joint_pos[0]
-                pose = torch.cat((position, root[3:], angles)).detach().cpu().tolist()
-                frame = {"step": self.common_step_counter, "environments": self.num_envs,
-                         "root": pose[:7], "joints": dict(zip(robot.joint_names, pose[7:], strict=True))}
-                print(FRAME_PREFIX + json.dumps(frame, separators=(",", ":"), allow_nan=False), flush=True)
+                count = min(4, self.num_envs)
+                root = robot.data.root_link_pose_w[:count]
+                position = root[:, :3] - self.scene.env_origins[:count]
+                angles = robot.data.joint_pos[:count]
+                poses = torch.cat((position, root[:, 3:], angles), dim=1).detach().cpu().tolist()
+                print(pose_packet(self.common_step_counter, self.num_envs, robot.joint_names, poses), flush=True)
             except (RuntimeError, KeyError, ValueError) as exc:
                 self.stream_enabled = False
                 print(f"[Studio] Flusso pose interrotto: {exc}", flush=True)

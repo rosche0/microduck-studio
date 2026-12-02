@@ -169,7 +169,7 @@ class Studio(QMainWindow):
         self.sensors = Sensors()
         self.stack.addWidget(self.sensors)
         self.stack.addWidget(self.telemetry_page())
-        self.training = Training(self.use_training_policy, lambda: self.navigate("Risultati"))
+        self.training = Training(self.use_training_policy, self.show_training_results)
         self.stack.addWidget(self.training)
         self.references = References()
         self.electronics = Electronics(self.references)
@@ -330,6 +330,11 @@ class Studio(QMainWindow):
     def show_message(self, issue=None) -> None:
         self.message.setText(str(issue) if issue else "")
         self.message.setVisible(issue is not None)
+
+    def show_training_results(self, path: Path | None = None) -> None:
+        self.navigate("Risultati")
+        if path is not None:
+            self.results.select_report(path)
 
     def navigate(self, page: str) -> None:
         self.page = page

@@ -52,10 +52,14 @@ def training_trial(app, studio, out: Path) -> dict:
     assert training.status.text() == "Verifica GPU completata", log
     live = {"gpu": training.progress.gpu, "frames_received": training.progress.frames_received,
             "frames_rendered": training.live_view.frames_shown,
+            "grid_frames_rendered": training.live_view.grid_frames_shown,
             "first_world_last_step": training.live_view.last_step,
             "max_joint_delta_rad": training.live_view.max_joint_delta,
             "iterations": list(training.progress.iterations.values())}
     assert live_picture and live["frames_rendered"] >= 3 and live["max_joint_delta_rad"] > 0.01, live
+    assert live["grid_frames_rendered"] >= 3 and all(not tile.image.isNull() for tile in training.live_view.tiles)
+    samples = training.progress.frame["samples"]
+    assert len({tuple(sample["joints"].values()) for sample in samples}) == 4
     assert "RTX 4050" in live["gpu"] and len(live["iterations"]) == 3 and live["iterations"][-1]["steps"] == 768
     assert training.live_view.twin.tick_count == 0
     generated = set(training.runs().rglob("model_2.pt")) - before
@@ -143,6 +147,7 @@ def warm_start_trial(app, studio, out: Path) -> dict:
     studio.navigate("Addestramento")
     training = studio.training
     training.iterations.setValue(10)
+    training.auto_compare.setChecked(False)
     assert training.pollen_start.isEnabled() and training.pollen_start.isChecked()
     training.start_button.click()
     deadline = perf_counter() + 150
@@ -168,29 +173,31 @@ def isaaclab_trial(app, studio, out: Path) -> dict:
     training.envs.setValue(16)
     training.iterations.setValue(3)
     assert training.pollen_start.isEnabled() and training.pollen_start.isChecked()
+    training.auto_compare.setChecked(True)
     training.start_button.click()
-    deadline = perf_counter() + 300
+    deadline = perf_counter() + 450
     captured = False
+    frames_in_grid = 0
     while not training.start_button.isEnabled() and perf_counter() < deadline:
         poll(app, 0.12)
-        if not captured and training.live_view.frames_shown >= 3 and training.environment_choice.count() == 4:
-            training.environment_choice.setCurrentIndex(2)
+        frames_in_grid = max(frames_in_grid, training.live_view.grid_frames_shown)
+        if not captured and training.operation == "PPO" and frames_in_grid >= 3:
+            assert all(not tile.image.isNull() for tile in training.live_view.tiles)
+            captured = studio.grab().save(str(out / "isaaclab-grid-live.png"))
+            training.environment_choice.setCurrentIndex(training.environment_choice.findData(2))
             assert training.live_view.last_environment == 3
-            captured = studio.grab().save(str(out / "isaaclab-live.png"))
+            assert studio.grab().save(str(out / "isaaclab-live.png"))
+            training.environment_choice.setCurrentIndex(0)
     log = training.log.toPlainText()
     (out / "isaaclab-training.log").write_text(log, encoding="utf-8")
-    assert training.status.text() == "Addestramento completato", log
+    assert training.status.text() == "Valutazione salvata" and studio.page == "Risultati", log
     iterations = list(training.progress.iterations.values())
     assert captured and "RTX 4050" in training.progress.gpu and training.progress.frames_received >= 3
     assert len(iterations) == 3 and iterations[-1]["steps"] == 16 * 24 * 3
     assert training.first_checkpoint.name == "reference.pt" and training.last_checkpoint.name == "model_3752.pt"
     assert digest(training.first_checkpoint.read_bytes()) == "702c01bd02aeda1d7869390342e00298193e7071d475f3776e0a6eedfc5c8209"
-    assert training.compare_button.isEnabled()
-    training.compare_button.click()
-    deadline = perf_counter() + 300
-    while not training.start_button.isEnabled() and perf_counter() < deadline:
-        poll(app, 0.12)
-    assert training.status.text() == "Confronto checkpoint completato", training.log.toPlainText()
+    assert studio.results.record.currentData() == str(training.comparison[2].resolve())
+    studio.results.play_button.click()
     replay = training.comparison_popup
     await_replay(app, replay)
     assert replay.grab().save(str(out / "isaaclab-comparison.png"))
@@ -198,7 +205,7 @@ def isaaclab_trial(app, studio, out: Path) -> dict:
     comparison = json.loads(training.comparison[2].read_text(encoding="utf-8"))
     assert comparison["sha256"] != comparison["baseline"]["sha256"]
     return {"gpu": training.progress.gpu, "iterations": iterations, "frames": training.progress.frames_received,
-            "viewable_environments": training.environment_choice.count(),
+            "viewable_environments": training.environment_choice.count() - 1, "grid_frames": frames_in_grid,
             "initial_checkpoint": training.first_checkpoint.name, "exported_checkpoint": training.last_checkpoint.name,
             "comparison": [{k: v for k, v in row.items() if k != "poses"} for row in comparison["trials"]]}
 

@@ -5,7 +5,7 @@ from math import acos, degrees
 import mujoco as mj
 import numpy as np
 from PySide6.QtCore import QTimer, Qt
-from PySide6.QtWidgets import QComboBox, QDialog, QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QDialog, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 
 from desktop.viewport import Viewport
 from desktop.widgets import button, label
@@ -14,9 +14,9 @@ from simulation.twin import Twin
 
 
 class TrainingView(QWidget):
-    def __init__(self, scene: str = "piano") -> None:
+    def __init__(self, scene: str = "piano", *, parallel: bool = False) -> None:
         super().__init__()
-        self.viewport = Viewport()
+        self.viewport = Viewport(width=720, height=480) if parallel else Viewport()
         self.viewport.setMinimumSize(320, 260)
         self.caption = label("In attesa della prima posa del simulatore.", "muted")
         self.caption.setWordWrap(True)
@@ -26,15 +26,36 @@ class TrainingView(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.caption)
         layout.addWidget(self.viewport, 1)
+        self.tiles = []
+        self.grid = QWidget(self)
+        if parallel:
+            mosaic = QGridLayout(self.grid)
+            mosaic.setContentsMargins(0, 0, 0, 0)
+            mosaic.setSpacing(6)
+            for index in range(4):
+                tile = Viewport()
+                tile.setMinimumSize(140, 90)
+                tile.setEnabled(False)
+                panel = QVBoxLayout()
+                panel.setSpacing(3)
+                panel.addWidget(label(f"Ambiente {index + 1}", "muted"))
+                panel.addWidget(tile, 1)
+                mosaic.addLayout(panel, index // 2, index % 2)
+                mosaic.setRowStretch(index // 2, 1)
+                mosaic.setColumnStretch(index % 2, 1)
+                self.tiles.append(tile)
+            layout.addWidget(self.grid, 1)
         self.reset()
 
     def reset(self) -> None:
         self.last_step = 0
         self.last_environment = 1
+        self.grid_frames_shown = 0
         self.frames_shown = 0
         self.first_angles = None
         self.max_joint_delta = 0.0
         self.viewport.setVisible(False)
+        self.grid.hide()
         self.viewport.setEnabled(True)
         self.caption.setText("In attesa della prima posa del simulatore.")
 
@@ -45,7 +66,7 @@ class TrainingView(QWidget):
         self.viewport.show()
         self.viewport.update()
 
-    def present(self, frame: dict, caption: str = "") -> None:
+    def present(self, frame: dict, caption: str = "", *, together: bool = False) -> None:
         step = frame["step"]
         if step <= self.last_step:
             return
@@ -55,6 +76,31 @@ class TrainingView(QWidget):
             self.by_name = {joint.name: int(joint.qposadr[0]) for joint in
                             (self.twin.model.joint(i) for i in range(self.twin.model.njnt))
                             if joint.type[0] == mj.mjtJoint.mjJNT_HINGE}
+        angles = self.set_pose(frame)
+        self.last_step = step
+        self.last_environment = frame.get("environment", 1)
+        if self.first_angles is None:
+            self.first_angles = angles.copy()
+        self.max_joint_delta = max(self.max_joint_delta, float(np.max(np.abs(angles - self.first_angles))))
+        samples = frame.get("samples", []) if together else []
+        scope = (f"{len(samples)} ambienti di {frame['environments']}" if samples
+                 else f"ambiente {self.last_environment} di {frame['environments']}")
+        self.caption.setText(caption or f"In diretta · {scope} · passo PPO {step}")
+        if not self.isVisible():
+            return
+        self.grid.setVisible(bool(samples))
+        self.viewport.setVisible(not samples)
+        if samples:
+            for tile, state in zip(self.tiles, samples):
+                self.set_pose(state)
+                tile.image = self.viewport.render_image(self.twin.data)
+                tile.update()
+            self.grid_frames_shown += 1
+        else:
+            self.viewport.render(self.twin.data)
+        self.frames_shown += 1
+
+    def set_pose(self, frame: dict) -> np.ndarray:
         root = np.asarray(frame["root"], dtype=float)
         joints = frame["joints"]
         angles = np.asarray([joints[name] for name in self.twin.names], dtype=float)
@@ -68,20 +114,12 @@ class TrainingView(QWidget):
             if name in self.by_name and name not in twin.names:
                 data.qpos[self.by_name[name]] = position
         mj.mj_fwdPosition(twin.model, data)
-        self.last_step = step
-        self.last_environment = frame.get("environment", 1)
-        if self.first_angles is None:
-            self.first_angles = angles.copy()
-        self.max_joint_delta = max(self.max_joint_delta, float(np.max(np.abs(angles - self.first_angles))))
-        self.caption.setText(caption or f"In diretta · ambiente {self.last_environment} di {frame['environments']} · passo PPO {step}")
-        if self.isVisible():
-            self.viewport.setVisible(True)
-            self.viewport.render(data)
-            self.frames_shown += 1
+        return angles
 
     def finish(self) -> None:
         if self.last_step:
-            self.caption.setText(f"Ultima posa ricevuta · ambiente {self.last_environment} · passo PPO {self.last_step}")
+            scope = "vista insieme" if not self.grid.isHidden() else f"ambiente {self.last_environment}"
+            self.caption.setText(f"Ultima posa ricevuta · {scope} · passo PPO {self.last_step}")
 
 
 class CheckpointPlayback(QDialog):

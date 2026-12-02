@@ -1,12 +1,11 @@
 """Send measured poses from the pinned Isaac Lab Newton rollout to Studio."""
 
-import json
 import os
 from pathlib import Path
 from shutil import copyfile
 from time import monotonic
 
-from training.progress import FRAME_PREFIX
+from training.progress import pose_packet
 
 
 def install() -> None:
@@ -52,10 +51,7 @@ def install() -> None:
                     angles = robot.data.joint_pos.torch[:count]
                     # Newton transform quaternions are XYZW, MuJoCo reads WXYZ.
                     pose = torch.cat((root[:, :3] - origins[:count], root[:, 6:7], root[:, 3:6], angles), dim=1)
-                    state = [{"root": row[:7], "joints": dict(zip(names, row[7:], strict=True))}
-                             for row in pose.detach().cpu().tolist()]
-                    packet = {"step": counter, "environments": worlds, **state[0], "samples": state}
-                    print(FRAME_PREFIX + json.dumps(packet, separators=(",", ":"), allow_nan=False), flush=True)
+                    print(pose_packet(counter, worlds, names, pose.detach().cpu().tolist()), flush=True)
                 except (RuntimeError, ValueError) as exc:
                     enabled = False
                     print(f"[Studio] Flusso pose Newton interrotto. {exc}", flush=True)

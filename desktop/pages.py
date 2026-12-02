@@ -28,6 +28,11 @@ from training.progress import TrainingProgress
 VELSTAND_TASK = "Mjlab-VelStand-Flat-Backlash-MicroDuck"
 ISAAC_TASK = "IsaacContrib-Velocity-Flat-MicroDuck"
 ISAAC_CHECKOUT = "isaaclab-467b345"
+LIVE_METRICS = {
+    "reward": ("Ricompensa media per episodio", "", (-1.0, 0.0)),
+    "velocity_error": ("Errore di velocità XY del task", "m/s", (0.0, 0.1)),
+    "episode_steps": ("Durata media episodio", "passi", (0.0, 10.0)),
+}
 
 
 class Sensors(QWidget):
@@ -103,6 +108,8 @@ class Training(QWidget):
         self.requested_envs = 0
         self.requested_iterations = 0
         self.quick_check = False
+        self.evaluate_after = False
+        self.automatic_comparison = False
         self.comparison: tuple[Path, Path, Path] | None = None
         self.progress = TrainingProgress()
         self.job_log: Path | None = None
@@ -117,15 +124,24 @@ class Training(QWidget):
         arena, arena_layout = card("Ambiente di addestramento")
         self.environment_choice = QComboBox()
         self.environment_choice.setAccessibleName("Ambiente CUDA osservato")
+        self.environment_choice.setMaximumWidth(260)
         self.environment_choice.currentIndexChanged.connect(self.change_environment)
         self.environment_choice.hide()
         arena_layout.addWidget(self.environment_choice)
-        self.live_view = TrainingView()
+        self.live_view = TrainingView(parallel=True)
         arena_layout.addWidget(self.live_view, 1)
         self.reward_plot = Plot("Ricompensa media per episodio", "", "#ffba62", (-1.0, 0.0),
                                 time_unit="iter.", span=20)
         self.reward_plot.setVisible(False)
         arena_layout.addWidget(self.reward_plot)
+        self.metric_choice = QComboBox()
+        self.metric_choice.setAccessibleName("Misura in diretta")
+        self.metric_choice.setMaximumWidth(260)
+        for field, (description, _, _) in LIVE_METRICS.items():
+            self.metric_choice.addItem(description, field)
+        self.metric_choice.currentIndexChanged.connect(self.update_live_plot)
+        self.metric_choice.hide()
+        arena_layout.addWidget(self.metric_choice)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setMaximumBlockCount(1000)
@@ -177,6 +193,9 @@ class Training(QWidget):
         advanced_layout.addWidget(self.pollen_start)
         self.start_button = button("Avvia addestramento", self.start, primary=True)
         option_layout.addWidget(self.start_button)
+        self.auto_compare = QCheckBox("Valuta al termine")
+        self.auto_compare.setChecked(True)
+        option_layout.addWidget(self.auto_compare)
         self.smoke_button = button("Verifica la GPU", self.start_smoke)
         option_layout.addWidget(self.smoke_button)
         advanced_button = button("Opzioni e checkpoint", self.advanced.setVisible)
@@ -204,7 +223,7 @@ class Training(QWidget):
         self.status = label("Pronto a iniziare. Verifica la GPU esegue tre iterazioni.", "muted")
         self.status.setWordWrap(True)
         progress_layout.addWidget(self.status)
-        self.compare_button = button("Confronta i checkpoint", self.compare_checkpoints)
+        self.compare_button = button("Confronta i checkpoint", lambda: self.compare_checkpoints())
         self.compare_button.setEnabled(False)
         self.progress_bar = QProgressBar()
         self.progress_bar.setVisible(False)
@@ -213,7 +232,7 @@ class Training(QWidget):
         self.progress_summary.setWordWrap(True)
         progress_layout.addWidget(self.progress_summary)
         progress_layout.addWidget(self.compare_button)
-        progress_layout.addWidget(button("Apri i risultati", self.open_results))
+        progress_layout.addWidget(button("Apri i risultati", lambda: self.open_results()))
         log_button = button("Mostra log", self.log.setVisible)
         log_button.setCheckable(True)
         progress_layout.addWidget(log_button)
@@ -234,16 +253,18 @@ class Training(QWidget):
         self.profile_hint.setText(f"{self.envs.value()} ambienti · {self.iterations.value()} iterazioni{weights}")
 
     def start(self) -> None:
-        self.train()
+        self.train(automatic=self.auto_compare.isEnabled() and self.auto_compare.isChecked())
 
     def start_smoke(self) -> None:
         self.quick_check = True
+        self.evaluate_after = False
         self.requested_envs = 32
         self.requested_iterations = 3
         self.launch("smoke", [], "PPO", task=VELSTAND_TASK)
 
-    def train(self, checkpoint: Path | None = None) -> None:
+    def train(self, checkpoint: Path | None = None, *, automatic: bool = False) -> None:
         self.quick_check = False
+        self.evaluate_after = automatic
         self.requested_envs = self.envs.value()
         self.requested_iterations = self.iterations.value()
         task = self.tasks.currentData()
@@ -320,14 +341,16 @@ class Training(QWidget):
             candidates.insert(0, reference)
         return candidates
 
-    def compare_checkpoints(self) -> None:
+    def compare_checkpoints(self, *, automatic: bool = False) -> None:
         if self.first_checkpoint is None or self.last_checkpoint is None:
             return
         try:
-            folder = ROOT / "runs" / "policy-evaluation" / f"checkpoints-{time_ns()}"
+            engine = "newton" if self.checkpoint_task == ISAAC_TASK else "pollen"
+            folder = ROOT / "runs" / "policy-evaluation" / f"{engine}-{self.last_checkpoint.parent.name}-{time_ns()}"
             folder.mkdir(parents=True, exist_ok=True)
             first, final = folder / "primo.onnx", folder / "ultimo.onnx"
             self.comparison = first, final, folder / "result.json"
+            self.automatic_comparison = automatic
             paths = [self.linux_checkpoint(self.first_checkpoint, self.checkpoint_task), self.windows_path_in_wsl(first),
                      self.linux_checkpoint(self.last_checkpoint, self.checkpoint_task), self.windows_path_in_wsl(final)]
             self.launch("export-pair", paths, "Esportazione confronto", task=self.checkpoint_task)
@@ -404,6 +427,8 @@ class Training(QWidget):
             self.progress_summary.setText("Avvio mjlab tramite WSL2")
             self.reward_plot.samples.clear()
             self.reward_plot.setVisible(False)
+            self.metric_choice.hide()
+            self.metric_choice.setCurrentIndex(0)
             self.live_view.reset()
             self.environment_choice.hide()
             with QSignalBlocker(self.environment_choice):
@@ -451,16 +476,21 @@ class Training(QWidget):
         if frame is None:
             return
         samples = frame.get("samples", [])
+        together = False
         if samples:
-            if self.environment_choice.count() != len(samples):
+            if self.environment_choice.count() != len(samples) + 1:
                 with QSignalBlocker(self.environment_choice):
                     self.environment_choice.clear()
-                    self.environment_choice.addItems([f"Ambiente {i + 1}" for i in range(len(samples))])
+                    self.environment_choice.addItem(f"Mostra insieme · {len(samples)} ambienti", -1)
+                    for i in range(len(samples)):
+                        self.environment_choice.addItem(f"Ambiente {i + 1}", i)
                 self.environment_choice.show()
-            selected = self.environment_choice.currentIndex()
+            choice = self.environment_choice.currentData()
+            together = choice == -1
+            selected = max(0, choice)
             frame = {**frame, **samples[selected], "environment": selected + 1}
         try:
-            self.live_view.present(frame)
+            self.live_view.present(frame, together=together)
         except (KeyError, RuntimeError, TypeError, ValueError) as exc:
             self.live_view.caption.setText(str(exc))
 
@@ -482,14 +512,24 @@ class Training(QWidget):
             details.append(f"{last['steps_per_second']} passi/s")
         if "reward" in last:
             details.append(f"ricompensa {last['reward']:.2f}")
+        if "eta" in last:
+            details.append(f"stima residua {last['eta']}")
         self.progress_summary.setText(" · ".join(part for part in details if part))
         rewards = [(iteration + 1, row["reward"]) for iteration, row in metrics.items() if "reward" in row]
         if rewards:
             change = rewards[-1][1] - rewards[0][1]
             if len(rewards) > 1:
                 self.progress_summary.setText(self.progress_summary.text() + f" ({change:+.2f} dal primo dato)")
-            self.reward_plot.show_series(rewards)
-            self.reward_plot.setVisible(True)
+        self.metric_choice.setVisible(bool(metrics))
+        self.update_live_plot()
+
+    def update_live_plot(self) -> None:
+        metric = self.metric_choice.currentData()
+        values = [(i + 1, row[metric]) for i, row in enumerate(self.progress.iterations.values()) if metric in row]
+        self.reward_plot.setVisible(bool(values))
+        if values:
+            self.reward_plot.title, self.reward_plot.unit, self.reward_plot.limits = LIVE_METRICS[metric]
+            self.reward_plot.show_series(values)
 
     def finished(self, status, reason) -> None:
         self.read(finished=True)
@@ -503,6 +543,9 @@ class Training(QWidget):
         if self.operation == "Valutazione ONNX" and not ok:
             self.preview_path = None
         self.enable_actions(True)
+        if ok and self.operation == "PPO" and self.evaluate_after and self.compare_button.isEnabled():
+            self.compare_checkpoints(automatic=True)
+            return
         if ok and self.operation == "Esportazione confronto" and self.comparison is not None:
             first, final, report = self.comparison
             if not (first.is_file() and final.is_file()):
@@ -515,10 +558,14 @@ class Training(QWidget):
             self.start_job(console, flags, "Confronto checkpoint")
             return
         if ok and self.operation == "Confronto checkpoint" and self.comparison is not None:
-            if not self.open_comparison(self.comparison[2]):
-                return
-            self.status.setText("Confronto checkpoint completato")
-            self.status.setToolTip(str(self.comparison[2]))
+            report = self.comparison[2]
+            if self.automatic_comparison:
+                self.status.setText("Valutazione salvata" if report.is_file() else "Il rapporto non è stato salvato.")
+                if report.is_file() and self.isVisible():
+                    self.open_results(report)
+            elif self.open_comparison(report):
+                self.status.setText("Confronto checkpoint completato")
+            self.status.setToolTip(str(report))
             return
         if ok and self.operation == "Esportazione ONNX" and not (self.export_path and self.export_path.is_file()):
             self.status.setText("L'esportatore si è chiuso senza salvare il file ONNX.")
@@ -556,7 +603,9 @@ class Training(QWidget):
         self.update_weight_option()
 
     def update_weight_option(self) -> None:
-        self.pollen_start.setEnabled(self.start_button.isEnabled() and self.tasks.currentData() in {VELSTAND_TASK, ISAAC_TASK})
+        can_configure = self.start_button.isEnabled() and self.tasks.currentData() in {VELSTAND_TASK, ISAAC_TASK}
+        self.pollen_start.setEnabled(can_configure)
+        self.auto_compare.setEnabled(can_configure)
         self.show_profile()
 
     def runs(self, task: str | None = None) -> Path:

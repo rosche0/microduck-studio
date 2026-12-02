@@ -15,12 +15,13 @@ def image_from_rgb(pixels: np.ndarray) -> QImage:
 
 
 class Viewport(QWidget):
-    def __init__(self) -> None:
+    def __init__(self, *, width: int = 960, height: int = 640) -> None:
         super().__init__()
         self.setMinimumSize(420, 345)
         self.image = QImage()
         self.previous: QPointF | None = None
         self.renderer: mj.Renderer | None = None
+        self.buffer_width, self.buffer_height = width, height
         self.camera = mj.MjvCamera()
         self.options = mj.MjvOption()
         self.options.geomgroup[3] = 0  # Collision hulls, not the visual meshes.
@@ -33,10 +34,10 @@ class Viewport(QWidget):
         self.close_renderer()
         self.twin = twin
         self.model = model = twin.model
-        model.vis.global_.offwidth = 960
-        model.vis.global_.offheight = 640
+        model.vis.global_.offwidth = self.buffer_width
+        model.vis.global_.offheight = self.buffer_height
         model.vis.quality.offsamples = 4
-        self.renderer = mj.Renderer(model, height=640, width=960)
+        self.renderer = mj.Renderer(model, height=self.buffer_height, width=self.buffer_width)
         name = glGetString(GL_RENDERER)
         self.renderer_name = name.decode() if name else "Renderer OpenGL sconosciuto"
         print(f"Renderer Studio: {self.renderer_name}")
@@ -76,13 +77,16 @@ class Viewport(QWidget):
         self.camera.elevation = -16
         self.camera.distance = 0.60
 
-    def render(self, data, *, inspection=False) -> None:
+    def render_image(self, data, *, inspection=False) -> QImage:
         if self.follow:
             self.camera.lookat[:] = data.xpos[self.twin.trunk] + [0.0, 0.0, 0.025]
         self.renderer.update_scene(data, camera=self.camera, scene_option=self.options)
         if inspection and (self.open_shell or self.explosion):
             self._apply_exploded_view(data)
-        self.image = image_from_rgb(self.renderer.render())
+        return image_from_rgb(self.renderer.render())
+
+    def render(self, data, *, inspection=False) -> None:
+        self.image = self.render_image(data, inspection=inspection)
         self.update()
 
     def _apply_exploded_view(self, data) -> None:

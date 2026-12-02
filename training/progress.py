@@ -9,8 +9,16 @@ ITERATION = re.compile(r"^Learning iteration (\d+)/(\d+)$")
 GPU = re.compile(r'^"cuda:\d+"\s*:\s*"([^"]+)"')
 ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 METRICS = {"Total steps": ("steps", int), "Steps per second": ("steps_per_second", int),
-           "Mean reward": ("reward", float)}
+           "Mean reward": ("reward", float), "Mean episode length": ("episode_steps", float),
+           "Metrics/base_velocity/error_vel_xy": ("velocity_error", float),
+           "Metrics/twist/error_vel_xy": ("velocity_error", float)}
 FRAME_PREFIX = "@microduck.pose "
+
+
+def pose_packet(step: int, environments: int, joint_names, poses: list[list[float]]) -> str:
+    samples = [{"root": row[:7], "joints": dict(zip(joint_names, row[7:], strict=True))} for row in poses]
+    frame = {"step": step, "environments": environments, **samples[0], "samples": samples}
+    return FRAME_PREFIX + json.dumps(frame, separators=(",", ":"), allow_nan=False)
 
 
 class TrainingProgress:
@@ -49,6 +57,10 @@ class TrainingProgress:
                 self.current = int(iteration[1])
                 self.iterations[self.current] = {"iteration": self.current, "total_at_start": int(iteration[2])}
             key, separator, value = line.partition(":")
+            if separator and key == "ETA" and self.current is not None:
+                eta = value.strip()
+                if re.fullmatch(r"\d+:\d\d:\d\d", eta):
+                    self.iterations[self.current]["eta"] = eta
             if separator and key in METRICS and self.current is not None:
                 name, convert = METRICS[key]
                 try:

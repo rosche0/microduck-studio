@@ -22,11 +22,11 @@ La barra in alto apre **Simula**, **Addestra**, **Risultati** e **Progetto**. La
 
 Il pannello **Produzione** usa il Python incluso in FreeCAD. Per un'installazione in un percorso personalizzato imposta `MICRODUCK_FREECAD_PYTHON` sul relativo `bin/python.exe`. Gli export riaprono il modello e verificano l'ingombro e i cinque solidi. Le mesh rimangono riferimenti per identificare la futura costruzione.
 
-In **Addestra**, scegli il task e premi **Avvia addestramento**. Il riquadro di sinistra disegna le pose CUDA misurate durante il PPO. Sotto la scena Studio traccia la ricompensa media per episodio. **Verifica la GPU** esegue tre iterazioni con 32 ambienti e conserva i parametri della sessione scelta. **Opzioni e checkpoint** apre i parametri e i file della sessione.
+In **Addestra**, scegli il task e premi **Avvia addestramento**. Il riquadro di sinistra mostra insieme quattro ambienti CUDA o segue quello selezionato. Sotto la scena puoi scegliere la ricompensa, l'errore di velocità del task o la durata degli episodi. **Verifica la GPU** esegue tre iterazioni con 32 ambienti e conserva i parametri scelti. **Opzioni e checkpoint** apre i parametri e i file della sessione.
 
 **Affina camminata ed equilibrio · Pollen** parte da un checkpoint pubblico con 32 ambienti e 45 iterazioni. **Camminata su piano · Isaac Lab e Newton** usa il task ufficiale NVIDIA e permette di scegliere quale dei primi quattro ambienti osservare. [Flusso NVIDIA, requisiti e misure](flusso-nvidia.md)
 
-A sessione conclusa, premi **Confronta i checkpoint**. Le due policy eseguono lo stesso comando a 0,15 e 0,25 m/s nella scena Becco. La riproduzione sincronizzata mostra per ciascuna velocità, errore, appoggi e inclinazione massima. Per le sessioni di più di tre iterazioni, Studio testa anche 12 condizioni variate per velocità. In **Risultati** puoi rivedere un confronto o aprire il relativo `result.json`.
+Con **Valuta al termine**, Studio esporta e confronta i checkpoint della camminata appena finisce l'addestramento. Puoi anche premere **Confronta i checkpoint** a mano. Le due policy eseguono lo stesso comando a 0,15 e 0,25 m/s nella scena Becco. La riproduzione sincronizzata mostra velocità, errore, appoggi e inclinazione massima. Per le sessioni di più di tre iterazioni, Studio testa anche 12 condizioni variate per velocità. In **Risultati** puoi rivedere un confronto o aprire il relativo `result.json`.
 
 **Riprendi checkpoint** cerca nelle sessioni WSL del task scelto. **Esporta ONNX** salva un nuovo file nella cartella locale `runs/trained`.
 

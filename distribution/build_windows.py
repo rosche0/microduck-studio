@@ -72,7 +72,8 @@ def build(args) -> None:
             raise FileNotFoundError(path)
     revision = git("rev-parse", "HEAD")
     args.out.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix="stage-studio-", dir=args.out) as temp:
+    # Inno Setup and the bundled meshes can hit the Win32 path limit under a deep checkout.
+    with TemporaryDirectory(prefix="microduck-") as temp:
         staging = Path(temp)
         archive = staging / "checkout.zip"
         payload = staging / "payload"

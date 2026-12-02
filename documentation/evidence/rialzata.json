@@ -1,0 +1,326 @@
+{
+  "protocol": {
+    "command_mps": 0.25,
+    "force_n": 4.0,
+    "pulse_s": 0.16,
+    "max_height_at_fall_m": 0.091,
+    "min_tilt_at_fall_deg": 60.0,
+    "min_height_at_stand_m": 0.1,
+    "max_tilt_at_stand_deg": 8.0,
+    "stand_confirmation_s": 0.4,
+    "rise_timeout_s": 5.0,
+    "walk_after_rise_s": 3.0
+  },
+  "scenes": {
+    "becco": {
+      "recovery_policy": "velstand",
+      "walking_policy": "velstand",
+      "trial": {
+        "impulse_ns": 0.64,
+        "fall_at_s": 3.52,
+        "rise_s": 1.46,
+        "stand_at_s": 4.98,
+        "lowest_trunk_m": 0.04921912719336369,
+        "peak_tilt_deg": 122.88774068082158,
+        "walked_m": 0.7415928880560365,
+        "final_speed_mps": 0.2568282345838658,
+        "alternating_steps_final_s": 5,
+        "issues": []
+      },
+      "torque_cut_at_fall": {
+        "impulse_ns": 0.64,
+        "fall_at_s": 3.52,
+        "rise_s": null,
+        "stand_at_s": null,
+        "lowest_trunk_m": 0.03908649302109528,
+        "peak_tilt_deg": 124.80803841391464,
+        "walked_m": null,
+        "final_speed_mps": null,
+        "alternating_steps_final_s": 0,
+        "issues": [
+          "rialzata non confermata entro 5 s"
+        ]
+      },
+      "no_force": {
+        "impulse_ns": 0.0,
+        "fall_at_s": null,
+        "rise_s": null,
+        "stand_at_s": null,
+        "lowest_trunk_m": 0.11551433749946392,
+        "peak_tilt_deg": 5.02422542332611,
+        "walked_m": null,
+        "final_speed_mps": null,
+        "alternating_steps_final_s": 0,
+        "issues": [
+          "caduta a terra non rilevata"
+        ]
+      },
+      "matched_trajectory_until_fall_max_delta_m": 1.0875689421095334e-10,
+      "first_fall_sample": {
+        "trunk_m": [
+          0.5258682248113008,
+          0.15934486352626137,
+          0.049696448204384125
+        ],
+        "tilt_deg": 114.48307682510395,
+        "body_ground_load_n": 33.4725042979933,
+        "feet_ground_load_n": 0.0,
+        "applied_force_n": 0.0
+      },
+      "force_axis_world": [
+        0.016976811581190507,
+        0.9998558835494927,
+        0.0
+      ],
+      "last_sample_without_torque": {
+        "trunk_m": [
+          0.5356271471244419,
+          0.2515444143338037,
+          0.03908649302109528
+        ],
+        "tilt_deg": 84.79013471363842,
+        "body_ground_load_n": 6.708137666855856,
+        "feet_ground_load_n": 0.5242176336680284,
+        "applied_force_n": 0.0
+      },
+      "checks": {
+        "physical_floor_contact_after_pulse": true,
+        "fixed_lateral_impulse": true,
+        "rises_and_keeps_walking": true,
+        "no_passive_rise_with_matched_fall": true,
+        "unperturbed_control_stays_up": true
+      }
+    },
+    "piano": {
+      "recovery_policy": "velstand",
+      "walking_policy": "velstand",
+      "trial": {
+        "impulse_ns": 0.64,
+        "fall_at_s": 3.5,
+        "rise_s": 1.62,
+        "stand_at_s": 5.12,
+        "lowest_trunk_m": 0.05252418582412365,
+        "peak_tilt_deg": 107.0802873269657,
+        "walked_m": 0.7484793969729922,
+        "final_speed_mps": 0.2635870983651099,
+        "alternating_steps_final_s": 5,
+        "issues": []
+      },
+      "torque_cut_at_fall": {
+        "impulse_ns": 0.64,
+        "fall_at_s": 3.5,
+        "rise_s": null,
+        "stand_at_s": null,
+        "lowest_trunk_m": 0.040437495354467966,
+        "peak_tilt_deg": 97.14011880618418,
+        "walked_m": null,
+        "final_speed_mps": null,
+        "alternating_steps_final_s": 0,
+        "issues": [
+          "rialzata non confermata entro 5 s"
+        ]
+      },
+      "no_force": {
+        "impulse_ns": 0.0,
+        "fall_at_s": null,
+        "rise_s": null,
+        "stand_at_s": null,
+        "lowest_trunk_m": 0.11539692452041678,
+        "peak_tilt_deg": 4.503335215880667,
+        "walked_m": null,
+        "final_speed_mps": null,
+        "alternating_steps_final_s": 0,
+        "issues": [
+          "caduta a terra non rilevata"
+        ]
+      },
+      "matched_trajectory_until_fall_max_delta_m": 3.995398891786503e-08,
+      "first_fall_sample": {
+        "trunk_m": [
+          0.47124460441992233,
+          0.21468905227676233,
+          0.05673444290829588
+        ],
+        "tilt_deg": 66.46065729609816,
+        "body_ground_load_n": 13.665975812882063,
+        "feet_ground_load_n": 5.969564885969017,
+        "applied_force_n": 0.0
+      },
+      "force_axis_world": [
+        -0.01567792175309138,
+        0.9998770938317889,
+        0.0
+      ],
+      "last_sample_without_torque": {
+        "trunk_m": [
+          0.48845491067499236,
+          0.31852330426202113,
+          0.04163467048102416
+        ],
+        "tilt_deg": 90.1351751873649,
+        "body_ground_load_n": 4.38402518200092,
+        "feet_ground_load_n": 2.8483303208420034,
+        "applied_force_n": 0.0
+      },
+      "checks": {
+        "physical_floor_contact_after_pulse": true,
+        "fixed_lateral_impulse": true,
+        "rises_and_keeps_walking": true,
+        "no_passive_rise_with_matched_fall": true,
+        "unperturbed_control_stays_up": true
+      }
+    }
+  },
+  "handoff_with_reference_weights_loaded_as_candidate": {
+    "first_walk": "velstand_locale",
+    "rise": "velstand",
+    "second_walk": "velstand_locale",
+    "passed": true
+  },
+  "checkpoint_saved_in_studio": {
+    "before_handoff": {
+      "revision": "5e67cce9b496a398c9c3dc269248971fd89ea470",
+      "checkpoint": "model_44.onnx",
+      "sha256": "eaa50015b03074794a61debb3956f9989f1f80e074090d26f7bb48a9c1eafa71",
+      "scenes": {
+        "becco": {
+          "recovery_policy": "velstand_locale",
+          "locomotion_after": "velstand_locale",
+          "result": {
+            "impulse_ns": 0.64,
+            "fall_at_s": 3.54,
+            "rise_s": null,
+            "stand_at_s": null,
+            "lowest_trunk_m": 0.036789473827569995,
+            "peak_tilt_deg": 90.56981960704073,
+            "walked_m": null,
+            "final_speed_mps": null,
+            "alternating_steps_final_s": 0,
+            "issues": [
+              "rialzata non confermata entro 5 s"
+            ]
+          }
+        },
+        "piano": {
+          "recovery_policy": "velstand_locale",
+          "locomotion_after": "velstand_locale",
+          "result": {
+            "impulse_ns": 0.64,
+            "fall_at_s": 3.46,
+            "rise_s": null,
+            "stand_at_s": null,
+            "lowest_trunk_m": 0.03199279614548296,
+            "peak_tilt_deg": 109.52827221210451,
+            "walked_m": null,
+            "final_speed_mps": null,
+            "alternating_steps_final_s": 0,
+            "issues": [
+              "rialzata non confermata entro 5 s"
+            ]
+          }
+        }
+      }
+    },
+    "with_handoff": {
+      "revision": "b1e48babe70c8e233715ce92b029decabe52ad60",
+      "checkpoint": "model_44.onnx",
+      "sha256": "eaa50015b03074794a61debb3956f9989f1f80e074090d26f7bb48a9c1eafa71",
+      "scenes": {
+        "becco": {
+          "recovery_policy": "velstand",
+          "locomotion_after": "velstand_locale",
+          "result": {
+            "impulse_ns": 0.64,
+            "fall_at_s": 3.54,
+            "rise_s": 1.0,
+            "stand_at_s": 4.54,
+            "lowest_trunk_m": 0.036778098225850174,
+            "peak_tilt_deg": 91.79695895131391,
+            "walked_m": 0.7481644012285441,
+            "final_speed_mps": 0.24921274412797953,
+            "alternating_steps_final_s": 5,
+            "issues": []
+          }
+        },
+        "piano": {
+          "recovery_policy": "velstand",
+          "locomotion_after": "velstand_locale",
+          "result": {
+            "impulse_ns": 0.64,
+            "fall_at_s": 3.46,
+            "rise_s": 1.58,
+            "stand_at_s": 5.04,
+            "lowest_trunk_m": 0.032026245227029446,
+            "peak_tilt_deg": 151.14755070457838,
+            "walked_m": 0.7466595365711165,
+            "final_speed_mps": 0.25553304889682166,
+            "alternating_steps_final_s": 5,
+            "issues": []
+          }
+        }
+      }
+    },
+    "desktop": {
+      "checkpoint_sha256": "eaa50015b03074794a61debb3956f9989f1f80e074090d26f7bb48a9c1eafa71",
+      "cancel_restored_walk": true,
+      "policy_by_phase": {
+        "balance": "velstand_locale",
+        "walk": "velstand_locale",
+        "push": "velstand_locale",
+        "fall": "velstand_locale",
+        "rise": "velstand",
+        "resume": "velstand_locale",
+        "finished": "velstand_locale"
+      },
+      "result": {
+        "impulse_ns": 0.64,
+        "fall_at_s": 3.54,
+        "rise_s": 1.0,
+        "stand_at_s": 4.54,
+        "lowest_trunk_m": 0.036778098225850174,
+        "peak_tilt_deg": 91.79695895131391,
+        "walked_m": 0.7481644012285441,
+        "final_speed_mps": 0.24921274412797953,
+        "alternating_steps_final_s": 5,
+        "issues": []
+      }
+    }
+  },
+  "verification": {
+    "checkout_revision": "b1e48babe70c8e233715ce92b029decabe52ad60",
+    "checks_passed": 16,
+    "clean_after": true,
+    "desktop_result": {
+      "impulse_ns": 0.64,
+      "fall_at_s": 3.52,
+      "rise_s": 1.46,
+      "stand_at_s": 4.98,
+      "lowest_trunk_m": 0.04921915984715173,
+      "peak_tilt_deg": 122.8877407520128,
+      "walked_m": 0.7441308637303818,
+      "final_speed_mps": 0.26038906672503004,
+      "alternating_steps_final_s": 5,
+      "issues": []
+    },
+    "video": {
+      "revision": "b1e48babe70c8e233715ce92b029decabe52ad60",
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+      "frames": 250,
+      "fps": 25,
+      "result": {
+        "impulse_ns": 0.64,
+        "fall_at_s": 3.52,
+        "rise_s": 1.46,
+        "stand_at_s": 4.98,
+        "lowest_trunk_m": 0.04921912719336369,
+        "peak_tilt_deg": 122.88774068082158,
+        "walked_m": 0.7415928880560365,
+        "final_speed_mps": 0.2568282345838658,
+        "alternating_steps_final_s": 5,
+        "issues": []
+      },
+      "sha256": "a71a44c775042bebebce6ef202fedb38a3410b4fd908a7dfb03ab8db0665b900"
+    },
+    "trace_sha256": "d6d10cb6e03e144848eab537faffb6cbb5b2f9561dab62fa2e2aa50abba5a67d"
+  }
+}

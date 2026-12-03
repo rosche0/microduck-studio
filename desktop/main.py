@@ -682,7 +682,8 @@ class Studio(QMainWindow):
             if isinstance(trial, (GetUpTrial, CourseTrial)):
                 self.twin.policy = self.twin.gait
             self.motion_trial = None
-            self.trial_status.setText(f"{self.trial_name(trial)} · interruzione")
+            state = "interrotto" if isinstance(trial, CourseTrial) else "interrotta"
+            self.trial_status.setText(f"{self.trial_name(trial)} {state}")
             self.refresh_status()
 
     def refresh_trial_status(self) -> None:

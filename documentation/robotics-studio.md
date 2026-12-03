@@ -45,7 +45,7 @@ Premi **Percorso a ostacoli** sopra la vista 3D di **Simula**. Il gemello parte 
 
 Il **seme delle spinte** sceglie i punti di innesco, le direzioni e le forze dei tre impulsi laterali. Usa **Nuovo seme** per variare la corsa. Con **Vista completa** puoi inquadrare partenza, soglie e traguardo. La freccia arancione indica quando agisce la spinta. [Geometrie e collisioni MuJoCo](https://mujoco.readthedocs.io/en/3.10.0/XMLreference.html#body-geom)
 
-Quando il tronco inclina e il corpo carica il suolo, Studio usa VelStand Pollen per rialzarsi. Dopo l’appoggio stabile orienta il robot verso la corsia e riattiva la rete di marcia. Stato, ostacoli superati, impulsi e seme restano visibili fino al traguardo. **Fermo** interrompe la prova.
+La corsa parte con il becco chiuso. Quando il tronco inclina e il corpo carica il suolo, Studio usa VelStand Pollen e concede fino a otto secondi per la rialzata. Dopo l’appoggio stabile orienta il robot verso la corsia e riattiva la rete di marcia. Stato, ostacoli superati, impulsi e seme restano visibili fino al traguardo. **Fermo** interrompe la prova.
 
 `python -m simulation.verify_course` ripete la corsa con lo stesso seme, esegue un controllo senza spinte e salva le misure di 32 semi indipendenti. `python -m tests.verify_course_desktop --video` registra una corsa reale dall’interfaccia Qt e salva la traiettoria usata nel video.
 

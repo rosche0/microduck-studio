@@ -8,7 +8,7 @@ import numpy as np
 
 from simulation.course_layout import COURSE_SCENE, FINISH_M, LANE_HALF_WIDTH_M, OBSTACLES
 from simulation.footfalls import MIN_NORMAL_FORCE_N, Footfalls, alternating_touchdowns
-from simulation.getup_trial import BALANCE_TICKS, RISE_LIMIT_TICKS, STAND_CONFIRM_TICKS, GetUpSample, ground_pose
+from simulation.getup_trial import BALANCE_TICKS, STAND_CONFIRM_TICKS, GetUpSample, ground_pose
 from simulation.policies import CONTROL_HZ
 from simulation.twin import Twin
 
@@ -17,6 +17,7 @@ TARGET_MPS = 0.25
 MAX_TICKS = 26 * CONTROL_HZ
 MIN_ADVANCE_AFTER_RISE_M = 0.22
 SETTLE_TICKS = 55
+RIGHTING_TIMEOUT_S = 8
 
 
 @dataclass(frozen=True)
@@ -99,6 +100,7 @@ class CourseTrial:
         self.settle_until = 0
         self.turning = False
         self.direction = np.zeros(3)
+        twin.command_mouth(0.0)
         self.samples = [self.sample(0.0)]
         self.result: CourseResult | None = None
 
@@ -220,8 +222,8 @@ class CourseTrial:
                                             (self.tick - self.fall_tick) / CONTROL_HZ, sample.trunk_m[0], self.rocked))
             self.fall_tick = None
             self.twin.policy = self.twin.gait
-        elif self.tick - self.fall_tick >= RISE_LIMIT_TICKS:
-            self.finish(issue="rialzata non confermata entro 5 s")
+        elif self.tick - self.fall_tick >= RIGHTING_TIMEOUT_S * CONTROL_HZ:
+            self.finish(issue=f"rialzata non confermata entro {RIGHTING_TIMEOUT_S} s")
 
     def finish(self, *, arrived: bool = False, issue: str | None = None) -> None:
         x = self.samples[-1].trunk_m[0]

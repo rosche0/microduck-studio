@@ -79,7 +79,9 @@ def prepare(local: Path | None = None) -> None:
                     store_checked(target / name, content, checksum)
             else:
                 raw_archive = fetch(source["archive"])
-                prefix = f"{group}-{source['revision']}/"
+                if "archive_sha256" in source and digest(raw_archive) != source["archive_sha256"]:
+                    raise ValueError(f"SHA-256 diverso dall’archivio atteso: {group}")
+                prefix = source.get("archive_prefix", f"{group}-{source['revision']}/")
                 with zipfile.ZipFile(io.BytesIO(raw_archive)) as archive:
                     for name, checksum in missing.items():
                         # Individual members are checked before writing.

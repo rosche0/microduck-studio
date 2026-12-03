@@ -14,6 +14,7 @@ La barra apre **Simula**, **Addestra**, **Risultati**, **Progetto** e **Guida**.
 | Assistente | Trascrivi un comando italiano, analizza un fotogramma e riproduci i versi Pollen |
 | Addestramento | Guarda il PPO in diretta, riprendi una sessione e confronta due checkpoint VelStand in 3D |
 | Risultati | Leggi le differenze misurate, apri un rapporto e riproduci le due traiettorie |
+| Statistiche | Rileva le misure della scena e dei giunti, consulta collaudi, addestramento e distinta, esporta un PDF A4 |
 | Elettronica | Esegui ERC, DRC e SPICE sulla HAT D1. Apri gli schemi e il PCB esportati in SVG |
 | Diagnostica | Esegui SHA-256, metrologia HOME e marcia. Leggi i log e apri le evidenze generate |
 | Produzione | Esporta gli assiemi FreeCAD e le cinque parti di riferimento in STEP e STL |
@@ -65,7 +66,17 @@ In **Emozioni** puoi accarezzare il paperotto, richiamare la sua attenzione o da
 | Offeso | Altra spintarella entro 10 s mentre è in equilibrio | Gira la testa di lato e chiude il becco con un gesto breve |
 | Annoiato | 18 s simulati da fermo senza interazioni | Abbassa lentamente la testa e sbadiglia |
 
-Lo stato compare accanto alla vista 3D appena Studio rileva l’evento. I gesti usano i servo simulati di testa e becco. Durante una manovra o una caduta il controller di movimento ha la precedenza. Dopo una spinta o una rialzata in marcia, premi **Fermo** per vedere il gesto quando il paperotto è stabile. La presa resta sotto il controllo del suo servo finché trattiene la bacchetta. **Pausa** ferma il tempo delle reazioni e **Ripristina** torna allo stato neutro. Il CSV della telemetria include stato e causa.
+Lo stato compare accanto alla vista 3D appena Studio rileva l’evento. I gesti usano i servo simulati di testa e becco. Durante la marcia, Studio riduce il movimento della testa e lascia esprimere il becco mentre il robot è in equilibrio. Durante una manovra o una caduta il controller di movimento ha la precedenza. La presa resta sotto il controllo del suo servo finché trattiene la bacchetta. **Pausa** ferma il tempo delle reazioni e **Ripristina** torna allo stato neutro. Il CSV della telemetria include stato e causa.
+
+## Gioco, terreno e guida
+
+**Gioca col mouse** riconosce le mesh del paperotto nell’immagine. Un clic richiama la carezza. Il trascinamento applica al tronco una forza orizzontale di 1,15 N per otto passi di controllo da 20 ms, con direzione calcolata dalla camera. Le prove in corso conservano il controllo del gemello.
+
+**Terreno · scale, rampe e ghiaccio** usa quattro gradini da 12 mm, una pedana a 48 mm, rampe fisiche e una superficie con coefficiente di attrito di 0,28 contro 1,0 sul piano. **Partenza** posiziona il gemello all’ingresso o davanti a una corsia. Per ripetere il collaudo seleziona la corsia, stabilizza il corpo con **Avvia** e dopo circa 1,4 s simulati premi **Cammina**. [Misure dei contatti e dei tragitti](evidence/terreno-studio.json)
+
+In modalità **Tastiera** o **Joystick**, Studio usa lo stesso comando di marcia del pannello Simula. La velocità avanti richiesta è fino a 0,25 m/s, quella laterale fino a 0,08 m/s e la rotazione sul posto fino a 1 rad/s. Il gamepad usa il runtime SDL 3 incluso nel pacchetto e una zona neutra del 16%. [Mappatura dei gamepad SDL](https://wiki.libsdl.org/SDL3/CategoryGamepad)
+
+I collaudi nativi si ripetono con `python -m tests.verify_mouse_play`, `python -m tests.verify_terrain_desktop`, `python -m tests.verify_project_desktop` e `python -m tests.verify_drive_desktop`. L’ultima prova usa anche un gamepad virtuale nativo SDL per misurare gli assi, il pulsante di arresto e la disconnessione.
 
 ## Addestramento
 

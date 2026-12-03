@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 · 3 dicembre 2026
+
+- **Gioca col mouse** accarezza il paperotto con un clic o lo spinge nella direzione del trascinamento. Le emozioni hanno anche gesti più contenuti durante la marcia.
+- **Terreno** offre tre corsie con gradini, rampe e un pavimento a basso attrito. Il punto di partenza e la vista d’insieme si scelgono in Simula.
+- **Progetto → Statistiche** riunisce misure del gemello, collaudi, addestramento e distinta, con esportazione in PDF A4.
+- In **Simula** il selettore **Guida manuale** permette di scegliere tastiera e gamepad. I comandi tornano a zero in pausa, cambiando finestra o scollegando il gamepad.
+
 ## 0.8.0 · 3 dicembre 2026
 
 - **Ambienti in diretta** permette di seguire 1, 4, 32, 64 o 128 ambienti in griglia oppure di sceglierne uno a schermo.

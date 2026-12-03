@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 
 from ai.assistant import AssistDrive
 from desktop.assistant_panel import AssistantPanel
+from desktop.drive import DriveControls
 from desktop.emotions import EmotionControls
 from desktop.guide import Guide
 from desktop.pages import References, Sensors, Training
@@ -109,7 +110,7 @@ class Studio(QMainWindow):
         self.last = perf_counter()
         self.motion_trial: PushTrial | GetUpTrial | CourseTrial | LiftTrial | None = None
         self.viewport = Viewport()
-        self.viewport.setMinimumHeight(230)
+        self.viewport.setMinimumHeight(205)
         self.setCentralWidget(self.layout_shell())
         self.guide_shortcut = QShortcut(QKeySequence.StandardKey.HelpContents, self)
         self.guide_shortcut.activated.connect(lambda: self.navigate("Guida"))
@@ -260,6 +261,8 @@ class Studio(QMainWindow):
         stage_layout.addWidget(self.trial_buttons)
         stage_layout.addWidget(self.viewport, 1)
         pointer = QHBoxLayout()
+        self.drive = DriveControls(self.viewport, self.apply_direct_drive)
+        self.drive.mode.currentIndexChanged.connect(self.refresh_drive)
         self.mouse_game = QPushButton("Gioca col mouse")
         self.mouse_game.setCheckable(True)
         self.mouse_game.toggled.connect(self.refresh_mouse_play)
@@ -268,7 +271,9 @@ class Studio(QMainWindow):
         self.viewport_hint = label("", "muted")
         self.viewport_hint.setWordWrap(True)
         pointer.addWidget(self.viewport_hint, 1)
+        pointer.addWidget(self.drive.mode)
         stage_layout.addLayout(pointer)
+        stage_layout.addWidget(self.drive.hint)
         self.live = label("", "metric")
         stage_layout.addWidget(self.live)
         self.trial_status = label("", "metric")
@@ -306,6 +311,7 @@ class Studio(QMainWindow):
         execution.addWidget(self.step_button)
         execution.addWidget(reset)
         world_layout.addLayout(execution)
+        world_layout.addWidget(self.drive.pad_choice)
         outer.addWidget(world)
 
         self.terrain_controls, terrain_layout = card("Terreno")
@@ -459,6 +465,8 @@ class Studio(QMainWindow):
             self.navigate(page)
 
     def navigate(self, page: str) -> None:
+        if page not in {"Gemello digitale", "Controllo"}:
+            self.drive.release()
         self.page = page
         index, caption = PAGES[page]
         self.title.setText(page)
@@ -653,11 +661,23 @@ class Studio(QMainWindow):
             self.twin.command_mouth(self.beak.value() / 100)
 
     def zero_inputs(self) -> None:
+        self.drive.release()
         self.assist_drive.stop()
         for axis in self.axes:
             axis.setValue(0)
         self.head_yaw.setValue(0)
         self.update_command()
+
+    def apply_direct_drive(self, command) -> None:
+        if self.reactions_protected() or not self.twin.torque or self.twin.policy != self.twin.gait:
+            return
+        if self.assist_drive.request is not None:
+            self.assist_drive.stop()
+        for axis, value in zip(self.axes, command, strict=True):
+            with QSignalBlocker(axis):
+                axis.setValue(value)
+        self.emotions.reactions.activity()
+        self.twin.command(command, (0, 0, radians(self.head_yaw.value()), 0))
 
     def assistant_frame(self):
         state = self.twin.state()
@@ -930,6 +950,7 @@ class Studio(QMainWindow):
             self.show_message()
             if self.twin.torque and not self.running:
                 self.toggle_run()
+            self.refresh_drive()
 
     def cut_torque(self) -> None:
         self.assistant.halt()
@@ -943,6 +964,8 @@ class Studio(QMainWindow):
             self.assistant.disarm()
             if self.assist_drive.request is not None:
                 self.zero_inputs()
+        elif self.drive.source == "keyboard" and self.page in {"Gemello digitale", "Controllo"}:
+            self.viewport.setFocus(Qt.FocusReason.ShortcutFocusReason)
         self.last = perf_counter()
         self.accumulated = 0.0
         self.viewport.remember_pose(self.twin.data)
@@ -1028,7 +1051,6 @@ class Studio(QMainWindow):
         self.status.setText(status)
         self.play_button.setText("Pausa" if self.running else "Avvia")
         self.step_button.setEnabled(not self.running)
-        self.walk_button.setEnabled(self.twin.torque)
         self.skill_button.setEnabled(self.twin.torque)
         available = self.trials_available()
         self.push_button.setEnabled(available)
@@ -1039,6 +1061,7 @@ class Studio(QMainWindow):
         self.course_randomize.setEnabled(self.can_start_trial())
         self.emotions.refresh(self.reactions_protected())
         self.refresh_mouse_play()
+        self.refresh_drive()
         self.refresh_trial_status()
         if self.page == "Panoramica":
             self.overview.refresh(SCENE_LABELS[self.twin.scene_name], self.twin, self.home_measures, self.running)
@@ -1102,6 +1125,7 @@ class Studio(QMainWindow):
     def refresh_view_details(self, inspection: bool = False) -> None:
         self.refresh_trial_status()
         self.refresh_mouse_play()
+        self.refresh_drive()
         if inspection:
             self.live.setText("Posa di ispezione · modifiche isolate dalla dinamica")
             return
@@ -1112,6 +1136,17 @@ class Studio(QMainWindow):
             f"Z {state['xyz_m'][2]:.3f} m    {state['contacts']} contatti    "
             f"Lavoro + {state['positive_mechanical_work_j']:.2f} J{mouth}"
         )
+
+    def refresh_drive(self) -> None:
+        manual = self.drive.source == "manual"
+        self.walk_button.setEnabled(self.twin.torque and manual)
+        for axis in self.axes:
+            axis.setEnabled(manual)
+        allowed = (self.twin.torque and not self.reactions_protected() and self.twin.policy == self.twin.gait
+                   and self.assist_drive.request is None)
+        visible = self.page in {"Gemello digitale", "Controllo"}
+        self.drive.mode.setVisible(visible)
+        self.drive.context(visible=visible, allowed=allowed, running=self.running)
 
     def closeEvent(self, event) -> None:
         if self.training.process.state() != self.training.process.ProcessState.NotRunning:
@@ -1131,6 +1166,7 @@ class Studio(QMainWindow):
             return
         self.timer.stop()
         self.frame_timer.stop()
+        self.drive.close()
         self.assistant.shutdown()
         self.stop_recording()
         self.sensors.detach()

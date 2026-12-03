@@ -16,6 +16,16 @@ Per interagire direttamente nella vista, premi **Gioca col mouse**. Fai clic sul
 
 Nel selettore **Ambiente**, scegli **Terreno · scale, rampe e ghiaccio**. I gradini sono arancio, le rampe verdi e la superficie scivolosa azzurra. Scegli una corsia in **Partenza**, premi **Avvia** e lascia stabilizzare il paperotto per circa un secondo e mezzo. Premi quindi **Cammina** per provare l’attraversamento a 0,25 m/s richiesti. Usa **Vista d’insieme** per orientarti e **Centra camera** per seguire il paperotto da vicino.
 
+## Guidalo tu
+
+Sotto la vista 3D apri **Guida manuale** e scegli **Tastiera**. Premi **Avvia**. Tieni premuti **WASD** o le **frecce** per avanzare, arretrare e spostarti di lato. Usa **Q/E** per girare e **Spazio** per fermarti. Se hai usato un altro controllo nella finestra, fai clic nella vista 3D per riprendere la guida.
+
+Per usare un gamepad USB o Bluetooth scegli **Joystick**. Se Windows lo rende disponibile a Studio, il suo nome compare sotto **Avvia**. Sceglilo, avvia la simulazione e lascia che le levette tornino al centro. Con la sinistra o la croce direzionale sposti il paperotto, con la destra lo fai girare e con il pulsante in basso lo fermi. La guida si arresta in pausa, quando cambi finestra o quando si scollega il gamepad.
+
+## Leggi le statistiche e salva il rapporto
+
+Apri **Progetto → Statistiche** per leggere misure, collaudi, giunti, prezzi registrati e l’ultima sessione di Addestra disponibile nel profilo. Premi **Aggiorna** per rilevare di nuovo la scena. **Esporta rapporto PDF** salva quattro pagine A4 con le misure e i riferimenti di progetto. **Apri ultimo PDF** apre il file appena salvato.
+
 ## Prova la voce e la visione
 
 Apri **Progetto → Assistente**. Scrivi «cammina» oppure premi **Parla** e pronuncialo. Il microfono parte quando lo chiedi. Puoi provare lo stesso comando con **Apri audio**. Le risposte sonore sono i quattro versi Pollen per conferma, errore, felicità e curiosità. Puoi sentirli con **Ascolta verso**.

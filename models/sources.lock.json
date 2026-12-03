@@ -190,6 +190,17 @@
     "repository": "https://github.com/KeplerC/microduck-with-rss",
     "revision": "80fe531747d0d6605491a1c1af3ddd06eb6fcb"
   },
+  "SDL3": {
+    "repository": "https://github.com/libsdl-org/SDL",
+    "revision": "release-3.4.22",
+    "archive": "https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22-win32-x64.zip",
+    "archive_prefix": "",
+    "archive_sha256": "274a51d063f1e66dc4a529af80e52e5f9de382be3f045b84f0560d76b277f417",
+    "files": {
+      "SDL3.dll": "6cffcf8abea2d0368ac7685e1e9bdf02a4f8d02bc33f623801f5898de70c9aa1",
+      "LICENSE.txt": "1c040b8271b37e5076359f8fd54240e371114112924d2df81ef87c7d6a1dfdfd"
+    }
+  },
   "microduck-policies": {
     "repository": "https://huggingface.co/pollen-robotics/microduck-policies",
     "revision": "236d1835b03ac7b45d962efbf2fe3a6940206112",

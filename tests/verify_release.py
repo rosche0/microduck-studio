@@ -45,6 +45,8 @@ def main() -> None:
         ("tests.verify_desktop",), ("tests.verify_product",), ("tests.verify_course_desktop",), ("tests.verify_lift_desktop",),
         ("tests.verify_assistant_desktop", "--fixtures", fixtures, *audio),
         ("tests.verify_emotions_desktop",),
+        ("tests.verify_mouse_play",), ("tests.verify_terrain_desktop",),
+        ("tests.verify_project_desktop",), ("tests.verify_drive_desktop",),
         ("tests.verify_controls", "--fixtures", fixtures), ("tests.verify_workspace", *platform), ("manufacturing.bom",),
     ]
     report = {"revision": git("rev-parse", "HEAD"), "engineering_platform": args.full_platform, "isaaclab": args.isaaclab,

@@ -7,7 +7,7 @@ import numpy as np
 from PySide6.QtWidgets import QHBoxLayout, QMenu, QPushButton, QWidget
 
 from desktop.widgets import label
-from simulation.expressions import GESTURES, Emotion, Reactions
+from simulation.expressions import GESTURES, Emotion, Expression, Reactions
 from simulation.getup_trial import FALL_HEIGHT_M, FALL_TILT_DEG, ground_pose
 from simulation.twin import Twin
 
@@ -82,7 +82,8 @@ class EmotionControls(QWidget):
         return not np.any(abs(twin.twist) > 1e-6) and np.linalg.norm(twin.data.qvel[twin.root_v:twin.root_v+2]) < .08
 
     def animate(self, protected: bool) -> bool:
-        return self.available(protected) and self.steady() and self.still() and not self.push_ticks
+        return (self.available(protected) and self.steady() and not self.push_ticks
+                and (self.reactions.emotion != Emotion.BORED or self.still()))
 
     def request(self, action: str | Emotion, *, direction: np.ndarray | None = None) -> None:
         if isinstance(action, Emotion):
@@ -109,6 +110,11 @@ class EmotionControls(QWidget):
             if expression is None:
                 self.twin.step()
             else:
+                # Limit neck mass transfer while the gait controller is walking.
+                if not self.still():
+                    _, pitch, yaw, roll = expression.head_rad
+                    expression = Expression((0, .30 * pitch, .30 * yaw, .30 * roll),
+                                            expression.beak_rad_from_closed, expression.beak_blend)
                 self.twin.step(expression=expression)
 
     def observe(self, protected: bool) -> None:
@@ -121,7 +127,7 @@ class EmotionControls(QWidget):
         idle = self.available(protected) and steady and self.still()
         watch_only = twin.mouth_slot is None and not protected and steady
         self.reactions.observe(force_n=twin.last_nudge_n, fallen=fallen, steady=steady, idle=idle,
-                               animate=(idle and not self.push_ticks) or watch_only)
+                               animate=self.animate(protected) or watch_only)
         self.refresh(protected)
 
     def refresh(self, protected: bool) -> None:

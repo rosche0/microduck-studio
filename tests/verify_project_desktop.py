@@ -5,13 +5,13 @@ import json
 from pathlib import Path
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from desktop.main import Studio
 from models.paths import RUNS
 from tests.verify_controls import Destinations, with_dialog
-from PySide6.QtGui import QDesktopServices
 
 
 def main() -> None:

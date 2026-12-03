@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 · 3 dicembre 2026
+
+- **Ambienti in diretta** permette di seguire 1, 4, 32, 64 o 128 ambienti in griglia oppure di sceglierne uno a schermo.
+- La vista segnala i reset di episodio e le spinte registrate da Pollen mjlab e Isaac Lab Newton.
+- Corretto il riuso dei valori dei giunti passivi passando a un task che invia solo i giunti attivi.
+
 ## 0.7.0 · 3 dicembre 2026
 
 - Cinque emozioni in Simula con gesti distinti di testa e becco e indicazione dello stato accanto alla vista 3D.

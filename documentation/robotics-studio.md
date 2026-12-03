@@ -71,7 +71,11 @@ Lo stato compare accanto alla vista 3D appena Studio rileva l’evento. I gesti 
 
 Per eseguire il trainer servono WSL 2 e la distribuzione `Microduck-Ubuntu` con CUDA. I riferimenti per preparare e verificare l’ambiente sono nel [manuale di addestramento](../training/README.md). L’installazione di FreeCAD, KiCad e ngspice serve per i rispettivi collaudi in **Progetto**.
 
-In **Addestra**, scegli il task e premi **Avvia addestramento**. Il riquadro di sinistra mostra insieme quattro ambienti CUDA o segue quello selezionato. Sotto la scena puoi scegliere la ricompensa, l'errore di velocità del task o la durata degli episodi. **Verifica la GPU** esegue tre iterazioni con 32 ambienti e conserva i parametri scelti. **Opzioni e checkpoint** apre i parametri e i file della sessione.
+In **Addestra**, scegli il task e premi **Avvia addestramento**. Nel riquadro **Ambienti in diretta** puoi scegliere 1, 4, 32, 64 o 128 ambienti. **In griglia** mostra le pose dello stesso passo PPO. **Uno alla volta** permette di scegliere quale ambiente inquadrare. Il numero di ambienti calcolati dal trainer si imposta in **Opzioni e checkpoint**. Se ne sono attivi meno di quelli richiesti nella vista, Studio mostra tutti quelli disponibili.
+
+Il bordo **R** segnala una ripartenza di episodio. In vista singola Studio indica se l'episodio è arrivato alla durata massima oppure è terminato prima. Il bordo **S** segnala una spinta registrata dal simulatore. Le griglie più dense riducono la frequenza e il dettaglio grafico dei riquadri. La vista usa le pose ricevute e applica lo stesso aggiornamento a tutta la griglia. Il trainer prosegue quando si apre un'altra scheda.
+
+Sotto la scena puoi scegliere la ricompensa, l'errore di velocità del task o la durata degli episodi. **Verifica la GPU** esegue tre iterazioni con 32 ambienti e conserva i parametri scelti. **Opzioni e checkpoint** apre i parametri e i file della sessione.
 
 **Sessione breve** parte con 32 ambienti e 45 aggiornamenti. **Sessione lunga** parte con 128 ambienti e 2.000 aggiornamenti, con checkpoint ogni 50. **Budget della ricetta** carica il conteggio di iterazioni della configurazione upstream mantenendo 128 ambienti per il profilo RTX 4050 misurato. Il tempo mostrato prima dell’avvio è una stima. Durante la sessione Studio lo aggiorna in base ai passi CUDA ricevuti. [Obiettivi, requisiti e tempi](addestramento-rtx4050.md)
 

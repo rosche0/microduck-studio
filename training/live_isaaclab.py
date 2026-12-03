@@ -3,16 +3,15 @@
 import os
 from pathlib import Path
 from shutil import copyfile
-from time import monotonic
 
 from training.checkpoint_stop import attach_checkpoint_stop
-from training.progress import pose_packet
 
 
 def install() -> None:
     import torch
     import warp as wp
     from isaaclab_rl.entrypoints.backends import train_rsl_rl
+    from training.live_events import LiveRollout
 
     wrap = train_rsl_rl.wrap_rsl_rl_env
     create_runner = train_rsl_rl.create_rsl_rl_runner
@@ -29,33 +28,21 @@ def install() -> None:
 
     def wrap_with_stream(env, agent_cfg):
         wrapped = wrap(env, agent_cfg)
-        robot = wrapped.unwrapped.scene["robot"]
+        rollout = LiveRollout(wrapped.unwrapped)
+        robot = rollout.robot
         origins = wrapped.unwrapped.scene.env_origins
         origins = origins if isinstance(origins, torch.Tensor) else wp.to_torch(origins)
-        names = robot.joint_names
-        worlds = wrapped.num_envs
         print(f'"cuda:0" : "{torch.cuda.get_device_name(0)}"', flush=True)
         step = wrapped.step
-        counter, next_frame = 0, 0.0
-        enabled = True
+        def read_pose(count):
+            root = robot.data.root_link_pose_w.torch[:count]
+            angles = robot.data.joint_pos.torch[:count]
+            # Newton transform quaternions are XYZW, MuJoCo reads WXYZ.
+            return torch.cat((root[:, :3] - origins[:count], root[:, 6:7], root[:, 3:6], angles), dim=1)
 
         def capture(actions):
-            nonlocal counter, next_frame, enabled
             result = step(actions)
-            counter += 1
-            now = monotonic()
-            if enabled and now >= next_frame:
-                next_frame = now + 0.10
-                try:
-                    count = min(4, worlds)
-                    root = robot.data.root_link_pose_w.torch[:count]
-                    angles = robot.data.joint_pos.torch[:count]
-                    # Newton transform quaternions are XYZW, MuJoCo reads WXYZ.
-                    pose = torch.cat((root[:, :3] - origins[:count], root[:, 6:7], root[:, 3:6], angles), dim=1)
-                    print(pose_packet(counter, worlds, names, pose.detach().cpu().tolist()), flush=True)
-                except (RuntimeError, ValueError) as exc:
-                    enabled = False
-                    print(f"[Studio] Flusso pose Newton interrotto. {exc}", flush=True)
+            rollout.publish(read_pose)
             return result
 
         wrapped.step = capture

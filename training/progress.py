@@ -5,6 +5,7 @@ import json
 import re
 
 from training.checkpoint_stop import CHECKPOINT_PREFIX, STOPPED_PREFIX
+from training.pose_stream import FRAME_PREFIX, PoseBatch, decode_frame
 
 ITERATION = re.compile(r"^Learning iteration (\d+)/(\d+)$")
 GPU = re.compile(r'^"cuda:\d+"\s*:\s*"([^"]+)"')
@@ -13,7 +14,6 @@ METRICS = {"Total steps": ("steps", int), "Steps per second": ("steps_per_second
            "Mean reward": ("reward", float), "Mean episode length": ("episode_steps", float),
            "Metrics/base_velocity/error_vel_xy": ("velocity_error", float),
            "Metrics/twist/error_vel_xy": ("velocity_error", float)}
-FRAME_PREFIX = "@microduck.pose "
 CHECKPOINT_NAME = re.compile(r"model_[0-9]+\.pt")
 POSE_SAMPLES_IN_LOG = 220
 
@@ -31,7 +31,7 @@ class TrainingProgress:
         self.run_directory = ""
         self.current = None
         self.iterations: dict[int, dict] = {}
-        self.frame: dict | None = None
+        self.frame: PoseBatch | dict | None = None
         self.frames_received = 0
         self.log_poses: list[str] = []
         self.stopped_checkpoint = ""
@@ -46,13 +46,15 @@ class TrainingProgress:
             if line.startswith(FRAME_PREFIX):
                 try:
                     payload = json.loads(line[len(FRAME_PREFIX):])
-                except json.JSONDecodeError:
+                    if not isinstance(payload, dict):
+                        continue
+                    frame = decode_frame(payload)
+                except (KeyError, TypeError, ValueError):
                     continue
-                if isinstance(payload, dict):
-                    self.frame = payload
-                    if self.frames_received < POSE_SAMPLES_IN_LOG:
-                        self.log_poses.append(line)
-                    self.frames_received += 1
+                self.frame = frame
+                if self.frames_received < POSE_SAMPLES_IN_LOG:
+                    self.log_poses.append(line)
+                self.frames_received += 1
                 continue
             console.append(raw)
             if line.startswith("[INFO] Logging experiment in directory: "):

@@ -451,7 +451,7 @@ class Studio(QMainWindow):
             self.results.refresh()
         elif page == "Guida":
             self.guide.document.setFocus()
-        elif page == "Addestramento" and self.training.live_view.last_step == 0:
+        elif page == "Addestramento" and self.training.progress.frame is None:
             if self.training.process.state() == self.training.process.ProcessState.NotRunning:
                 self.viewport.render(self.twin.data)
                 self.training.live_view.show_idle(self.viewport.image)

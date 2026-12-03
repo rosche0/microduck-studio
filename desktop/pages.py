@@ -26,6 +26,7 @@ from models.paths import RUNS
 from models.sources import ROOT
 from simulation.upstream import runtime
 from training.checkpoint_stop import TASK_MARKER
+from training.pose_stream import PREVIEW_COUNTS, PoseBatch
 from training.profiles import BENCHMARK_ENVS, ISAAC_TASK, OBJECTIVES, STEPS_PER_ENV, VELSTAND_TASK
 from training.profiles import duration_text, throughput_benchmark
 from training.progress import TrainingProgress
@@ -133,13 +134,27 @@ class Training(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(14)
-        arena, arena_layout = card("Ambiente di addestramento")
+        arena, arena_layout = card("Ambienti in diretta")
+        preview_controls = QHBoxLayout()
+        self.preview_count = QComboBox()
+        self.preview_count.setAccessibleName("Numero di ambienti da vedere")
+        for count in PREVIEW_COUNTS:
+            title = "1 ambiente" if count == 1 else f"{count} ambienti"
+            self.preview_count.addItem(title, count)
+        self.preview_count.setCurrentIndex(self.preview_count.findData(4))
+        self.preview_count.setToolTip("Numero di ambienti visibili. Il carico di addestramento si imposta in Opzioni.")
+        self.preview_layout = QComboBox()
+        self.preview_layout.setAccessibleName("Disposizione degli ambienti in diretta")
+        self.preview_layout.addItem("In griglia", "grid")
+        self.preview_layout.addItem("Uno alla volta", "focus")
         self.environment_choice = QComboBox()
         self.environment_choice.setAccessibleName("Ambiente CUDA osservato")
-        self.environment_choice.setMaximumWidth(260)
-        self.environment_choice.currentIndexChanged.connect(self.change_environment)
         self.environment_choice.hide()
-        arena_layout.addWidget(self.environment_choice)
+        for control in (self.preview_count, self.preview_layout, self.environment_choice):
+            preview_controls.addWidget(control)
+            control.currentIndexChanged.connect(self.change_environment)
+        preview_controls.addStretch()
+        arena_layout.addLayout(preview_controls)
         self.live_view = TrainingView(parallel=True)
         arena_layout.addWidget(self.live_view, 1)
         self.chart = TrainingChart()
@@ -624,33 +639,25 @@ class Training(QWidget):
             self.log.insertPlainText(value)
 
     def change_environment(self) -> None:
-        self.live_view.reset()
-        self.present_training_pose()
-        if self.process.state() == QProcess.ProcessState.NotRunning:
-            self.live_view.finish()
+        self.present_training_pose(force=True)
 
     def present_training_pose(self, *, force: bool = False) -> None:
         frame = self.progress.frame
         if frame is None:
             return
-        samples = frame.get("samples", [])
-        together = False
-        if samples:
-            if self.environment_choice.count() != len(samples) + 1:
-                with QSignalBlocker(self.environment_choice):
-                    self.environment_choice.clear()
-                    self.environment_choice.addItem(f"Mostra insieme · {len(samples)} ambienti", -1)
-                    for i in range(len(samples)):
-                        self.environment_choice.addItem(f"Ambiente {i + 1}", i)
-                self.environment_choice.show()
-            choice = self.environment_choice.currentData()
-            together = choice == -1
-            selected = max(0, choice)
-            frame = {**frame, **samples[selected], "environment": selected + 1}
-        try:
-            self.live_view.present(frame, together=together, force=force)
-        except (KeyError, RuntimeError, TypeError, ValueError) as exc:
-            self.live_view.caption.setText(str(exc))
+        available = len(frame) if isinstance(frame, PoseBatch) else len(frame.get("samples", [])) or 1
+        count = min(self.preview_count.currentData(), available)
+        focus = self.preview_layout.currentData() == "focus"
+        if self.environment_choice.count() != count:
+            selected = min(count - 1, max(0, self.environment_choice.currentIndex()))
+            with QSignalBlocker(self.environment_choice):
+                self.environment_choice.clear()
+                for i in range(count):
+                    self.environment_choice.addItem(f"Ambiente {i + 1}", i)
+                self.environment_choice.setCurrentIndex(selected)
+        self.environment_choice.setVisible(focus and count > 1)
+        selected = self.environment_choice.currentData() if focus else None
+        self.live_view.present_live(frame, count, selected, force=force)
 
     def show_progress(self, *, finished: bool = False) -> None:
         metrics = self.progress.iterations

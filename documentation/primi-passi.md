@@ -22,6 +22,8 @@ Premi **Camera del gemello** per analizzare l’inquadratura simulata, oppure **
 
 Apri **Addestra** e premi **Verifica la GPU** dopo aver configurato l’ambiente di addestramento. Scegli l’obiettivo e leggi cosa impara il robot. **Sessione lunga** usa 128 ambienti, 2.000 aggiornamenti e un checkpoint ogni 50. Premi **Avvia addestramento** per vedere le pose e i grafici. **Ferma al prossimo checkpoint** conclude con un salvataggio. **Riprendi ultimo checkpoint** riapre la sessione selezionata anche dopo aver chiuso Studio. [Tempi misurati sulla RTX 4050](addestramento-rtx4050.md)
 
+Nel riquadro **Ambienti in diretta** scegli quanti ambienti seguire e la disposizione **In griglia** oppure **Uno alla volta**. In quest'ultima puoi scegliere l'ambiente da osservare. La lettera **R** indica che è iniziato un nuovo episodio. La **S** indica una spinta del simulatore.
+
 In **Risultati**, confronta le traiettorie e le misure alle stesse velocità. **Prova in Simula** apre il checkpoint scelto nel gemello. Per ripristinare il controller di riferimento vai in **Addestra** e premi **Usa rete Pollen**.
 
 ## Installazione e dati

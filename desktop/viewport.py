@@ -119,21 +119,42 @@ class Viewport(QWidget):
             self.camera.lookat[:] = data.xpos[self.twin.trunk] + self.follow_offset()
         self.renderer.update_scene(data, camera=self.camera, scene_option=self.options)
 
-    def render_grid(self, states: Iterable[mj.MjData]) -> list[QImage]:
-        """Draw four views into one framebuffer and read it back once."""
+    def render_grid_tiles(self, states: Iterable[mj.MjData], start: int, columns: int, tile: tuple[int, int],
+                          *, dense: bool) -> None:
+        """Render a slice of a coherent batch into the shared offscreen buffer."""
         renderer = self.renderer
         renderer._gl_context.make_current()
         context = renderer._mjr_context
-        width, height = renderer.width // 2, renderer.height // 2
-        positions = []
-        for index, state in enumerate(states):
-            x, y = (index % 2) * width, (index // 2) * height
-            self.update_scene(state)
-            mj.mjr_render(mj.MjrRect(x, y, width, height), renderer.scene, context)
-            positions.append((x, y))
-        pixels = np.empty((renderer.height, renderer.width, 3), dtype=np.uint8)
-        mj.mjr_readPixels(pixels, None, mj.MjrRect(0, 0, renderer.width, renderer.height), context)
-        return [image_from_rgb(pixels[y:y + height, x:x + width][::-1]) for x, y in positions]
+        width, height = tile
+        lookat, follow = self.camera.lookat.copy(), self.follow
+        flags = renderer.scene.flags
+        effects = [int(mj.mjtRndFlag.mjRND_SHADOW), int(mj.mjtRndFlag.mjRND_REFLECTION)]
+        original_flags = flags[effects].copy()
+        try:
+            self.follow = True
+            if dense:
+                flags[effects] = 0
+            for index, state in enumerate(states, start):
+                x, y = (index % columns) * width, (index // columns) * height
+                self.update_scene(state)
+                mj.mjr_render(mj.MjrRect(x, y, width, height), renderer.scene, context)
+        finally:
+            flags[effects] = original_flags
+            self.camera.lookat[:] = lookat
+            self.follow = follow
+
+    def read_grid(self, columns: int, count: int, tile: tuple[int, int]) -> list[QImage]:
+        renderer = self.renderer
+        renderer._gl_context.make_current()
+        width, height = tile
+        rows = (count + columns - 1) // columns
+        pixels = np.empty((rows * height, columns * width, 3), dtype=np.uint8)
+        mj.mjr_readPixels(pixels, None, mj.MjrRect(0, 0, columns * width, rows * height), renderer._mjr_context)
+        images = []
+        for index in range(count):
+            x, y = (index % columns) * width, (index // columns) * height
+            images.append(image_from_rgb(pixels[y:y + height, x:x + width][::-1]))
+        return images
 
     def render(self, data, *, inspection=False, push_direction: np.ndarray | None = None) -> None:
         self.image = self.render_image(data, inspection=inspection, push_direction=push_direction)

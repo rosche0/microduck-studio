@@ -67,9 +67,9 @@ def training_trial(app, studio, out: Path) -> dict:
             "max_joint_delta_rad": training.live_view.max_joint_delta,
             "iterations": list(training.progress.iterations.values())}
     assert live_picture and live["frames_rendered"] >= 3 and live["max_joint_delta_rad"] > 0.01, live
-    assert live["grid_frames_rendered"] >= 3 and all(image_has_content(tile.image) for tile in training.live_view.tiles)
-    samples = training.progress.frame["samples"]
-    assert len({tuple(sample["joints"].values()) for sample in samples}) == 4
+    assert live["grid_frames_rendered"] >= 3 and all(map(image_has_content, training.live_view.grid.images))
+    frame = training.progress.frame
+    assert len(frame) == 32 and len({tuple(frame.sample(i)["joints"].values()) for i in range(32)}) == 32
     assert "RTX 4050" in live["gpu"] and len(live["iterations"]) == 3 and live["iterations"][-1]["steps"] == 768
     assert training.live_view.twin.tick_count == 0
     generated = set(training.runs().rglob("model_2.pt")) - before
@@ -190,7 +190,7 @@ def warm_start_trial(app, studio, out: Path) -> dict:
         poll(app, 0.12)
         if not graph_captured and not training.start_button.isEnabled() and len(training.chart.plot.samples) >= 3:
             assert training.live_view.frames_shown >= 3
-            assert all(image_has_content(tile.image) for tile in training.live_view.tiles)
+            assert all(map(image_has_content, training.live_view.grid.images))
             graph_captured = studio.grab().save(str(out / "training-live-reward.png"))
     assert training.status.text() == "Addestramento completato", training.log.toPlainText()
     log = training.job_log.read_text(encoding="utf-8")
@@ -217,13 +217,15 @@ def isaaclab_trial(app, studio, out: Path) -> dict:
         poll(app, 0.12)
         frames_in_grid = max(frames_in_grid, training.live_view.grid_frames_shown)
         if not captured and training.operation == "PPO" and frames_in_grid >= 3:
-            assert all(image_has_content(tile.image) for tile in training.live_view.tiles)
+            assert all(map(image_has_content, training.live_view.grid.images))
             captured = studio.grab().save(str(out / "isaaclab-grid-live.png"))
+            training.preview_layout.setCurrentIndex(training.preview_layout.findData("focus"))
             training.environment_choice.setCurrentIndex(training.environment_choice.findData(2))
+            poll(app, 0.12)
             assert training.live_view.last_environment == 3
             assert image_has_content(training.live_view.viewport.image)
             assert studio.grab().save(str(out / "isaaclab-live.png"))
-            training.environment_choice.setCurrentIndex(0)
+            training.preview_layout.setCurrentIndex(training.preview_layout.findData("grid"))
     log = training.log.toPlainText()
     (out / "isaaclab-training.log").write_text(log, encoding="utf-8")
     assert training.status.text() == "Valutazione salvata" and studio.page == "Risultati", log
@@ -244,7 +246,7 @@ def isaaclab_trial(app, studio, out: Path) -> dict:
     comparison = json.loads(training.comparison[2].read_text(encoding="utf-8"))
     assert comparison["sha256"] != comparison["baseline"]["sha256"]
     return {"gpu": training.progress.gpu, "iterations": iterations, "frames": training.progress.frames_received,
-            "viewable_environments": training.environment_choice.count() - 1, "grid_frames": frames_in_grid,
+            "viewable_environments": len(training.progress.frame), "grid_frames": frames_in_grid,
             "initial_checkpoint": training.first_checkpoint.name, "exported_checkpoint": training.last_checkpoint.name,
             "comparison": [{k: v for k, v in row.items() if k != "poses"} for row in comparison["trials"]]}
 

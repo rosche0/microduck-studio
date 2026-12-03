@@ -1,37 +1,30 @@
-"""Publish the first actual environment's pose while the pinned mjlab trainer runs."""
+"""Publish measured poses while the pinned mjlab trainer runs."""
 
 import sys
-from time import monotonic
 
 from mjlab.envs import ManagerBasedRlEnv
 from mjlab.scripts import train
 import torch
 
 from training.checkpoint_stop import attach_checkpoint_stop
-from training.progress import pose_packet
+from training.live_events import LiveRollout
 
 
 class LiveTrainingEnv(ManagerBasedRlEnv):
-    next_frame = 0.0
-    stream_enabled = True
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.rollout = LiveRollout(self)
 
     def step(self, action):
         result = super().step(action)
-        now = monotonic()
-        if self.stream_enabled and now >= self.next_frame:
-            self.next_frame = now + 0.10
-            try:
-                robot = self.scene["robot"]
-                count = min(4, self.num_envs)
-                root = robot.data.root_link_pose_w[:count]
-                position = root[:, :3] - self.scene.env_origins[:count]
-                angles = robot.data.joint_pos[:count]
-                poses = torch.cat((position, root[:, 3:], angles), dim=1).detach().cpu().tolist()
-                print(pose_packet(self.common_step_counter, self.num_envs, robot.joint_names, poses), flush=True)
-            except (RuntimeError, KeyError, ValueError) as exc:
-                self.stream_enabled = False
-                print(f"[Studio] Flusso pose interrotto: {exc}", flush=True)
+        self.rollout.publish(self.read_pose)
         return result
+
+    def read_pose(self, count):
+        robot = self.rollout.robot
+        root = robot.data.root_link_pose_w[:count]
+        return torch.cat((root[:, :3] - self.scene.env_origins[:count], root[:, 3:],
+                          robot.data.joint_pos[:count]), dim=1)
 
 
 if __name__ == "__main__":

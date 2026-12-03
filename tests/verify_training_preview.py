@@ -80,6 +80,9 @@ def examine_view(studio, count: int, layout: str, out: Path) -> dict:
         timer.stop()
     assert len(frame_times) >= 3 and view.last_step > first_step
     assert not panel.start_button.isEnabled() and "In diretta" in view.caption.text()
+    # Between slices the scratch model can already contain a tile from the next
+    # batch. Inspect the completed batch together with its displayed first pose.
+    await_condition(panel, lambda: view.drawing is None, 5)
     preview = view.drawn
     assert isinstance(preview.frame, PoseBatch) and len(preview.frame) == 128
     images = view.grid.images if selected is None else [view.viewport.image]

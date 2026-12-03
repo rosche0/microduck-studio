@@ -13,7 +13,8 @@ from PySide6.QtWidgets import QApplication
 from desktop.main import PAGES, Studio
 from desktop.pages import ISAAC_TASK, VELSTAND_TASK
 from manufacturing.bom import SOURCE
-from models.sources import ROOT, digest
+from models.paths import RUNS
+from models.sources import digest
 from simulation.policies import LOCAL_WALK
 from tests.verify_desktop import poll
 
@@ -151,7 +152,7 @@ def training_trial(app, studio, out: Path) -> dict:
     assert training.status.text() == "Valutazione ONNX completata", evaluation_log
     assert training.preview_button.isEnabled()
     sha = digest(candidate.read_bytes())
-    evidence = ROOT / "runs" / "policy-evaluation" / sha[:12] / "result.json"
+    evidence = RUNS / "policy-evaluation" / sha[:12] / "result.json"
     evaluation = json.loads(evidence.read_text(encoding="utf-8"))
     assert evaluation["sha256"] == sha and len(evaluation["trials"]) == 2
     training.preview_button.click()

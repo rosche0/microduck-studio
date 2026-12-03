@@ -9,6 +9,6 @@ uv pip sync --target "$runtime\Lib\site-packages" --link-mode copy --python "$ru
 & "$runtime\python.exe" -m distribution.build_windows --iscc $iscc --runtime $runtime --sources '.sources' --crt $crt --out 'runs/distribution'
 ```
 
-`$runtime` indica la cartella di CPython, `$iscc` il file `ISCC.exe` e `$crt` la cartella `x64\Microsoft.VC143.CRT` del redistributable. Il builder verifica i checksum degli asset e dei modelli, le versioni Python e delle dipendenze e la revisione BAM. Scrive il setup, il suo SHA-256 e `build-info.json` con l’identificativo del commit e del runtime.
+`$runtime` indica la cartella di CPython, `$iscc` il file `ISCC.exe` e `$crt` la cartella `x64\Microsoft.VC143.CRT` del redistributable. Il builder verifica i checksum degli asset e dei modelli, le versioni Python e delle dipendenze e la revisione BAM. Prepara gli XML per Becco, Appartamento e Palla prima di compilare il setup. Scrive l'eseguibile, il suo SHA-256 e `build-info.json` con l’identificativo del commit e del runtime.
 
 Dopo la compilazione, prova installazione da menu Start, riapertura, rapporto salvato, riparazione e disinstallazione con un profilo di test. `MICRODUCK_PROFILE_DIR` permette di isolare i dati durante le prove. La cartella dati usuale resta separata dai file riscritti dal setup.

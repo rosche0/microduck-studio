@@ -1,0 +1,307 @@
+{
+  "installer": {
+    "clean_install_s": 73.48,
+    "setup_bytes": 780875504,
+    "setup_sha256": "329dba068fefafae6fe0318fef9bf4c56ac7303817a9a99051cadf0b9799a796",
+    "authenticode": "NotSigned",
+    "setup_revision": "0eb4c646cf29a9f51392a7431b2e655b9edbedb6",
+    "start_menu": true,
+    "windows_high_performance_gpu": true,
+    "composed_scenes_equal_to_preceding_build": 4,
+    "checksummed_assets_offline": true,
+    "loaded_simulation_scenes": 6,
+    "start_window_s": 8.65,
+    "single_window_after_reopens": 1,
+    "extra_launches": 3,
+    "graceful_close": true,
+    "reopen_after_interruption_s": 6.18,
+    "stale_lock_cleared": true,
+    "installed_native_flows": [
+      "first-use and reopen",
+      "simulation, push and self-right",
+      "offline Italian audio and vision"
+    ],
+    "installed_advanced_flows": [
+      "Pollen PPO CUDA",
+      "NVIDIA Isaac Lab Newton CUDA",
+      "FreeCAD",
+      "Pollen WSL2",
+      "KiCad and SPICE"
+    ],
+    "unexpected_pycache_files": 0,
+    "composed_scenes_left_untouched": true,
+    "repair_s": 91.15,
+    "restored_after_repair": true,
+    "data_preserved_after_repair": true,
+    "uninstall_s": 4.24,
+    "uninstall_removed_entry": true,
+    "uninstall_removed_shortcut": true,
+    "uninstall_removed_app_folder": true,
+    "data_preserved_after_uninstall": true,
+    "generated_training_files": 9,
+    "generated_training_files_unchanged": 9
+  },
+  "clean_source": {
+    "revision": "0eb4c646cf29a9f51392a7431b2e655b9edbedb6",
+    "procedure_count": 17,
+    "clean_after": true,
+    "checks": [
+      {
+        "module": "models.sources",
+        "returncode": 0,
+        "wall_s": 1.742798600000242
+      },
+      {
+        "module": "pytest",
+        "returncode": 0,
+        "wall_s": 14.219853000000512
+      },
+      {
+        "module": "mechanical.verify_home",
+        "returncode": 0,
+        "wall_s": 2.7663590000011027
+      },
+      {
+        "module": "simulation.verify",
+        "returncode": 0,
+        "wall_s": 8.82799309999973
+      },
+      {
+        "module": "simulation.robustness",
+        "returncode": 0,
+        "wall_s": 7.224523000000772
+      },
+      {
+        "module": "training.compare_official",
+        "returncode": 0,
+        "wall_s": 4.499489300000278
+      },
+      {
+        "module": "simulation.verify_gait",
+        "returncode": 0,
+        "wall_s": 19.861322400000063
+      },
+      {
+        "module": "simulation.verify_maneuvers",
+        "returncode": 0,
+        "wall_s": 113.0384113
+      },
+      {
+        "module": "simulation.verify_pick",
+        "returncode": 0,
+        "wall_s": 2.3047022000009747
+      },
+      {
+        "module": "simulation.verify_push",
+        "returncode": 0,
+        "wall_s": 4.365100600000005
+      },
+      {
+        "module": "simulation.verify_getup",
+        "returncode": 0,
+        "wall_s": 5.43802180000057
+      },
+      {
+        "module": "ai.verify_assistant",
+        "returncode": 0,
+        "wall_s": 20.10452869999972
+      },
+      {
+        "module": "tests.verify_desktop",
+        "returncode": 0,
+        "wall_s": 38.14546470000096
+      },
+      {
+        "module": "tests.verify_product",
+        "returncode": 0,
+        "wall_s": 6.716876300000877
+      },
+      {
+        "module": "tests.verify_assistant_desktop",
+        "returncode": 0,
+        "wall_s": 11.470663800000693
+      },
+      {
+        "module": "tests.verify_workspace",
+        "returncode": 0,
+        "wall_s": 29.775326799999675
+      },
+      {
+        "module": "manufacturing.bom",
+        "returncode": 0,
+        "wall_s": 0.24343670000052953
+      }
+    ]
+  },
+  "interface": {
+    "initial_window_s": 2.46706660000018,
+    "guide_keyboard": true,
+    "minimum_width": 1010,
+    "minimum_height": 670,
+    "parallel_launches": 3,
+    "one_window": true,
+    "activation_requests": 5,
+    "parallel_launches_s": 0.9216733999983262,
+    "training_activation_s": 0.5796226000002207,
+    "comparison_activation_s": 0.6199549000011757,
+    "lock_reopened": true
+  },
+  "cuda": {
+    "pollen": {
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "frames_received": 14,
+      "iterations": [
+        {
+          "iteration": 0,
+          "total_at_start": 3,
+          "steps": 256,
+          "steps_per_second": 173,
+          "velocity_error": 0.0,
+          "eta": "00:00:02"
+        },
+        {
+          "iteration": 1,
+          "total_at_start": 3,
+          "steps": 512,
+          "steps_per_second": 224,
+          "reward": -7.34,
+          "episode_steps": 15.0,
+          "velocity_error": 0.0027,
+          "eta": "00:00:01"
+        },
+        {
+          "iteration": 2,
+          "total_at_start": 3,
+          "steps": 768,
+          "steps_per_second": 234,
+          "reward": -8.55,
+          "episode_steps": 21.25,
+          "velocity_error": 0.0127,
+          "eta": "00:00:00"
+        }
+      ],
+      "onnx_shape": [
+        1,
+        14
+      ]
+    },
+    "newton": {
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "frames_received": 15,
+      "environments_visible": 4,
+      "iterations": [
+        {
+          "iteration": 3750,
+          "total_at_start": 3753,
+          "steps": 384,
+          "steps_per_second": 131,
+          "velocity_error": 0.0,
+          "eta": "0:00:05"
+        },
+        {
+          "iteration": 3751,
+          "total_at_start": 3753,
+          "steps": 768,
+          "steps_per_second": 780,
+          "velocity_error": 0.0,
+          "eta": "0:00:01"
+        },
+        {
+          "iteration": 3752,
+          "total_at_start": 3753,
+          "steps": 1152,
+          "steps_per_second": 735,
+          "velocity_error": 0.0,
+          "eta": "0:00:00"
+        }
+      ],
+      "exported_checkpoint": "model_3752.pt"
+    },
+    "stopped_with_checkpoint": {
+      "Mjlab-VelStand-Flat-Backlash-MicroDuck": {
+        "iterations_before_stop": 21,
+        "checkpoint": "model_20.pt",
+        "checkpoint_bytes": 4843281
+      },
+      "IsaacContrib-Velocity-Flat-MicroDuck": {
+        "iterations_before_stop": 11,
+        "checkpoint": "model_3760.pt",
+        "checkpoint_bytes": 4843381
+      }
+    }
+  },
+  "viewport": {
+    "gpu": {
+      "vendor": "NVIDIA Corporation",
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2"
+    },
+    "scene": "becco",
+    "viewport_px": [
+      960,
+      640
+    ],
+    "msaa_samples": 4,
+    "monitor_hz": 144.0031648150867,
+    "elapsed_s": 30.002703599999222,
+    "sim_s": 29.97999999999832,
+    "fps": 71.29357502302078,
+    "sim_ratio": 0.9992432815287718,
+    "duplicate_poses": 1,
+    "step_jumps_gt30ms": 2,
+    "timings_ms": {
+      "physics": {
+        "samples": 1499,
+        "p50": 1.9408000007388182,
+        "p95": 3.752030000032391,
+        "max": 7.097399999111076
+      },
+      "viewport": {
+        "samples": 2139,
+        "p50": 5.15590000031807,
+        "p95": 7.9377699999895395,
+        "max": 35.44800000054238
+      },
+      "mjr_render": {
+        "samples": 2139,
+        "p50": 0.43710000136343297,
+        "p95": 1.5059300007123964,
+        "max": 26.271399998222478
+      },
+      "read_pixels": {
+        "samples": 2139,
+        "p50": 1.9647000008262694,
+        "p95": 2.9527100001359936,
+        "max": 7.519099999626633
+      },
+      "frame_spacing": {
+        "samples": 2138,
+        "p50": 14.016049999554525,
+        "p95": 17.24212500075737,
+        "max": 43.25520000020333
+      },
+      "pose_spacing": {
+        "samples": 2138,
+        "p50": 14.005299999549692,
+        "p95": 15.790764999929774,
+        "max": 41.46719999879522
+      }
+    }
+  },
+  "default_wizard": {
+    "first_page_buttons": [
+      "Installa",
+      "Annulla"
+    ],
+    "confirmations_before_installation": 1,
+    "install_copy_s": 95.2,
+    "opened_from_finish": true,
+    "single_window": true,
+    "default_shortcut": true,
+    "default_profile_opened": true,
+    "version": "0.4.0"
+  },
+  "saved_comparison": {
+    "iterations": 45,
+    "model_sha256": "eaa50015b03074794a61debb3956f9989f1f80e074090d26f7bb48a9c1eafa71"
+  }
+}

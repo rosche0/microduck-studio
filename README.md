@@ -6,7 +6,7 @@ Gemello ingegneristico del Microduck di Pollen Robotics e Hugging Face, con mode
 
 Apri **Microduck-Studio-0.4.0-Windows-x64-Setup.exe** e premi **Installa**. Il pacchetto offline contiene il simulatore, i comandi vocali e i modelli di visione. Al termine ritrovi **Microduck Studio** nel menu Start. L’addestramento CUDA e gli strumenti di ingegneria richiedono la configurazione descritta nel manuale.
 
-Per partire apri **Guida** o premi **F1**. In una copia di sviluppo usa **Installa-Microduck.cmd** per preparare l’ambiente e **Apri-Microduck.cmd** per avviare Studio. [Guida rapida](documentation/primi-passi.md) · [Manuale](documentation/robotics-studio.md) · [Distinta costi](manufacturing/distinta-costi.md)
+Per partire apri **Guida** o premi **F1**. In una copia di sviluppo usa **Installa-Microduck.cmd** per preparare l’ambiente e **Apri-Microduck.cmd** per avviare Studio. [Guida rapida](documentation/primi-passi.md) · [Manuale](documentation/robotics-studio.md) · [Collaudo del setup 0.4.0](documentation/rilascio-studio-0.4.0.md) · [Distinta costi](manufacturing/distinta-costi.md)
 
 - **Gemello digitale**. Premi **Cammina** per la prova a 0,25 m/s. In Piano e Becco il comando **Avanti** supporta il controllo della velocità e della direzione in marcia rettilinea. Per la prova lenta imposta **Avanti** a 0,15 m/s e premi **Avvia**. **Fermo** azzera il comando mantenendo l'equilibrio e **Passo** avanza di 20 ms.
 - **Manovre direzionali**. In Piano e Becco, [rotazione, laterale, retromarcia e curva](documentation/manovre.md) usano il feedback del gemello agli intervalli indicati.

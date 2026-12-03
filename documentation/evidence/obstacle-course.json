@@ -1,0 +1,121 @@
+{
+  "release": {
+    "from_version": "0.4.0",
+    "version": "0.5.0",
+    "revision": "881d1d9d6dca9b0aa682f467aa214c93c11d1735",
+    "setup_sha256": "4b106820af47b17c51f01309d85ad440060631ffe2f5a7675567b2f99f54adc1",
+    "setup_bytes": 780884811,
+    "update_s": 87.1,
+    "comparison_files_unchanged": 4,
+    "source_procedures": 19,
+    "renderer": [
+      "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2"
+    ],
+    "default_profile_opened": true,
+    "video": {
+      "file": "Microduck-Studio-Percorso-a-ostacoli.mp4",
+      "width": 1536,
+      "height": 864,
+      "fps": 25,
+      "frames": 419,
+      "duration_s": 16.76,
+      "run": {
+        "seed": 5,
+        "duration_s": 13.72,
+        "arrived": true,
+        "crossed": [
+          "soglia_1",
+          "soglia_2",
+          "soglia_3"
+        ],
+        "contacted": [
+          "soglia_1",
+          "soglia_2",
+          "soglia_3"
+        ],
+        "pushes": [
+          {
+            "at_s": 2.44,
+            "x_m": 0.2112425019090733,
+            "lateral_force_n": 1.5214525897498192,
+            "duration_s": 0.16
+          },
+          {
+            "at_s": 6.02,
+            "x_m": 0.8513666950998103,
+            "lateral_force_n": -4.956647165571095,
+            "duration_s": 0.16
+          },
+          {
+            "at_s": 11.44,
+            "x_m": 1.5624826793475468,
+            "lateral_force_n": -1.2545273998522923,
+            "duration_s": 0.14
+          }
+        ],
+        "falls": 1,
+        "recoveries": [
+          {
+            "fall_at_s": 6.34,
+            "standing_at_s": 7.56,
+            "rise_s": 1.22,
+            "standing_x_m": 0.9250905258043455,
+            "rocking": false
+          }
+        ],
+        "advance_after_rise_m": 1.1958172029343066,
+        "final_speed_mps": 0.2546866398834444,
+        "final_alternating_steps": 5,
+        "peak_tilt_deg": 109.39287321665259,
+        "issues": []
+      }
+    }
+  },
+  "video_sha256": "0190f1ad487a499c9f970316db107eebc48feaf9fd346bdfb59b7d635b5d58a2",
+  "calibration": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "experimental_initial_successes": 10,
+    "retuned_neutral_beak_successes": 12
+  },
+  "independent_seeds": {
+    "studio_closed_beak_successes": 32,
+    "total": 32,
+    "reproducible": true,
+    "no_push_control": {
+      "seed": 5,
+      "duration_s": 10.22,
+      "arrived": true,
+      "crossed": [
+        "soglia_1",
+        "soglia_2",
+        "soglia_3"
+      ],
+      "contacted": [
+        "soglia_1",
+        "soglia_2",
+        "soglia_3"
+      ],
+      "pushes": [],
+      "falls": 0,
+      "recoveries": [],
+      "advance_after_rise_m": null,
+      "final_speed_mps": 0.2600086910766237,
+      "final_alternating_steps": 5,
+      "peak_tilt_deg": 6.451800005884112,
+      "issues": []
+    }
+  }
+}

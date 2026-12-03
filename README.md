@@ -4,7 +4,7 @@ Gemello ingegneristico del Microduck di Pollen Robotics e Hugging Face, con mode
 
 ## Installa su Windows 11
 
-Apri **Microduck-Studio-0.7.0-Windows-x64-Setup.exe** e premi **Installa**. Il pacchetto offline contiene il simulatore, i comandi vocali e i modelli di visione. Al termine ritrovi **Microduck Studio** nel menu Start. L’addestramento CUDA e gli strumenti di ingegneria richiedono la configurazione descritta nel manuale.
+Apri **Microduck-Studio-0.8.0-Windows-x64-Setup.exe** e premi **Installa**. Il pacchetto offline contiene il simulatore, i comandi vocali e i modelli di visione. Al termine ritrovi **Microduck Studio** nel menu Start. L’addestramento CUDA e gli strumenti di ingegneria richiedono la configurazione descritta nel manuale.
 
 Per partire apri **Guida** o premi **F1**. In una copia di sviluppo usa **Installa-Microduck.cmd** per preparare l’ambiente e **Apri-Microduck.cmd** per avviare Studio. [Guida rapida](documentation/primi-passi.md) · [Manuale](documentation/robotics-studio.md) · [Collaudo](documentation/collaudo.md) · [Distinta costi](manufacturing/distinta-costi.md)
 
@@ -16,7 +16,7 @@ Per partire apri **Guida** o premi **F1**. In una copia di sviluppo usa **Instal
 - **FreeCAD**. Apri **Apri-CAD.cmd** per il modello di studio separato. Gli STEP e le STL verificati sono raccolti in `mechanical/reference`.
 - **Becco ricostruito**. Studio si apre con 15 attuatori. In **Controllo** puoi muovere la mandibola con il cursore oppure scegliere **Presa a terra** per sincronizzarla con il corpo. [Verifica della presa a terra](documentation/becco-presa.md)
 - **Sensori** e **Telemetria**. Ispeziona camera, ToF, IMU e tracce del controller. Il CSV registra a 50 Hz la velocità misurata, il comando richiesto e l'ingresso effettivo della policy.
-- **Addestra e Risultati**. Avvia VelStand dai pesi Pollen o il task ufficiale Isaac Lab su Newton. Osserva fino a quattro ambienti CUDA, rivedi il confronto e prova nel gemello la rete misurata. [Flusso NVIDIA e prove](documentation/flusso-nvidia.md)
+- **Addestra e Risultati**. Avvia VelStand dai pesi Pollen o il task ufficiale Isaac Lab su Newton. Segui fino a 128 ambienti CUDA in griglia o scegli quello da osservare. Rivedi il confronto e prova nel gemello la rete misurata. [Flusso NVIDIA e prove](documentation/flusso-nvidia.md)
 - **Assistente**. Usa i modelli locali per i comandi vocali italiani e l’analisi della camera. Studio risponde con i quattro versi originali del Microduck. [Uso, riproduzione delle prove e licenze](ai/README.md)
 
 ## Riproduzione delle prove

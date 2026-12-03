@@ -12,7 +12,7 @@ L'addestramento da dimostrazioni richiede una traccia sincronizzata di osservazi
 
 ## Diretta e confronto tra checkpoint
 
-I trainer inviano la posa della radice e gli angoli dei primi quattro ambienti CUDA fino a 10 volte al secondo. Studio usa queste pose per disegnare le mesh Pollen. La frequenza dipende dai passi effettivamente eseguiti durante la raccolta delle esperienze. I grafici usano la ricompensa media per episodio, l'errore di velocità XY e la durata media degli episodi quando il trainer li pubblica.
+I trainer inviano la posa della radice, gli angoli dei giunti e gli eventi fino ai primi 128 ambienti CUDA, al massimo 10 volte al secondo. La frequenza dipende dai passi effettivamente eseguiti durante la raccolta delle esperienze. Studio mostra 1, 4, 32, 64 o 128 ambienti e può inquadrare ciascuno singolarmente. La griglia aggiorna insieme tutti i riquadri con dati dello stesso passo e limita il lavoro grafico per mantenere reattivi i controlli. **R** indica un nuovo episodio, **S** una spinta del simulatore. I grafici usano la ricompensa media per episodio, l'errore di velocità XY e la durata media degli episodi quando il trainer li pubblica.
 
 L'opzione **Parti dalla camminata Pollen** carica pesi, normalizzatore e ottimizzatore di `velocity2/441tzs6d_3750` dalla revisione Hugging Face fissata nel launcher. Il curriculum VelStand riparte insieme alla sessione usando la modalità ufficiale `MICRODUCK_WARM_START`. [Procedura checkpoint Pollen](https://github.com/pollen-robotics/microduck_rl/blob/0daab160d3fb1c2cbaba16a4a19052f36709dd9e/docs/training_checkpoints.md)
 
@@ -51,7 +51,7 @@ bash training/isaaclab.sh warm flat --num_envs 32 --max_iterations 60 --seed 42
 bash training/isaaclab.sh export flat /percorso/model_2.pt /percorso/rete.onnx
 ```
 
-L'estensione legge le pose dopo il passo di Newton. Studio mostra quattro ambienti selezionabili. L'esportatore usa la riproduzione RSL-RL di Isaac Lab e incorpora i pesi nel file ONNX. La valutazione Windows esegue le reti su MuJoCo nella stessa scena e negli stessi profili. [Flusso e risultati](../documentation/flusso-nvidia.md)
+L'estensione legge le pose dopo il passo di Newton, inclusi i reset effettuati nello stesso passo. L'esportatore usa la riproduzione RSL-RL di Isaac Lab e incorpora i pesi nel file ONNX. La valutazione Windows esegue le reti su MuJoCo nella stessa scena e negli stessi profili. [Flusso e risultati](../documentation/flusso-nvidia.md)
 
 **Parti dalla camminata Pollen** in modalità Isaac Lab carica lo stesso checkpoint pubblico della prova Pollen e ne verifica lo SHA-256. Usa un tasso di apprendimento fisso di 0,00005 e due epoche per aggiornamento. Il rapporto confronta una copia del checkpoint iniziale con l'ultimo salvato.
 

@@ -30,11 +30,11 @@ Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
 Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Microduck Studio"; Filename: "{app}\.runtime\python\pythonw.exe"; Parameters: "-m desktop.launcher"; WorkingDir: "{app}"; IconFilename: "{app}\desktop\studio.ico"
+Name: "{autoprograms}\Microduck Studio"; Filename: "{app}\.runtime\python\pythonw.exe"; Parameters: "-B -m desktop.launcher"; WorkingDir: "{app}"; IconFilename: "{app}\desktop\studio.ico"
 
 [Registry]
 Root: HKCU; Subkey: "Software\Microsoft\DirectX\UserGpuPreferences"; ValueType: string; ValueName: "{app}\.runtime\python\pythonw.exe"; ValueData: "GpuPreference=2;"; Flags: uninsdeletevalue
 Root: HKCU; Subkey: "Software\Microsoft\DirectX\UserGpuPreferences"; ValueType: string; ValueName: "{app}\.runtime\python\python.exe"; ValueData: "GpuPreference=2;"; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{app}\.runtime\python\pythonw.exe"; Parameters: "-m desktop.launcher"; WorkingDir: "{app}"; Description: "Apri Microduck Studio"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\.runtime\python\pythonw.exe"; Parameters: "-B -m desktop.launcher"; WorkingDir: "{app}"; Description: "Apri Microduck Studio"; Flags: nowait postinstall skipifsilent

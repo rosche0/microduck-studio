@@ -13,8 +13,29 @@ from desktop.version import VERSION
 from models.paths import INSTALLED, PROFILE, RUNS
 
 
+def startup_panel(icon):
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QColor, QFont, QPainter, QPixmap
+    from PySide6.QtWidgets import QSplashScreen
+
+    banner = QPixmap(426, 144)
+    banner.fill(QColor("#1d2025"))
+    painter = QPainter(banner)
+    painter.drawPixmap(24, 33, icon.pixmap(62, 62))
+    painter.setFont(QFont("Segoe UI", 22, QFont.Weight.DemiBold))
+    painter.setPen(QColor("#f5f2e9"))
+    painter.drawText(105, 71, "Microduck Studio")
+    painter.end()
+    panel = QSplashScreen(banner)
+    panel.showMessage("Verifica delle risorse locali…",
+                      Qt.AlignmentFlag.AlignBottom | Qt.AlignmentFlag.AlignHCenter, QColor("#c6d1de"))
+    panel.show()
+    return panel
+
+
 def start_studio(window_factory) -> int:
-    from PySide6.QtGui import QIcon
+    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QColor, QIcon
     from PySide6.QtWidgets import QApplication
 
     from desktop.instance import Instance
@@ -27,28 +48,51 @@ def start_studio(window_factory) -> int:
     app = QApplication([sys.argv[0], *qt_args])
     app.setApplicationName("Microduck Studio")
     app.setApplicationVersion(VERSION)
-    app.setWindowIcon(QIcon(str(Path(__file__).with_name("studio.ico"))))
+    icon = QIcon(str(Path(__file__).with_name("studio.ico")))
+    app.setWindowIcon(icon)
     page = "Addestramento" if options.addestramento else "Guida" if options.guida else None
     activation = {"report": str(options.confronto.resolve()) if options.confronto else None, "page": page}
     instance = Instance(PROFILE, app)
+    panel = None
+    window = None
+    pending = []
+
+    def activate(request):
+        if window is None:
+            pending.append(request)
+        else:
+            window.handle_activation(request)
+
     try:
         if not instance.claim():
             instance.forward(activation)
             return 0
+        instance.activated.connect(activate)
+        panel = startup_panel(icon)
+        app.processEvents()
         # A second launch only needs Qt and the local channel. Keep the models in the original window.
         from models.sources import verify
 
         verify()
+        panel.showMessage("Apertura del simulatore…",
+                          Qt.AlignmentFlag.AlignBottom | Qt.AlignmentFlag.AlignHCenter, QColor("#c6d1de"))
+        app.processEvents()
         if window_factory is None:
             from desktop.main import Studio
 
             window_factory = Studio
         window = window_factory()
-        instance.activated.connect(window.handle_activation)
         window.show()
+        panel.finish(window)
+        panel = None
         window.handle_activation(activation)
+        for request in pending:
+            window.handle_activation(request)
+        pending.clear()
         return app.exec()
     finally:
+        if panel is not None:
+            panel.close()
         instance.close()
 
 

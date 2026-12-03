@@ -82,7 +82,7 @@ class Instance(QObject):
         if socket.bytesToWrite() and not socket.waitForBytesWritten(1000):
             raise OSError("Studio è già aperto. Riprova quando la finestra risponde.")
         if not socket.canReadLine():
-            socket.waitForReadyRead(12_000)
+            socket.waitForReadyRead(45_000)
         if bytes(socket.readLine()) != b"ok\n":
             raise OSError("Studio è già aperto. Riprova quando la finestra risponde.")
 

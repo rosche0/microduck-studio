@@ -9,6 +9,6 @@ if not exist "%MICRODUCK_PYBIN%\pythonw.exe" (
   exit /b 1
 )
 if exist "runs\startup\prefer-rtx" (
-  "%MICRODUCK_PYBIN%\python.exe" -m desktop.gpu_preference >> "runs\startup\gpu-preference.log" 2>&1
+  "%MICRODUCK_PYBIN%\python.exe" -B -m desktop.gpu_preference >> "runs\startup\gpu-preference.log" 2>&1
 )
-start "" "%MICRODUCK_PYBIN%\pythonw.exe" -m desktop.launcher %*
+start "" "%MICRODUCK_PYBIN%\pythonw.exe" -B -m desktop.launcher %*

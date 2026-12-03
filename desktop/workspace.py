@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 
 from desktop.widgets import button, card, decimal, label
 from manufacturing.bom import SOURCE, estimate, load, money
-from models.paths import CAD, RUNS
+from models.paths import CAD, INSTALLED, RUNS
 from models.sources import ROOT, SOURCES
 from simulation.upstream import inference
 
@@ -27,7 +27,8 @@ def open_path(path: Path) -> bool:
 def python_command(*args: str) -> tuple[str, list[str]]:
     executable = Path(sys.executable)
     console = executable.with_name("python.exe")
-    return str(console if console.is_file() else executable), list(args)
+    flags = ["-B", *args] if INSTALLED else list(args)
+    return str(console if console.is_file() else executable), flags
 
 
 def wsl_path(path: Path) -> str:

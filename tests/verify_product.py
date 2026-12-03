@@ -57,6 +57,10 @@ def main() -> None:
         document = window.guide.document.toPlainText()
         assert all(text in document for text in ("Prova rialzata", "quattro versi", "Verifica la GPU", "studio.log"))
         assert window.grab().save(str(out / "guida.png"))
+        window.guide.manual.click()
+        assert "Spinta laterale" in window.guide.document.toPlainText()
+        window.guide.manual.click()
+        assert "Primi passi" in window.guide.document.toPlainText()
         sim = next(control for control in window.guide.findChildren(QPushButton) if control.text() == "Apri Simula")
         sim.click()
         assert window.page == "Gemello digitale" and window.getup_button.isVisible()
@@ -81,7 +85,7 @@ def main() -> None:
             env = dict(os.environ, MICRODUCK_PROFILE_DIR=str(profile))
 
             def launch(*options):
-                return subprocess.Popen([str(executable), "-m", "desktop.launcher", *options], cwd=ROOT, env=env)
+                return subprocess.Popen([str(executable), "-B", "-m", "desktop.launcher", *options], cwd=ROOT, env=env)
 
             try:
                 window.showMinimized()

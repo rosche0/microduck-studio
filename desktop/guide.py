@@ -18,14 +18,23 @@ class Guide(QWidget):
         actions.addWidget(button("Apri Assistente", lambda: navigate("Assistente")))
         actions.addWidget(button("Apri Addestra", lambda: navigate("Addestramento")))
         actions.addStretch()
+        self.manual = button("Manuale tecnico", self.show_manual)
+        self.manual.setCheckable(True)
+        actions.addWidget(self.manual)
         actions.addWidget(button("Apri dati e registro", lambda: self.open_data(show_message)))
         layout.addLayout(actions)
         self.document = QTextBrowser()
         self.document.setObjectName("quickGuide")
-        self.document.setAccessibleName("Guida rapida di Microduck Studio")
         self.document.setOpenLinks(False)
-        self.document.setMarkdown((ROOT / "documentation" / "primi-passi.md").read_text(encoding="utf-8"))
         layout.addWidget(self.document, 1)
+        self.show_manual(False)
+
+    def show_manual(self, detailed: bool) -> None:
+        name = "robotics-studio.md" if detailed else "primi-passi.md"
+        self.document.setMarkdown((ROOT / "documentation" / name).read_text(encoding="utf-8"))
+        title = "Manuale tecnico" if detailed else "Guida rapida"
+        self.document.setAccessibleName(f"{title} di Microduck Studio")
+        self.manual.setText("Torna alla guida rapida" if detailed else "Manuale tecnico")
 
     def open_data(self, show_message) -> None:
         try:

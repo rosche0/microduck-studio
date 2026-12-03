@@ -12,6 +12,8 @@ Premi **Presa e sollevamento** per vedere il paperotto prendere la bacchetta dal
 
 Nella scena **Becco**, apri **Emozioni** sopra la vista 3D. **Accarezza** rende il paperotto contento, **Attira l’attenzione** lo incuriosisce e **Dai una spintarella** produce una spinta laterale. Due spintarelle ravvicinate possono farlo rimanere offeso. Per vedere qualsiasi gesto, apri **Prova un’emozione**. Lo stato appare accanto al menu. Dopo 18 secondi simulati da fermo senza interazioni il paperotto si annoia.
 
+Per interagire direttamente nella vista, premi **Gioca col mouse**. Fai clic sul paperotto per accarezzarlo oppure trascina partendo dal suo corpo per spingerlo nella direzione del gesto. Puoi ruotare la camera trascinando sullo sfondo.
+
 ## Prova la voce e la visione
 
 Apri **Progetto → Assistente**. Scrivi «cammina» oppure premi **Parla** e pronuncialo. Il microfono parte quando lo chiedi. Puoi provare lo stesso comando con **Apri audio**. Le risposte sonore sono i quattro versi Pollen per conferma, errore, felicità e curiosità. Puoi sentirli con **Ascolta verso**.

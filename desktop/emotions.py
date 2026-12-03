@@ -84,13 +84,15 @@ class EmotionControls(QWidget):
     def animate(self, protected: bool) -> bool:
         return self.available(protected) and self.steady() and self.still() and not self.push_ticks
 
-    def request(self, action: str | Emotion) -> None:
+    def request(self, action: str | Emotion, *, direction: np.ndarray | None = None) -> None:
         if isinstance(action, Emotion):
             self.reactions.interact(action, "prova manuale")
         elif action == "push":
             if not self.push_ticks:
                 matrix = self.twin.data.xmat[self.twin.trunk].reshape(3, 3)
                 self.push_direction[:] = matrix[0, 1], matrix[1, 1], 0
+                if direction is not None:
+                    self.push_direction[:2] = direction[:2]
                 length = np.linalg.norm(self.push_direction)
                 self.push_direction[:] = self.push_direction / length if length > .01 else (0, 1, 0)
                 self.push_ticks = GENTLE_PUSH_TICKS

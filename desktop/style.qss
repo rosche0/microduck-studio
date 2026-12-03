@@ -27,6 +27,7 @@ QPushButton, QComboBox, QDoubleSpinBox, QSpinBox, QLineEdit {
   border: 1px solid #444955; border-radius: 6px; background: #252930; padding: 5px 10px; min-height: 23px;
 }
 QPushButton:hover, QComboBox:hover { background: #303640; border-color: #677483; }
+QPushButton:checked { background: #443222; border-color: #a97945; color: #ffe2b3; }
 QPushButton:focus, QComboBox:focus, QDoubleSpinBox:focus, QSpinBox:focus, QLineEdit:focus { border-color: #ffba62; }
 QPushButton:disabled { background: #1b1e23; color: #969da9; border-color: #333844; }
 QPushButton#primary { background: #ffba62; color: #1e1710; border-color: #ffd297; font-weight: 700; }

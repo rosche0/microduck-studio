@@ -104,6 +104,7 @@ class Studio(QMainWindow):
         self.last = perf_counter()
         self.motion_trial: PushTrial | GetUpTrial | CourseTrial | LiftTrial | None = None
         self.viewport = Viewport()
+        self.viewport.setMinimumHeight(230)
         self.setCentralWidget(self.layout_shell())
         self.guide_shortcut = QShortcut(QKeySequence.StandardKey.HelpContents, self)
         self.guide_shortcut.activated.connect(lambda: self.navigate("Guida"))
@@ -246,8 +247,16 @@ class Studio(QMainWindow):
         tests.addStretch(1)
         stage_layout.addWidget(self.trial_buttons)
         stage_layout.addWidget(self.viewport, 1)
-        hint = label("Trascina per ruotare  ·  Tasto destro per spostare  ·  Rotella per zoom", "muted")
-        stage_layout.addWidget(hint)
+        pointer = QHBoxLayout()
+        self.mouse_game = QPushButton("Gioca col mouse")
+        self.mouse_game.setCheckable(True)
+        self.mouse_game.toggled.connect(self.refresh_mouse_play)
+        self.mouse_game.setToolTip("Disponibile in Simula con il becco articolato e la coppia attiva.")
+        pointer.addWidget(self.mouse_game)
+        self.viewport_hint = label("", "muted")
+        self.viewport_hint.setWordWrap(True)
+        pointer.addWidget(self.viewport_hint, 1)
+        stage_layout.addLayout(pointer)
         self.live = label("", "metric")
         stage_layout.addWidget(self.live)
         self.trial_status = label("", "metric")
@@ -693,14 +702,29 @@ class Studio(QMainWindow):
         trial = self.motion_trial
         return trial is not None and (trial.result is None or isinstance(trial, LiftTrial) and trial.result.passed)
 
-    def interact_with_duck(self, action: str | Emotion) -> None:
+    def mouse_interaction(self, direction) -> None:
+        self.interact_with_duck("pet" if direction is None else "push", direction=direction)
+
+    def refresh_mouse_play(self) -> None:
+        available = self.page in {"Gemello digitale", "Controllo"} and self.emotions.available(
+            self.reactions_protected()
+        )
+        self.mouse_game.setEnabled(available)
+        active = available and self.mouse_game.isChecked()
+        self.viewport.set_mouse_play(self.mouse_interaction if active else None)
+        hint = ("Clic sul paperotto per accarezzarlo. Trascina per spingerlo."
+                if active else "Trascina per ruotare · Tasto destro per spostare · Rotella per zoom")
+        if self.viewport_hint.text() != hint:
+            self.viewport_hint.setText(hint)
+
+    def interact_with_duck(self, action: str | Emotion, *, direction=None) -> None:
         protected = self.reactions_protected()
         if not self.emotions.available(protected):
             return
         if not self.running:
             self.zero_inputs()
             self.toggle_run()
-        self.emotions.request(action)
+        self.emotions.request(action, direction=direction)
         self.emotions.refresh(protected)
 
     def prepare_trial_scene(self, scene: str) -> bool:
@@ -962,6 +986,7 @@ class Studio(QMainWindow):
         self.course_seed.setEnabled(self.can_start_trial())
         self.course_randomize.setEnabled(self.can_start_trial())
         self.emotions.refresh(self.reactions_protected())
+        self.refresh_mouse_play()
         self.refresh_trial_status()
         if self.page == "Panoramica":
             self.overview.refresh(SCENE_LABELS[self.twin.scene_name], self.twin, self.home_measures, self.running)
@@ -1024,6 +1049,7 @@ class Studio(QMainWindow):
 
     def refresh_view_details(self, inspection: bool = False) -> None:
         self.refresh_trial_status()
+        self.refresh_mouse_play()
         if inspection:
             self.live.setText("Posa di ispezione · modifiche isolate dalla dinamica")
             return

@@ -6,7 +6,7 @@ import mujoco as mj
 import numpy as np
 from OpenGL.GL import GL_RENDERER, glGetString
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QImage, QPainter
+from PySide6.QtGui import QColor, QImage, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
 from simulation.course_layout import COURSE_SCENE, FINISH_M
@@ -34,6 +34,10 @@ class Viewport(QWidget):
         self.setMinimumSize(420, 345)
         self.image = QImage()
         self.previous: QPointF | None = None
+        self.mouse_play = None
+        self.play_drag = None
+        self.play_tip = None
+        self.rendered_data = None
         self.renderer: mj.Renderer | None = None
         self.buffer_width, self.buffer_height = width, height
         self.camera = mj.MjvCamera()
@@ -46,6 +50,8 @@ class Viewport(QWidget):
 
     def use(self, twin) -> None:
         self.close_renderer()
+        self.cancel_pointer()
+        self.rendered_data = None
         self.twin = twin
         self.model = model = twin.model
         model.vis.global_.offwidth = self.buffer_width
@@ -158,6 +164,7 @@ class Viewport(QWidget):
 
     def render(self, data, *, inspection=False, push_direction: np.ndarray | None = None) -> None:
         self.image = self.render_image(data, inspection=inspection, push_direction=push_direction)
+        self.rendered_data = data
         self.update()
 
     def draw_push_arrow(self, data: mj.MjData, direction: np.ndarray) -> None:
@@ -185,6 +192,11 @@ class Viewport(QWidget):
             elif entry.objid in self.twin.visual_geoms:
                 entry.pos[:] += self.explosion * (entry.pos - origin)
 
+    def picture_rect(self) -> QRectF:
+        scaled = self.image.size().scaled(self.size(), Qt.AspectRatioMode.KeepAspectRatio)
+        return QRectF((self.width() - scaled.width()) / 2, (self.height() - scaled.height()) / 2,
+                      scaled.width(), scaled.height())
+
     def paintEvent(self, _event) -> None:
         painter = QPainter(self)
         painter.fillRect(self.rect(), QColor("#121b25"))
@@ -192,19 +204,75 @@ class Viewport(QWidget):
             return
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
         # Preserve perspective when the window is resized.
-        scaled = self.image.size().scaled(self.size(), Qt.AspectRatioMode.KeepAspectRatio)
-        x, y = (self.width() - scaled.width()) / 2, (self.height() - scaled.height()) / 2
-        painter.drawImage(QRectF(x, y, scaled.width(), scaled.height()), self.image)
+        painter.drawImage(self.picture_rect(), self.image)
+        if self.play_drag is not None:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(QPen(QColor("#ffd3a0"), 2))
+            origin, _ = self.play_drag
+            painter.drawEllipse(origin, 6, 6)
+            painter.drawLine(origin, self.play_tip)
+
+    def set_mouse_play(self, action) -> None:
+        if self.mouse_play != action:
+            self.mouse_play = action
+            self.cancel_pointer()
+
+    def cancel_pointer(self) -> None:
+        self.previous = None
+        self.play_drag = self.play_tip = None
+        self.unsetCursor()
+        self.update()
+
+    def hideEvent(self, event) -> None:
+        self.cancel_pointer()
+        super().hideEvent(event)
+
+    def hits_robot(self, point: QPointF) -> bool:
+        if self.renderer is None or self.rendered_data is None or self.image.isNull():
+            return False
+        bounds = self.picture_rect()
+        if not bounds.contains(point):
+            return False
+        x = (point.x() - bounds.left()) / bounds.width()
+        y = 1 - (point.y() - bounds.top()) / bounds.height()
+        geom, flex, skin = (np.empty(1, dtype=np.int32) for _ in range(3))
+        body = mj.mjv_select(self.model, self.rendered_data, self.options, bounds.width() / bounds.height(),
+                             x, y, self.renderer.scene, np.empty(3), geom, flex, skin)
+        return body > 0 and geom[0] in self.twin.visual_geoms
 
     def mousePressEvent(self, event) -> None:
+        if (self.mouse_play is not None and event.button() == Qt.MouseButton.LeftButton
+                and self.hits_robot(event.position())):
+            forward = np.array(self.renderer.scene.camera[0].forward, dtype=float)
+            forward[2] = 0
+            forward /= np.linalg.norm(forward)
+            self.play_drag = (event.position(), forward)
+            self.play_tip = event.position()
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.update()
+            return
         self.previous = event.position()
         self.setCursor(Qt.CursorShape.ClosedHandCursor)
 
-    def mouseReleaseEvent(self, _event) -> None:
-        self.previous = None
-        self.unsetCursor()
+    def mouseReleaseEvent(self, event) -> None:
+        if self.play_drag is not None and event.button() == Qt.MouseButton.LeftButton:
+            origin, forward = self.play_drag
+            delta = event.position() - origin
+            action = self.mouse_play
+            self.cancel_pointer()
+            if delta.manhattanLength() < 9:
+                action(None)
+            else:
+                right = np.cross(forward, (0, 0, 1))
+                action(delta.x() * right - delta.y() * forward)
+        else:
+            self.cancel_pointer()
 
     def mouseMoveEvent(self, event) -> None:
+        if self.play_drag is not None:
+            self.play_tip = event.position()
+            self.update()
+            return
         if self.previous is None:
             return
         delta = event.position() - self.previous

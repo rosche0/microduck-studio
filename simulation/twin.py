@@ -10,8 +10,9 @@ from xml.etree import ElementTree
 import mujoco as mj
 import numpy as np
 
-from models.sources import SCENES
 from mechanical.home_pose import home_250
+from models.paths import INSTALLED
+from models.sources import SCENES
 from simulation.forward_tracking import TRACKING_SCENES, ForwardTracker
 from simulation.jaw import MOUTH_RANGE, ground_pick_target, model_with_mouth
 from simulation.maneuver_tracking import ManeuverTracker
@@ -58,14 +59,17 @@ def scene_path(scene: str) -> Path:
 
 
 def _store_derived(target: Path, payload: bytes) -> None:
-    if not target.is_file() or target.read_bytes() != payload:
-        with NamedTemporaryFile(dir=target.parent, delete=False) as pending:
-            pending.write(payload)
-        temporary = Path(pending.name)
-        try:
-            os.replace(temporary, target)
-        finally:
-            temporary.unlink(missing_ok=True)
+    if target.is_file() and target.read_bytes() == payload:
+        return
+    if INSTALLED:
+        raise ValueError(f"Scena {target.name} mancante o modificata. Riesegui il setup di Microduck Studio.")
+    with NamedTemporaryFile(dir=target.parent, delete=False) as pending:
+        pending.write(payload)
+    temporary = Path(pending.name)
+    try:
+        os.replace(temporary, target)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 class Twin:

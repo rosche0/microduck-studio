@@ -46,7 +46,7 @@ def runtime_manifest(interpreter: Path) -> dict:
         "'prefix':sys.prefix,'packages':{d.metadata['Name'].lower():d.version for d in m.distributions()},"
         "'bam':json.loads(b.read_text('direct_url.json'))['vcs_info']['commit_id']}))"
     )
-    info = json.loads(subprocess.check_output([str(interpreter), "-I", "-c", probe],
+    info = json.loads(subprocess.check_output([str(interpreter), "-I", "-B", "-c", probe],
                                                text=True, encoding="utf-8"))
     if (info["version"] != [3, 12, 16] or info["architecture"].lower() != "amd64"
             or Path(info["prefix"]).resolve() != interpreter.parent.resolve()):
@@ -91,8 +91,15 @@ def build(args) -> None:
         shutil.copytree(args.runtime, interpreter, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pdb"))
         for library in sorted(args.crt.glob("*.dll")):
             shutil.copyfile(library, interpreter / library.name)
+        # Compose the checked upstream MJCF before installing so runtime assets can stay read-only.
+        executable = interpreter / "python.exe"
+        subprocess.run(
+            [str(executable), "-B", "-E", "-s", "-c",
+             "from simulation.twin import scene_path; scene_path('becco'); scene_path('appartamento'); scene_path('palla')"],
+            cwd=payload, check=True,
+        )
         metadata = {"version": VERSION, "revision": revision, "windows": "11 x64", "offline_assistant": True,
-                    "runtime": runtime_manifest(interpreter / "python.exe")}
+                    "runtime": runtime_manifest(executable)}
         (payload / "build-info.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
         command = [str(args.iscc), "/Qp", f"/DVersion={VERSION}", f"/DStage={payload}",
                    f"/DOutput={args.out}", str(ROOT / "distribution" / "studio.iss")]

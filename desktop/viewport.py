@@ -9,6 +9,8 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtWidgets import QWidget
 
+from simulation.course_layout import COURSE_SCENE, FINISH_M
+
 
 def image_from_rgb(pixels: np.ndarray) -> QImage:
     rgb = np.ascontiguousarray(pixels)
@@ -83,10 +85,20 @@ class Viewport(QWidget):
 
     def recenter(self) -> None:
         self.follow = True
-        self.camera.lookat[:] = self.twin.data.xpos[self.twin.trunk] + [0.0, 0.0, 0.025]
+        self.camera.lookat[:] = self.twin.data.xpos[self.twin.trunk] + self.follow_offset()
         self.camera.azimuth = 139
         self.camera.elevation = -16
-        self.camera.distance = 0.60
+        self.camera.distance = 0.88 if self.twin.scene_name == COURSE_SCENE else 0.60
+
+    def follow_offset(self) -> tuple[float, float, float]:
+        return (0.13 if self.twin.scene_name == COURSE_SCENE else 0.0, 0.0, 0.025)
+
+    def show_course(self) -> None:
+        self.follow = False
+        self.camera.lookat[:] = FINISH_M / 2, 0.0, 0.025
+        self.camera.azimuth = 104
+        self.camera.elevation = -58
+        self.camera.distance = 2.36
 
     def render_image(self, data, *, inspection=False, push_direction: np.ndarray | None = None) -> QImage:
         self.update_scene(data)
@@ -98,7 +110,7 @@ class Viewport(QWidget):
 
     def update_scene(self, data: mj.MjData) -> None:
         if self.follow:
-            self.camera.lookat[:] = data.xpos[self.twin.trunk] + [0.0, 0.0, 0.025]
+            self.camera.lookat[:] = data.xpos[self.twin.trunk] + self.follow_offset()
         self.renderer.update_scene(data, camera=self.camera, scene_option=self.options)
 
     def render_grid(self, states: Iterable[mj.MjData]) -> list[QImage]:

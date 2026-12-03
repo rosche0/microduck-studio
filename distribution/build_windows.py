@@ -95,7 +95,7 @@ def build(args) -> None:
         executable = interpreter / "python.exe"
         subprocess.run(
             [str(executable), "-B", "-E", "-s", "-c",
-             "from simulation.twin import scene_path; scene_path('becco'); scene_path('appartamento'); scene_path('palla')"],
+             "from simulation.twin import COMPOSED_SCENES, scene_path; list(map(scene_path, COMPOSED_SCENES))"],
             cwd=payload, check=True,
         )
         metadata = {"version": VERSION, "revision": revision, "windows": "11 x64", "offline_assistant": True,

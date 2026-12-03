@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 · 3 dicembre 2026
+
+- Percorso a ostacoli in Simula con tre soglie fisiche, spinte di lato riproducibili, rialzata e ripartenza.
+- Controlli per cambiare il seme delle spinte, vedere l’intero tragitto e leggere i progressi fino al traguardo.
+
 ## 0.4.0 · 3 dicembre 2026
 
 - Setup offline per Windows 11 x64 con avvio dal menu Start. Rapporti e dati dell’assistente sono salvati in una cartella personale.

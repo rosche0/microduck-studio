@@ -8,7 +8,7 @@ import numpy as np
 
 from simulation.footfalls import MIN_NORMAL_FORCE_N, Footfalls, alternating_touchdowns
 from simulation.policies import CONTROL_HZ
-from simulation.twin import HOME_250_SCENES, Twin
+from simulation.twin import FLAT_TRIAL_SCENES, Twin
 
 
 TARGET_MPS = 0.25
@@ -65,9 +65,25 @@ class GetUpResult:
     issues: tuple[str, ...]
 
 
+def ground_pose(twin: Twin, surfaces: set[int], body_geoms: set[int], wrench: np.ndarray,
+                force_n: float, feet_load_n: float) -> GetUpSample:
+    load = 0.0
+    for index in range(twin.data.ncon):
+        contact = twin.data.contact[index]
+        first, second = contact.geom
+        other = second if first in surfaces else first if second in surfaces else -1
+        if other in body_geoms and contact.efc_address >= 0:
+            mj.mj_contactForce(twin.model, twin.data, index, wrench)
+            load += wrench[0]
+    position = tuple(float(value) for value in twin.data.xpos[twin.trunk])
+    upright = float(twin.data.xmat[twin.trunk, 8])
+    tilt = degrees(acos(max(-1.0, min(1.0, upright))))
+    return GetUpSample(position, tilt, float(load), float(feet_load_n), force_n)
+
+
 class GetUpTrial:
     def __init__(self, twin: Twin, force_n: float = FORCE_N) -> None:
-        if twin.scene_name not in HOME_250_SCENES or twin.tick_count or not twin.torque:
+        if twin.scene_name not in FLAT_TRIAL_SCENES or twin.tick_count or not twin.torque:
             raise ValueError("Avvia la prova dalla HOME con coppia attiva, nella scena Piano o Becco.")
         if not isfinite(force_n) or force_n < 0:
             raise ValueError("La spinta richiede una forza finita e positiva o nulla.")
@@ -113,19 +129,7 @@ class GetUpTrial:
         return cos(yaw), sin(yaw)
 
     def read_sample(self, force_n: float, feet_load_n: float) -> GetUpSample:
-        twin = self.twin
-        load = 0.0
-        for index in range(twin.data.ncon):
-            contact = twin.data.contact[index]
-            first, second = contact.geom
-            other = second if first == self.footfalls.floor else first if second == self.footfalls.floor else -1
-            if other in self.body_geoms and contact.efc_address >= 0:
-                mj.mj_contactForce(twin.model, twin.data, index, self.wrench)
-                load += self.wrench[0]
-        x, y, z = twin.data.xpos[twin.trunk]
-        upright = float(twin.data.xmat[twin.trunk, 8])
-        return GetUpSample((float(x), float(y), float(z)), degrees(acos(max(-1.0, min(1.0, upright)))),
-                           float(load), float(feet_load_n), force_n)
+        return ground_pose(self.twin, self.footfalls.surfaces, self.body_geoms, self.wrench, force_n, feet_load_n)
 
     def step(self) -> None:
         if self.result is not None:

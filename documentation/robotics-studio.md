@@ -39,6 +39,16 @@ Finita la spinta, la rialzata usa VelStand Pollen a velocità richiesta zero e c
 
 `python -m simulation.verify_getup` salva traiettorie e misure in `runs/reference/getup`. La prova di controllo ripete la caduta e toglie la coppia appena rileva il contatto. Una seconda prova di controllo usa forza zero.
 
+## Percorso a ostacoli
+
+Premi **Percorso a ostacoli** sopra la vista 3D di **Simula**. Il gemello parte dalla HOME e punta al traguardo a 2,12 m, attraversando tre soglie arrotondate alte 6, 8 e 9 mm. Le soglie sono superfici di collisione. Il rapporto registra i contatti dei piedi sulle soglie oltre al loro passaggio.
+
+Il **seme delle spinte** sceglie i punti di innesco, le direzioni e le forze dei tre impulsi laterali. Usa **Nuovo seme** per variare la corsa. Con **Vista completa** puoi inquadrare partenza, soglie e traguardo. La freccia arancione indica quando agisce la spinta. [Geometrie e collisioni MuJoCo](https://mujoco.readthedocs.io/en/3.10.0/XMLreference.html#body-geom)
+
+Quando il tronco inclina e il corpo carica il suolo, Studio usa VelStand Pollen per rialzarsi. Dopo l’appoggio stabile orienta il robot verso la corsia e riattiva la rete di marcia. Stato, ostacoli superati, impulsi e seme restano visibili fino al traguardo. **Fermo** interrompe la prova.
+
+`python -m simulation.verify_course` ripete la corsa con lo stesso seme, esegue un controllo senza spinte e salva le misure di 32 semi indipendenti. `python -m tests.verify_course_desktop --video` registra una corsa reale dall’interfaccia Qt e salva la traiettoria usata nel video.
+
 ## Addestramento
 
 Per eseguire il trainer servono WSL 2 e la distribuzione `Microduck-Ubuntu` con CUDA. I riferimenti per preparare e verificare l’ambiente sono nel [manuale di addestramento](../training/README.md). L’installazione di FreeCAD, KiCad e ngspice serve per i rispettivi collaudi in **Progetto**.

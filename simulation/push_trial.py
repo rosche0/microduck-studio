@@ -7,7 +7,7 @@ import numpy as np
 
 from simulation.footfalls import Footfalls, alternating_touchdowns
 from simulation.policies import CONTROL_HZ
-from simulation.twin import HOME_250_SCENES, Twin
+from simulation.twin import FLAT_TRIAL_SCENES, Twin
 
 
 TARGET_MPS = 0.25
@@ -47,7 +47,7 @@ class PushResult:
 
 class PushTrial:
     def __init__(self, twin: Twin, force_n: float = FORCE_N) -> None:
-        if twin.scene_name not in HOME_250_SCENES or twin.tick_count or not twin.torque:
+        if twin.scene_name not in FLAT_TRIAL_SCENES or twin.tick_count or not twin.torque:
             raise ValueError("Avvia la prova dalla HOME con coppia attiva, nella scena Piano o Becco.")
         if not isfinite(force_n) or force_n < 0:
             raise ValueError("La spinta laterale richiede una forza finita e positiva o nulla.")

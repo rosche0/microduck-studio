@@ -13,6 +13,7 @@ import numpy as np
 from mechanical.home_pose import home_250
 from models.paths import INSTALLED
 from models.sources import SCENES
+from simulation.course_layout import COURSE_SCENE, add_course
 from simulation.forward_tracking import TRACKING_SCENES, ForwardTracker
 from simulation.jaw import MOUTH_RANGE, ground_pick_target, model_with_mouth
 from simulation.maneuver_tracking import ManeuverTracker
@@ -27,17 +28,21 @@ SCENE_FILES = {
     "roller": "scene_rollers.xml",
     "contatti": "scene_allcollisions.xml",
     "becco": "scene_backlash.xml",
+    COURSE_SCENE: "scene_backlash.xml",
 }
 NO_FLOOR_SCENES = {"appartamento"}
 SUBSTEPS = 4
 PHYSICS_DT = 1.0 / (CONTROL_HZ * SUBSTEPS)
 SHELL_COLORS = {"Cream": "#f7e6cb", "Graphite": "#6c6a68", "Lavender": "#bfa9cf", "Sky": "#a9dbe8"}
-HOME_250_SCENES = {"piano", "becco"}
+BEAK_SCENES = ("becco", COURSE_SCENE)
+FLAT_TRIAL_SCENES = {"piano", "becco"}
+HOME_250_SCENES = {*FLAT_TRIAL_SCENES, COURSE_SCENE}
+COMPOSED_SCENES = ("appartamento", "palla", *BEAK_SCENES)
 
 
 def scene_path(scene: str) -> Path:
     source = SCENES / SCENE_FILES[scene]
-    if scene not in {"appartamento", "palla", "becco"}:
+    if scene not in COMPOSED_SCENES:
         return source
     # Compose the upstream environment with the same body used for VelStand.
     # The source keyframes have only 14 joint coordinates. HOME is set by name.
@@ -45,7 +50,7 @@ def scene_path(scene: str) -> Path:
     root = tree.getroot()
     robot = next(element for element in root.findall("include") if element.get("file").startswith("robot_"))
     composed = "robot_groundcontact_backlash.xml"
-    if scene == "becco":
+    if scene in BEAK_SCENES:
         derived = SCENES / ".microduck-mouth-body.xml"
         _store_derived(derived, model_with_mouth(SCENES / composed))
         composed = derived.name
@@ -53,6 +58,8 @@ def scene_path(scene: str) -> Path:
     keyframes = root.find("keyframe")
     if keyframes is not None:
         root.remove(keyframes)
+    if scene == COURSE_SCENE:
+        add_course(root.find("worldbody"))
     target = SCENES / f".microduck-{scene}.xml"
     _store_derived(target, ElementTree.tostring(root, encoding="utf-8"))
     return target
@@ -100,14 +107,14 @@ class Twin:
         self.model, self.data, self.bam, names = upstream.load_mujoco_with_bam(
             str(scene_path(scene)), bam, PHYSICS_DT, sag, upstream.BAM_VIN_MIN,
         )
-        self.motor_names = tuple(name for name in runtime()[0].JOINT_NAMES if name != "mouth" or scene == "becco")
+        self.motor_names = tuple(name for name in runtime()[0].JOINT_NAMES if name != "mouth" or scene in BEAK_SCENES)
         self.names = tuple(name for name in self.motor_names if name != "mouth")
         if set(names) != set(self.motor_names) or len(names) != len(self.motor_names):
             raise ValueError(f"Mappa di attuatori inattesa: {names}")
         self.actuators = np.array([self.model.actuator(name).id for name in self.motor_names])
         self.policy_slots = np.array([i for i, name in enumerate(names) if name != "mouth"])
         self.target_order = np.array([self.names.index(names[i]) for i in self.policy_slots])
-        self.mouth_slot = names.index("mouth") if scene == "becco" else None
+        self.mouth_slot = names.index("mouth") if scene in BEAK_SCENES else None
         self.motor_q = np.array([int(self.model.joint(name).qposadr[0]) for name in self.motor_names])
         self.motor_v = np.array([int(self.model.joint(name).dofadr[0]) for name in self.motor_names])
         policy_actuators = [self.model.actuator(name).id for name in self.names]

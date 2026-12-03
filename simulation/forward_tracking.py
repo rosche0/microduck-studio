@@ -4,10 +4,11 @@ from math import cos, pi, sin, tau
 
 import numpy as np
 
+from simulation.course_layout import COURSE_SCENE
 from simulation.policies import CONTROL_HZ
 
 
-TRACKING_SCENES = {"piano", "becco"}
+TRACKING_SCENES = {"piano", "becco", COURSE_SCENE}
 MIN_SPEED_MPS = 0.10
 MAX_SPEED_MPS = 0.30
 MAX_POLICY_FORWARD_MPS = 0.60
@@ -33,6 +34,12 @@ class ForwardTracker:
     def accepts(twist: np.ndarray) -> bool:
         return MIN_SPEED_MPS <= twist[0] <= MAX_SPEED_MPS and twist[1] == twist[2] == 0
 
+    def align(self, xy, yaw: float) -> None:
+        self.origin = np.array(xy, dtype=float)
+        self.yaw = yaw
+        self.direction[:] = cos(yaw), sin(yaw)
+        self.normal[:] = -self.direction[1], self.direction[0]
+
     def update(self, twist: np.ndarray, xy: np.ndarray, world_velocity: np.ndarray,
                yaw: float, yaw_rate: float, upright: float) -> np.ndarray:
         if not self.accepts(twist):
@@ -43,10 +50,7 @@ class ForwardTracker:
             return np.zeros_like(twist)
         target = float(twist[0])
         if self.origin is None:
-            self.origin = xy.copy()
-            self.yaw = yaw
-            self.direction = np.array([cos(yaw), sin(yaw)])
-            self.normal = np.array([-self.direction[1], self.direction[0]])
+            self.align(xy, yaw)
         if target != self.request:
             self.request = target
             self.speed = target

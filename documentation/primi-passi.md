@@ -6,6 +6,8 @@
 2. Premi **Prova spinta laterale** per vedere la correzione di equilibrio, oppure **Prova rialzata** per vedere la caduta, la rialzata e la ripartenza. Attendi il risultato sotto la vista 3D. Le misure si riferiscono alla scena e alla rete in uso.
 3. Premi **Fermo** per arrestare la marcia o **Ripristina** per tornare alla posa iniziale. Il cursore **Becco** muove la mandibola. Trovi **Presa a terra** nell’elenco dei comportamenti.
 
+Premi **Percorso a ostacoli** per avviare una corsa con tre soglie e spinte casuali. Sotto la vista 3D puoi seguire caduta, rialzata e traguardo. Usa **Nuovo seme** per cambiare le spinte o reinserisci il seme per ripetere la corsa. **Vista completa** inquadra l’intera corsia.
+
 ## Prova la voce e la visione
 
 Apri **Progetto → Assistente**. Scrivi «cammina» oppure premi **Parla** e pronuncialo. Il microfono parte quando lo chiedi. Puoi provare lo stesso comando con **Apri audio**. Le risposte sonore sono i quattro versi Pollen per conferma, errore, felicità e curiosità. Puoi sentirli con **Ascolta verso**.

@@ -657,12 +657,15 @@ class Studio(QMainWindow):
     def start_course(self) -> None:
         if not self.can_start_trial():
             return
-        if self.twin.scene_name == COURSE_SCENE:
-            self.reset()
+        previous = self.twin
+        course_index = self.scene_box.findData(COURSE_SCENE)
+        if self.scene_box.currentIndex() == course_index:
+            self.change_scene()
         else:
-            self.scene_box.setCurrentIndex(self.scene_box.findData(COURSE_SCENE))
-            if self.twin.scene_name != COURSE_SCENE:
-                return
+            self.scene_box.setCurrentIndex(course_index)
+        # A fresh model also restores the actuator dynamics written by BAM.
+        if self.twin is previous or self.twin.scene_name != COURSE_SCENE:
+            return
         self.motion_trial = CourseTrial(self.twin, self.course_seed.value())
         self.recenter_camera()
         self.toggle_run()

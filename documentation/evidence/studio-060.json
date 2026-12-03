@@ -1,0 +1,350 @@
+{
+  "release": {
+    "from_version": "0.6.0",
+    "version": "0.6.0",
+    "revision": "719331daf71575b4a921ed0685f3409dded8ca7e",
+    "setup_sha256": "b39af49370b99b574b1927a78bd0485409ec6a9ad2e2557d76e7f7fea4567241",
+    "setup_bytes": 780897787,
+    "update_s": 98.83,
+    "profile_files_unchanged": 8,
+    "clean_control_regression": true,
+    "default_profile_opened": true,
+    "installed_checks": {
+      "lift": {
+        "exit": 0,
+        "seconds": 36.1
+      },
+      "controls": {
+        "exit": 0,
+        "seconds": 24.99
+      },
+      "workspace": {
+        "exit": 0,
+        "seconds": 193.57
+      },
+      "workflows": {
+        "exit": 0
+      },
+      "voice": {
+        "exit": 0,
+        "seconds": 14.52
+      },
+      "performance": {
+        "exit": 0,
+        "seconds": 15.49
+      },
+      "resume": {
+        "exit": 0,
+        "seconds": 49.79
+      }
+    }
+  },
+  "clean_checkout": {
+    "revision": "719331daf71575b4a921ed0685f3409dded8ca7e",
+    "checks": [
+      "models.sources",
+      "pytest",
+      "mechanical.verify_home",
+      "simulation.verify",
+      "simulation.robustness",
+      "training.compare_official",
+      "simulation.verify_gait",
+      "simulation.verify_maneuvers",
+      "simulation.verify_pick",
+      "simulation.verify_lift",
+      "simulation.verify_push",
+      "simulation.verify_getup",
+      "simulation.verify_course",
+      "ai.verify_assistant",
+      "tests.verify_desktop",
+      "tests.verify_product",
+      "tests.verify_course_desktop",
+      "tests.verify_lift_desktop",
+      "tests.verify_assistant_desktop",
+      "tests.verify_controls",
+      "tests.verify_workspace",
+      "manufacturing.bom"
+    ],
+    "clean_after": true,
+    "unit_tests_passed": 24
+  },
+  "extended_checkout": {
+    "revision": "38526e1874db91bac701312f0e8e08addf44eb4c",
+    "full_platform": true,
+    "isaaclab": true,
+    "host_audio": true,
+    "check_count": 22,
+    "clean_after": true
+  },
+  "installed_controls": {
+    "navigation_clicks": 17,
+    "simulation": {
+      "scenes": [
+        "piano",
+        "appartamento",
+        "palla",
+        "roller",
+        "contatti",
+        "becco",
+        "percorso",
+        "sollevamento"
+      ],
+      "tof_zones": 64,
+      "csv_rows": 1
+    },
+    "assistant": {
+      "audio_dialog": true,
+      "camera_button": true,
+      "cats": 2,
+      "face_saved_and_cleared": true
+    },
+    "opened_targets": [
+      "bom-reference.csv",
+      "www.generationrobots.com",
+      "elec_RPI_Robot_HAT",
+      "collaudo.md",
+      "firmware",
+      "README.md",
+      "profile"
+    ]
+  },
+  "installed_workflows": {
+    "installed": true,
+    "freecad_dialog": true,
+    "exported_assemblies": 2,
+    "cad_folder_button": true,
+    "electronic_report_links": 2,
+    "diagnostics_folder": true,
+    "training_options_and_log": true
+  },
+  "installed_engineering": {
+    "sections": [
+      "Panoramica",
+      "Gemello digitale",
+      "Controllo",
+      "Ambiente",
+      "Meccanica",
+      "Sensori",
+      "Telemetria",
+      "Assistente",
+      "Addestramento",
+      "Elettronica",
+      "Diagnostica",
+      "Produzione",
+      "Componenti",
+      "Runtime",
+      "Risultati",
+      "Guida"
+    ],
+    "freecad_home_heights_mm": [
+      250.000000489157,
+      250.000000489157
+    ],
+    "step_roundtrips": 5,
+    "wsl_runtime": "completed",
+    "electronics": {
+      "schematic_svg_pages": 6,
+      "pcb_svg": true
+    }
+  },
+  "before_after": {
+    "before": {
+      "installed_version": "0.5.0",
+      "single_onnx_trials_measured": 2,
+      "single_report_accepted_by_results": false,
+      "freecad_detected_in_installed_app": false
+    },
+    "single_onnx_replayed_after": true,
+    "training_panels_before": false,
+    "training_panels_after": true,
+    "portable_freecad_after": true,
+    "opens_actual_cad_folder_after": true
+  },
+  "actual_audio": {
+    "fixture_word_error_rate": 0.02127659574468085,
+    "microphone_capture_s": 0.25,
+    "quack_frames": {
+      "Conferma": 38399,
+      "Errore": 70559,
+      "Felicità": 116254,
+      "Curiosità": 68331
+    }
+  },
+  "installed_lift": {
+    "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+    "live": {
+      "passed": true,
+      "duration_s": 4.7,
+      "peak_clearance_m": 0.035274197979414,
+      "final_clearance_m": 0.034922964917847105,
+      "held_s": 1.98,
+      "min_clearance_during_hold_m": 0.01070011438698612,
+      "min_pad_force_during_hold_n": 0.14976305030460177
+    },
+    "video": {
+      "file": "Microduck-Studio-Presa-e-sollevamento.mp4",
+      "width": 1536,
+      "height": 864,
+      "fps": 25,
+      "frames": 193,
+      "duration_s": 7.72,
+      "run": {
+        "passed": true,
+        "duration_s": 4.7,
+        "peak_clearance_m": 0.035274197979414,
+        "final_clearance_m": 0.034922964917847105,
+        "held_s": 1.98,
+        "min_clearance_during_hold_m": 0.01070011438698612,
+        "min_pad_force_during_hold_n": 0.14976305030460177
+      },
+      "sha256": "cda9942c7339e78997f15a255e7b15dbb31fb018d7cceab2b1d8be69435c1a91"
+    }
+  },
+  "installed_viewport": {
+    "gpu": {
+      "vendor": "NVIDIA Corporation",
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2"
+    },
+    "monitor_hz": 144.0031648150867,
+    "fps": 68.53393714902197,
+    "sim_ratio": 0.9979941942503379,
+    "step_jumps_gt30ms": 2
+  },
+  "viewport_frame_p95_ms": 20.748880000246565,
+  "objective_controls_cuda": {
+    "walk": {
+      "steps": 768,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "poses": 14,
+      "checkpoint": "model_2.pt"
+    },
+    "standup": {
+      "steps": 768,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "poses": 11,
+      "checkpoint": "model_2.pt"
+    },
+    "sitstand": {
+      "steps": 768,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "poses": 11,
+      "checkpoint": "model_2.pt"
+    },
+    "groundpick": {
+      "steps": 768,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "poses": 11,
+      "checkpoint": "model_2.pt",
+      "onnx_exported": true
+    }
+  },
+  "pollen_long_installed": {
+    "task": "Mjlab-VelStand-Flat-Backlash-MicroDuck",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "environments": 128,
+    "planned_iterations": 2000,
+    "stopped_iterations": 51,
+    "stopped_steps": 156672,
+    "stopped_seconds": 209.1168015000003,
+    "stopped_checkpoint": {
+      "name": "model_50.pt",
+      "bytes": 4843527,
+      "sha256": "ead6e1959518939de612c041645202e706ae672068f6a94119539a162cb01df9"
+    },
+    "resumed_after_reopening": true,
+    "resumed_iterations": 6,
+    "resumed_steps": 18432,
+    "resumed_first_iteration": 50,
+    "resumed_final_iteration": 55,
+    "resumed_checkpoint": {
+      "name": "model_55.pt",
+      "bytes": 4843527,
+      "sha256": "80f840332d2f2eaad6f8c77716290f330a2264367f0d116df0d0308c023dab87"
+    },
+    "resumed_seconds": 47.19255089999933,
+    "pose_frames_received_after_resume": 124
+  },
+  "final_installed_checkpoint_resume": {
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "resume_file": "model_55.pt",
+    "updates": 4,
+    "steps": 12288,
+    "checkpoint": {
+      "name": "model_58.pt",
+      "bytes": 4843527,
+      "sha256": "869a26e0c90680fdac6d70a1b86336890bc8f3c95f3b5c1f3edfb81d9bb0330f"
+    },
+    "pose_packets_saved": 80,
+    "options_button": true,
+    "log_button": true,
+    "wall_s": 42.39702940000279
+  },
+  "newton_long_clean": {
+    "task": "IsaacContrib-Velocity-Flat-MicroDuck",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "environments": 128,
+    "planned_iterations": 2000,
+    "stopped_iterations": 51,
+    "stopped_steps": 156672,
+    "stopped_seconds": 137.05022969999845,
+    "stopped_checkpoint": {
+      "name": "model_50.pt",
+      "bytes": 4843463,
+      "sha256": "f6383a2dcebe7e7300c611f355b3a5b0109511decee97b3992c323bbe31d7488"
+    },
+    "resumed_after_reopening": true,
+    "resumed_iterations": 6,
+    "resumed_steps": 18432,
+    "resumed_first_iteration": 50,
+    "resumed_final_iteration": 55,
+    "resumed_checkpoint": {
+      "name": "model_55.pt",
+      "bytes": 4843655,
+      "sha256": "5bdb447a31496a075c00f71cacb658b5101cc67506508d6a411e9c52b50e8dfa"
+    },
+    "resumed_seconds": 34.14632429999983,
+    "pose_frames_received_after_resume": 70
+  },
+  "checkpoint_contents": {
+    "pollen": [
+      {
+        "checkpoint": "model_50.pt",
+        "stored_iteration": 50,
+        "actor_tensors": 13,
+        "critic_tensors": 12,
+        "optimizer_states": 17,
+        "environment": {
+          "common_step_counter": 1224
+        }
+      },
+      {
+        "checkpoint": "model_55.pt",
+        "stored_iteration": 55,
+        "actor_tensors": 13,
+        "critic_tensors": 12,
+        "optimizer_states": 17,
+        "environment": {
+          "common_step_counter": 1368
+        }
+      }
+    ],
+    "newton": [
+      {
+        "checkpoint": "model_50.pt",
+        "stored_iteration": 50,
+        "actor_tensors": 13,
+        "critic_tensors": 12,
+        "optimizer_states": 17,
+        "environment": null
+      },
+      {
+        "checkpoint": "model_55.pt",
+        "stored_iteration": 55,
+        "actor_tensors": 13,
+        "critic_tensors": 12,
+        "optimizer_states": 17,
+        "environment": null
+      }
+    ]
+  }
+}

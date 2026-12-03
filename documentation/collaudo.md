@@ -10,6 +10,22 @@ Il banco MuJoCo con bacchetta libera da 8 g dà **0 mm e 0,00 s** di tenuta con 
 
 Le sei funzioni di addestramento sono state misurate sulla RTX 4050 Laptop con 128 ambienti per funzione. I tempi delle ricette sono proiezioni dal rendimento osservato. [Misure e stime CUDA](addestramento-rtx4050.md)
 
+## Collaudo di Microduck Studio 0.6.0 su Windows
+
+Il pacchetto della revisione `719331daf71575b4a921ed0685f3409dded8ca7e` si è installato in 98,83 s e ha conservato gli stessi SHA-256 per otto file del profilo esistente. Dal checkout pulito della stessa revisione sono passate 22 procedure, che includono 24 test unitari. Il collaudo del pacchetto ha aperto 16 sezioni e 8 ambienti, ha letto tutte le 64 zone ToF, ha salvato il CSV della telemetria e ha esercitato i dialoghi dei comandi vocali, le foto, l'iscrizione di un volto di prova e la cancellazione dei dati di prova.
+
+| Flusso | Prima della correzione | Verifica dopo la correzione |
+|---|---|---|
+| Valutazione ONNX singola | La versione 0.5.0 misurava due prove e il selettore Risultati scartava il rapporto | Entrambe le traiettorie sono disponibili e la riproduzione sincronizzata parte da Risultati |
+| FreeCAD portatile | La versione 0.5.0 installata non rilevava il FreeCAD già presente | Il selettore salva il percorso e il pulsante apre la destinazione effettiva dell'export |
+| Opzioni di addestramento e registro | Nella prima build 0.6.0 i due pulsanti producevano un errore al clic | La build finale apre entrambi i pannelli, anche dopo la riapertura di Studio |
+
+Il collaudo installato ha riaperto due assiemi FreeCAD da 250 mm e cinque solidi STEP, prodotto sei pagine di schema e il PCB in SVG e completato il runtime virtuale Pollen. La prova audio con i dispositivi Windows ha acquisito 0,25 s dal microfono e ha scritto i campioni dei quattro versi Pollen agli altoparlanti. La trascrizione dei campioni di prova ha dato il 2,13% di errore di parola. La demo riprende dalla versione installata la bacchetta, la presa e la misura finale. Il file H.264 è di 7,72 s, a 1.536 × 864 e 25 fps.
+
+La modalità lunga ha eseguito 51 aggiornamenti con 128 ambienti per Pollen mjlab e per Isaac Lab Newton, pari a 156.672 passi per backend. In entrambi i casi Studio si è fermato dopo avere salvato `model_50.pt`. Dopo la riapertura sono stati eseguiti altri 18.432 passi per backend, fino a `model_55.pt`. I checkpoint letti da disco contengono i tensori delle reti e 17 stati dell'ottimizzatore. Il pacchetto finale ha ripreso il checkpoint Pollen della prima build, ha eseguito altri 12.288 passi CUDA e ha salvato `model_58.pt`. I risultati qui documentano il funzionamento della pipeline. La qualità delle reti prodotte si misura con prove distinte dopo l'intero addestramento.
+
+Su una prova di marcia di 8 s, il visualizzatore installato ha usato la RTX 4050 Laptop e misurato una media di 68,5 fps, due intervalli fra pose oltre 30 ms e un rapporto fra tempo simulato e reale di 0,998. Studio è stato riaperto dal menu Start con il profilo esistente. [Evidenza del collaudo installato](evidence/studio-060.json)
+
 ## Metrologia e modello
 
 | Misura | Modello pubblico, posa HOME | Riferimento |
@@ -39,7 +55,7 @@ Il CAD FreeCAD riaperto riproduce le quote dell'MJCF entro 0,002 mm e il collo h
 | Telemetria | Coppia di picco 0,527 N·m per servo nella prova Windows a 0,25 m/s. Il lavoro meccanico si integra da coppia e velocità a 200 Hz. Camera renderizzata, 64 zone ToF e due IMU cinetiche |
 | PPO | 3 iterazioni su 32 ambienti CUDA, 3 checkpoint. Ripresa da `model_2.pt` ed esportazione ONNX con normalizzatore. Inferenza CPU finita [1,61] → [1,14] |
 
-La prova del becco non qualifica una presa meccanica. Le misure di camera e IMU riguardano il modello geometrico e la simulazione sensori. Il modello ufficiale BodyServer emette valori nominali per tensione e temperatura. Il controller Studio mostra coppia e cinematica e usa BAM per il calo di tensione virtuale. Autonomia e riscaldamento rimangono da caratterizzare su dati reali.
+La prova Alpha misura l'articolazione della mandibola. La presa sul banco è documentata nella sezione Studio 0.6.0. Le misure di camera e IMU riguardano il modello geometrico e la simulazione sensori. Il modello ufficiale BodyServer emette valori nominali per tensione e temperatura. Il controller Studio mostra coppia e cinematica e usa BAM per il calo di tensione virtuale. Autonomia e riscaldamento rimangono da caratterizzare su dati reali.
 
 ## Elettronica
 

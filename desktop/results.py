@@ -58,8 +58,12 @@ class Results(QWidget):
     def add_report(self, path: Path) -> bool:
         try:
             report = json.loads(path.read_text(encoding="utf-8"))
-            if "baseline" not in report or not report["trials"]:
+            if not report["trials"]:
                 return False
+            if "baseline" not in report and all("pollen" in row for row in report["trials"]):
+                report["baseline"] = {"model": "Pollen"}
+                for row in report["trials"]:
+                    row["baseline"] = row["pollen"]
             if not isinstance(report["baseline"]["model"], str) or not isinstance(report["model"], str):
                 return False
             for row in report["trials"]:
@@ -67,7 +71,7 @@ class Results(QWidget):
                     return False
                 for key in ("baseline", "candidate"):
                     result = row[key]
-                    if not row["poses"][key] or not isinstance(result["forward_speed_mps"], (int, float)):
+                    if not isfinite(result["forward_speed_mps"]):
                         return False
                     if not isinstance(result["alternating_touchdowns"], int):
                         return False
@@ -75,9 +79,18 @@ class Results(QWidget):
             return False
         identity = str(path.resolve())
         report["session"] = self.load_session(path)
+        report["has_replay"] = all(self.replayable(row) for row in report["trials"])
         self.records[identity] = report
         self.record.addItem(path.parent.name.replace("-", " "), identity)
         return True
+
+    @staticmethod
+    def replayable(row: dict) -> bool:
+        poses = row.get("poses")
+        if not isinstance(poses, dict):
+            return False
+        before, after = poses.get("baseline"), poses.get("candidate")
+        return isinstance(before, list) and isinstance(after, list) and len(before) == len(after) > 0
 
     @staticmethod
     def load_session(path: Path) -> list[dict]:
@@ -136,7 +149,7 @@ class Results(QWidget):
             panel.deleteLater()
         report = self.records.get(self.record.currentData())
         self.chart.set_iterations(report["session"] if report is not None else [])
-        self.play_button.setEnabled(report is not None)
+        self.play_button.setEnabled(report is not None and report["has_replay"])
         model = self.local_model()
         self.preview_button.setVisible(model is not None and model.is_file())
         self.train_button.setVisible(report is None)
@@ -144,6 +157,8 @@ class Results(QWidget):
             self.status.setText("Le prove del primo e dell’ultimo checkpoint appariranno qui dopo la valutazione.")
             return
         title = f"{report['baseline']['model']} → {report['model']} · stessa scena, 5 s di prova"
+        if not report["has_replay"]:
+            title += "\nQuesto rapporto contiene solo le misure."
         selection = report.get("selection")
         if selection and "tested_models" in selection:
             title += f"\nScelto fra {selection['tested_models']} checkpoint e testato su condizioni indipendenti."
@@ -162,7 +177,7 @@ class Results(QWidget):
             self.metrics.addWidget(panel, i // 2, i % 2)
         summary = report.get("robustness", {}).get("summary", [])
         for i, row in enumerate(summary):
-            before, after = row["baseline"], row["candidate"]
+            before, after = row.get("baseline", row.get("pollen")), row["candidate"]
             panel, content = card(f"Varianti a {row['target_mps']:.2f} m/s")
             content.addWidget(label(f"{before['passed']} → {after['passed']} su {row['cases']} entro soglia",
                                     "statValue"))

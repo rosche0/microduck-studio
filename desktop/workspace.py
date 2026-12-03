@@ -239,13 +239,14 @@ class Diagnostics(JobPanel):
         self.actions.addWidget(button("Apri evidenze", lambda: self.open(RUNS / "reference")))
         self.actions.addWidget(button("Collaudo di riferimento",
                                       lambda: self.open(ROOT / "documentation" / "collaudo.md")))
-        self.status.setText("Verifica fonti, HOME e velocità sulle due marce nominali e 24 prove di robustezza.")
+        self.status.setText("Verifica fonti, HOME, marcia nominale, robustezza e presa con sollevamento.")
 
     def check(self) -> None:
         folder = RUNS / "reference"
         self.run([python_command("-m", "models.sources", "--verify"),
                   python_command("-m", "mechanical.verify_home", "--out", str(folder / "home-position.json")),
-                  python_command("-m", "simulation.verify_gait", "--out", str(folder / "gait-tracking.json"))])
+                  python_command("-m", "simulation.verify_gait", "--out", str(folder / "gait-tracking.json")),
+                  python_command("-m", "simulation.verify_lift", "--out", str(folder / "lift"))])
 
 
 class Electronics(JobPanel):
@@ -283,11 +284,14 @@ class RuntimePanel(JobPanel):
             self.status.setText(str(exc))
 
 
-def freecad_python() -> Path | None:
+def freecad_python(preference: Path | None = None) -> Path | None:
     configured = os.getenv("MICRODUCK_FREECAD_PYTHON")
     if configured:
         candidate = Path(configured)
-        return candidate if candidate.is_file() else None
+        if candidate.is_file():
+            return candidate
+    if preference is not None and preference.is_file():
+        return preference
     bases = [ROOT.parents[1] / "work" / "freecad", Path(os.getenv("ProgramFiles", "C:/Program Files"))]
     return next((tool for base in bases for tool in base.glob("FreeCAD*/bin/python.exe") if tool.is_file()), None)
 
@@ -295,9 +299,14 @@ def freecad_python() -> Path | None:
 class Manufacturing(JobPanel):
     def __init__(self) -> None:
         super().__init__("Assiemi FreeCAD e parti di riferimento")
+        self.freecad_config = RUNS.parent / "config" / "freecad-python.txt"
+        self.destination = CAD
         self.export_button = button("Esporta assiemi HOME", self.choose_destination, primary=True)
         self.actions.addWidget(self.export_button)
-        self.actions.addWidget(button("Apri CAD locale", lambda: self.open(CAD)))
+        self.choose_freecad_button = button("Scegli FreeCAD", self.choose_freecad)
+        self.actions.addWidget(self.choose_freecad_button)
+        self.open_cad_button = button("Apri CAD locale", lambda: self.open(self.destination))
+        self.actions.addWidget(self.open_cad_button)
         self.actions.addWidget(button("Note di produzione",
                                       lambda: self.open(ROOT / "manufacturing" / "README.md")))
         self.parts_checkbox = QCheckBox("Includi le parti STEP e STL validate")
@@ -305,18 +314,53 @@ class Manufacturing(JobPanel):
         self.actions.addWidget(self.parts_checkbox)
         self.status.setText("Esporta e riapre gli assiemi Alpha e Becco quotati a 250 mm.")
 
+    def selected_freecad(self) -> Path | None:
+        try:
+            preference = Path(self.freecad_config.read_text(encoding="utf-8").strip())
+        except OSError:
+            preference = None
+        return freecad_python(preference)
+
+    def choose_freecad(self) -> None:
+        current = self.selected_freecad()
+        filename, _ = QFileDialog.getOpenFileName(self, "Scegli il Python incluso in FreeCAD",
+                                                  str(current or Path.home()), "Python FreeCAD (python.exe)")
+        if filename:
+            self.save_freecad_path(Path(filename))
+
+    def save_freecad_path(self, executable: Path) -> bool:
+        if executable.name.casefold() != "python.exe" or not executable.with_name("FreeCAD.exe").is_file():
+            self.status.setText("Scegli il file bin/python.exe nella cartella di FreeCAD.")
+            return False
+        try:
+            self.freecad_config.parent.mkdir(parents=True, exist_ok=True)
+            self.freecad_config.write_text(str(executable.resolve()) + "\n", encoding="utf-8")
+        except OSError as exc:
+            self.status.setText(str(exc))
+            return False
+        self.status.setText("FreeCAD configurato. Puoi esportare gli assiemi HOME.")
+        return True
+
     def choose_destination(self) -> None:
         if not self.busy:
-            start = CAD if CAD.is_dir() else RUNS.parent
-            result = QFileDialog.getExistingDirectory(self, "Destinazione FreeCAD", str(start))
+            if self.selected_freecad() is None:
+                self.status.setText("Usa Scegli FreeCAD e indica il suo bin/python.exe.")
+                return
+            try:
+                self.destination.mkdir(parents=True, exist_ok=True)
+            except OSError as exc:
+                self.status.setText(str(exc))
+                return
+            result = QFileDialog.getExistingDirectory(self, "Destinazione FreeCAD", str(self.destination))
             if result:
                 self.export(Path(result))
 
     def export(self, destination: Path) -> None:
-        freecad = freecad_python()
+        freecad = self.selected_freecad()
         if freecad is None:
-            self.status.setText("Python FreeCAD assente. Imposta MICRODUCK_FREECAD_PYTHON sul percorso bin/python.exe.")
+            self.status.setText("Usa Scegli FreeCAD e indica il suo bin/python.exe.")
             return
+        self.destination = destination
         steps = []
         for folder, args in (("home250", []), ("home250-becco", ["--jaw"])):
             out = destination / folder

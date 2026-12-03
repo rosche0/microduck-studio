@@ -16,6 +16,7 @@ from models.sources import SCENES
 from simulation.course_layout import COURSE_SCENE, add_course
 from simulation.forward_tracking import TRACKING_SCENES, ForwardTracker
 from simulation.jaw import MOUTH_RANGE, ground_pick_target, model_with_mouth
+from simulation.lift_layout import LIFT_SCENE, add_lift_fixture, name_contact_surfaces
 from simulation.maneuver_tracking import ManeuverTracker
 from simulation.policies import CONTROL_HZ, PolicyBank
 from simulation.upstream import inference, runtime
@@ -29,14 +30,15 @@ SCENE_FILES = {
     "contatti": "scene_allcollisions.xml",
     "becco": "scene_backlash.xml",
     COURSE_SCENE: "scene_backlash.xml",
+    LIFT_SCENE: "scene_backlash.xml",
 }
 NO_FLOOR_SCENES = {"appartamento"}
 SUBSTEPS = 4
 PHYSICS_DT = 1.0 / (CONTROL_HZ * SUBSTEPS)
 SHELL_COLORS = {"Cream": "#f7e6cb", "Graphite": "#6c6a68", "Lavender": "#bfa9cf", "Sky": "#a9dbe8"}
-BEAK_SCENES = ("becco", COURSE_SCENE)
+BEAK_SCENES = ("becco", COURSE_SCENE, LIFT_SCENE)
 FLAT_TRIAL_SCENES = {"piano", "becco"}
-HOME_250_SCENES = {*FLAT_TRIAL_SCENES, COURSE_SCENE}
+HOME_250_SCENES = {*FLAT_TRIAL_SCENES, COURSE_SCENE, LIFT_SCENE}
 COMPOSED_SCENES = ("appartamento", "palla", *BEAK_SCENES)
 
 
@@ -51,8 +53,13 @@ def scene_path(scene: str) -> Path:
     robot = next(element for element in root.findall("include") if element.get("file").startswith("robot_"))
     composed = "robot_groundcontact_backlash.xml"
     if scene in BEAK_SCENES:
-        derived = SCENES / ".microduck-mouth-body.xml"
-        _store_derived(derived, model_with_mouth(SCENES / composed))
+        body = model_with_mouth(SCENES / composed)
+        name = ".microduck-mouth-body.xml"
+        if scene == LIFT_SCENE:
+            body = name_contact_surfaces(body)
+            name = ".microduck-lift-body.xml"
+        derived = SCENES / name
+        _store_derived(derived, body)
         composed = derived.name
     robot.set("file", composed)
     keyframes = root.find("keyframe")
@@ -60,6 +67,8 @@ def scene_path(scene: str) -> Path:
         root.remove(keyframes)
     if scene == COURSE_SCENE:
         add_course(root.find("worldbody"))
+    if scene == LIFT_SCENE:
+        add_lift_fixture(root)
     target = SCENES / f".microduck-{scene}.xml"
     _store_derived(target, ElementTree.tostring(root, encoding="utf-8"))
     return target

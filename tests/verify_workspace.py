@@ -17,6 +17,7 @@ from models.paths import RUNS
 from models.sources import digest
 from simulation.policies import LOCAL_WALK
 from tests.verify_desktop import poll
+from training.profiles import OBJECTIVES
 
 
 def await_job(app, panel, limit: float = 65) -> None:
@@ -155,6 +156,13 @@ def training_trial(app, studio, out: Path) -> dict:
     evidence = RUNS / "policy-evaluation" / sha[:12] / "result.json"
     evaluation = json.loads(evidence.read_text(encoding="utf-8"))
     assert evaluation["sha256"] == sha and len(evaluation["trials"]) == 2
+    assert digest(evidence.with_name(candidate.name).read_bytes()) == sha
+    studio.group_buttons["Risultati"].click()
+    assert studio.results.select_report(evidence) and studio.results.play_button.isEnabled()
+    studio.results.play_button.click()
+    await_replay(app, training.comparison_popup)
+    training.comparison_popup.close()
+    studio.group_buttons["Addestra"].click()
     training.preview_button.click()
     assert studio.page == "Controllo" and studio.twin.gait == LOCAL_WALK and not studio.running
     studio.step_button.click()
@@ -163,6 +171,7 @@ def training_trial(app, studio, out: Path) -> dict:
     training.restore_button.click()
     assert studio.twin.gait == studio.reference_bank.walk and studio.twin.tick_count == 0
     return {"checkpoint": checkpoint.name, "onnx_shape": list(action.shape), "resume": True,
+            "single_evaluation_replayed": True,
             "candidate_tested_and_restored": True, "model_sha256": sha, "evaluation": evaluation["trials"],
             "live": live, "first_vs_last": [{key: value for key, value in trial.items() if key != "poses"}
                                             for trial in comparison["trials"]]}
@@ -267,6 +276,38 @@ def stop_training_trial(app, studio, out: Path, task: str) -> dict:
             "checkpoint_bytes": training.last_checkpoint.stat().st_size}
 
 
+def remaining_objectives(app, studio, out: Path) -> dict:
+    training = studio.training
+    studio.navigate("Addestramento")
+    results = {}
+    for task, objective in OBJECTIVES.items():
+        if task in {VELSTAND_TASK, ISAAC_TASK}:
+            continue
+        training.tasks.setCurrentIndex(training.tasks.findData(task))
+        assert training.objective_hint.text() == objective.description and not training.auto_compare.isEnabled()
+        training.envs.setValue(32)
+        training.iterations.setValue(3)
+        training.start_button.click()
+        deadline = perf_counter() + 150
+        while not training.start_button.isEnabled() and perf_counter() < deadline:
+            poll(app, 0.1)
+        log = training.log.toPlainText()
+        (out / f"{objective.key}-training.log").write_text(log, encoding="utf-8")
+        assert training.status.text() == "Addestramento completato", log
+        rows = list(training.progress.iterations.values())
+        assert len(rows) == 3 and rows[-1]["steps"] == 768 and "RTX 4050" in training.progress.gpu
+        assert training.live_view.frames_shown >= 2 and training.last_checkpoint.is_file()
+        results[objective.key] = {"steps": rows[-1]["steps"], "gpu": training.progress.gpu,
+                                  "poses": training.progress.frames_received, "checkpoint": training.last_checkpoint.name}
+    training.export_last_button.click()
+    deadline = perf_counter() + 90
+    while not training.start_button.isEnabled() and perf_counter() < deadline:
+        poll(app, 0.1)
+    assert training.export_path.is_file() and not training.evaluate_last_button.isEnabled(), training.status.text()
+    results["groundpick"]["onnx_exported"] = True
+    return results
+
+
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--out", type=Path, default=Path("runs/workspace"))
@@ -275,6 +316,7 @@ def main() -> None:
     cli.add_argument("--training", action="store_true")
     cli.add_argument("--isaaclab", action="store_true")
     cli.add_argument("--stop-training", action="store_true")
+    cli.add_argument("--all-objectives", action="store_true")
     cli.add_argument("--electronics", action="store_true")
     args = cli.parse_args()
     out = args.out.resolve()
@@ -371,6 +413,8 @@ def main() -> None:
         if args.stop_training:
             tasks = (VELSTAND_TASK, ISAAC_TASK) if args.isaaclab else (VELSTAND_TASK,)
             report["training_stop"] = {task: stop_training_trial(app, studio, out, task) for task in tasks}
+        if args.all_objectives:
+            report["additional_objectives"] = remaining_objectives(app, studio, out)
         if args.electronics:
             studio.navigate("Elettronica")
             panel = studio.electronics

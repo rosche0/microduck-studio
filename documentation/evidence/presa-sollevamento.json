@@ -1,0 +1,35 @@
+{
+  "scene": "sollevamento",
+  "mass_g": 8.0,
+  "support_mm": 161.0,
+  "required_clearance_mm": 10.0,
+  "required_hold_s": 1.5,
+  "gravity_mps2": [
+    0.0,
+    0.0,
+    -9.81
+  ],
+  "object_free_joint": true,
+  "equality_constraints": 0,
+  "applied_forces": false,
+  "open_beak": {
+    "passed": false,
+    "duration_s": 4.7,
+    "peak_clearance_m": -7.15098572042494e-05,
+    "final_clearance_m": -0.16114215299777013,
+    "held_s": 0.0,
+    "min_clearance_during_hold_m": null,
+    "min_pad_force_during_hold_n": null
+  },
+  "closed_beak": {
+    "passed": true,
+    "duration_s": 4.7,
+    "peak_clearance_m": 0.035274197979414,
+    "final_clearance_m": 0.034922964917847105,
+    "held_s": 1.98,
+    "min_clearance_during_hold_m": 0.01070011438698612,
+    "min_pad_force_during_hold_n": 0.14976305030460177
+  },
+  "repeat_matches": true,
+  "falls_after_release_s": 0.16
+}

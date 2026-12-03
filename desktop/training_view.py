@@ -104,9 +104,9 @@ class TrainingView(QWidget):
         self.viewport.show()
         self.viewport.update()
 
-    def present(self, frame: dict, caption: str = "", *, together: bool = False) -> None:
+    def present(self, frame: dict, caption: str = "", *, together: bool = False, force: bool = False) -> None:
         step = frame["step"]
-        if step <= self.last_step:
+        if step <= self.last_step and not force:
             return
         if self.twin is None:
             self.twin = Twin(self.scene, forward_tracking=False)

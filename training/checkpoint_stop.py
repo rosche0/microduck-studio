@@ -5,6 +5,8 @@ from pathlib import Path
 
 
 STOPPED_PREFIX = "[Studio] Arresto dopo il salvataggio: "
+CHECKPOINT_PREFIX = "[Studio] Checkpoint salvato: "
+TASK_MARKER = "studio-task.txt"
 
 
 class StopAfterSave(Exception):
@@ -13,15 +15,23 @@ class StopAfterSave(Exception):
 
 def attach_checkpoint_stop(runner):
     configured = os.getenv("MICRODUCK_STOP_FILE")
-    if not configured:
-        return runner
-    marker = Path(configured)
+    marker = Path(configured) if configured else None
+    task = os.getenv("MICRODUCK_TASK")
     save, learn = runner.save, runner.learn
 
     def save_then_check(path, *args, **kwargs):
-        result = save(path, *args, **kwargs)
-        if marker.is_file():
-            raise StopAfterSave(Path(path).name)
+        destination = Path(path)
+        pending = destination.with_suffix(".pt.partial")
+        try:
+            result = save(str(pending), *args, **kwargs)
+            pending.replace(destination)
+        finally:
+            pending.unlink(missing_ok=True)
+        if task:
+            destination.with_name(TASK_MARKER).write_text(task + "\n", encoding="utf-8")
+        print(CHECKPOINT_PREFIX + destination.name, flush=True)
+        if marker is not None and marker.is_file():
+            raise StopAfterSave(destination.name)
         return result
 
     def learn_until_saved(*args, **kwargs):

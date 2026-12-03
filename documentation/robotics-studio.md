@@ -21,7 +21,7 @@ La barra apre **Simula**, **Addestra**, **Risultati**, **Progetto** e **Guida**.
 | Runtime | Avvia il collaudo del runtime virtuale ufficiale su WSL2. Lo script chiude i processi della prova |
 | Guida | Segui i primi passi e apri la cartella dei tuoi dati e registri |
 
-Il pannello **Produzione** usa il Python incluso in FreeCAD. Per un'installazione in un percorso personalizzato imposta `MICRODUCK_FREECAD_PYTHON` sul relativo `bin/python.exe`. Gli export riaprono il modello e verificano l'ingombro e i cinque solidi. Le mesh rimangono riferimenti per identificare la futura costruzione.
+Il pannello **Produzione** usa il Python incluso in FreeCAD. Usa **Scegli FreeCAD** per indicare il relativo `bin/python.exe` se lo hai estratto in un percorso personalizzato. **Apri CAD locale** apre la destinazione dell’export nella sessione corrente. Gli export riaprono il modello e verificano l'ingombro e i cinque solidi.
 
 ## Spinta laterale
 
@@ -49,19 +49,23 @@ La corsa parte con il becco chiuso. Quando il tronco inclina e il corpo carica i
 
 `python -m simulation.verify_course` ripete la corsa con lo stesso seme, esegue un controllo senza spinte e salva le misure di 32 semi indipendenti. `python -m tests.verify_course_desktop --video` registra una corsa reale dall’interfaccia Qt e salva la traiettoria usata nel video.
 
+## Presa e sollevamento
+
+In **Simula**, premi **Presa e sollevamento** per avviare il banco di prova. Il becco prende la bacchetta e la solleva sopra i due appoggi. Studio mostra la distanza dal banco e il tempo di tenuta misurato prima di mettere in pausa. **Ripristina** rimette la bacchetta nella posizione di partenza. [Collaudo della presa](becco-presa.md)
+
 ## Addestramento
 
 Per eseguire il trainer servono WSL 2 e la distribuzione `Microduck-Ubuntu` con CUDA. I riferimenti per preparare e verificare l’ambiente sono nel [manuale di addestramento](../training/README.md). L’installazione di FreeCAD, KiCad e ngspice serve per i rispettivi collaudi in **Progetto**.
 
 In **Addestra**, scegli il task e premi **Avvia addestramento**. Il riquadro di sinistra mostra insieme quattro ambienti CUDA o segue quello selezionato. Sotto la scena puoi scegliere la ricompensa, l'errore di velocità del task o la durata degli episodi. **Verifica la GPU** esegue tre iterazioni con 32 ambienti e conserva i parametri scelti. **Opzioni e checkpoint** apre i parametri e i file della sessione.
 
-**Affina camminata ed equilibrio · Pollen** parte da un checkpoint pubblico con 32 ambienti e 45 iterazioni. **Camminata su piano · Isaac Lab e Newton** usa il task ufficiale NVIDIA e permette di scegliere quale dei primi quattro ambienti osservare. [Flusso NVIDIA, requisiti e misure](flusso-nvidia.md)
+**Sessione breve** parte con 32 ambienti e 45 aggiornamenti. **Sessione lunga** parte con 128 ambienti e 2.000 aggiornamenti, con checkpoint ogni 50. **Budget della ricetta** carica il conteggio di iterazioni della configurazione upstream mantenendo 128 ambienti per il profilo RTX 4050 misurato. Il tempo mostrato prima dell’avvio è una stima. Durante la sessione Studio lo aggiorna in base ai passi CUDA ricevuti. [Obiettivi, requisiti e tempi](addestramento-rtx4050.md)
 
 Con **Valuta al termine**, Studio esporta e confronta i checkpoint della camminata appena finisce l'addestramento. Puoi anche premere **Confronta i checkpoint** a mano. **Ferma al prossimo checkpoint** conclude la sessione dopo un salvataggio del trainer. Le due policy eseguono lo stesso comando a 0,15 e 0,25 m/s nella scena Becco. La riproduzione sincronizzata mostra velocità, errore, appoggi e inclinazione massima. Per le sessioni di più di tre iterazioni, Studio testa anche 12 condizioni variate per velocità.
 
 In **Risultati** puoi rivedere un confronto o aprire il relativo `result.json`. Quando la rete ONNX è accanto al rapporto, **Prova in Simula** verifica lo SHA-256 e la carica nel gemello in pausa. Il grafico conservato mostra l'intera sessione, anche quando il checkpoint scelto è intermedio. In **Addestra**, **Usa rete Pollen** ripristina la rete di riferimento.
 
-**Riprendi checkpoint** cerca nelle sessioni WSL del task scelto. **Esporta ONNX** salva un nuovo file nella cartella locale `runs/trained`.
+**Riprendi ultimo checkpoint** recupera l’ultimo salvataggio dello stesso obiettivo anche dopo la riapertura. **Riprendi checkpoint** permette di scegliere un file delle sessioni WSL. Le iterazioni impostate alla ripresa sono aggiornamenti aggiuntivi. **Esporta ONNX** salva un nuovo file nella cartella locale `runs/trained`.
 
 Con **Valuta ONNX VelStand** confronti la rete sullo stesso gemello a 0,15 e 0,25 m/s. Il log riporta velocità, appoggi e soglie fallite. **Prova nel gemello** carica la rete selezionata in una sessione in pausa. **Usa rete Pollen** torna alla rete di riferimento. [PPO, ripresa e valutazione](../training/README.md)
 

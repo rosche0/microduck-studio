@@ -27,6 +27,8 @@ from models.paths import PROFILE
 from simulation.course_layout import COURSE_SCENE, FINISH_M, OBSTACLES
 from simulation.course_trial import CourseTrial
 from simulation.getup_trial import FORCE_N as GETUP_FORCE_N, PULSE_S as GETUP_PULSE_S, GetUpTrial
+from simulation.lift_layout import LIFT_SCENE
+from simulation.lift_trial import LiftTrial
 from simulation.policies import CONTROL_HZ, PolicyBank
 from simulation.push_trial import FORCE_N, PULSE_S, TARGET_MPS, PushTrial
 from simulation.twin import FLAT_TRIAL_SCENES, HOME_250_SCENES, SCENE_FILES, SHELL_COLORS, Twin
@@ -64,6 +66,7 @@ SCENE_LABELS = {
     "palla": "Palla · backlash", "roller": "Roller", "contatti": "Tutti i contatti",
     "becco": "Becco ricostruito · 15 attuatori",
     COURSE_SCENE: "Percorso a ostacoli",
+    LIFT_SCENE: "Banco di presa",
 }
 SKILLS = {
     "alpha_sitstand": "Siediti / Alzati", "alpha_ground_pick": "Presa a terra",
@@ -97,7 +100,7 @@ class Studio(QMainWindow):
         self.prev_overview = 0.0
         self.accumulated = 0.0
         self.last = perf_counter()
-        self.motion_trial: PushTrial | GetUpTrial | CourseTrial | None = None
+        self.motion_trial: PushTrial | GetUpTrial | CourseTrial | LiftTrial | None = None
         self.viewport = Viewport()
         self.setCentralWidget(self.layout_shell())
         self.guide_shortcut = QShortcut(QKeySequence.StandardKey.HelpContents, self)
@@ -216,17 +219,27 @@ class Studio(QMainWindow):
         stage, stage_layout = card("")
         top = QHBoxLayout()
         top.addWidget(label("Vista 3D", "section"), 1)
+        self.center_button = button("Centra camera", self.recenter_camera)
+        top.addWidget(self.center_button)
+        stage_layout.addLayout(top)
+        self.trial_buttons = QWidget()
+        self.trial_buttons.setObjectName("transparent")
+        tests = QHBoxLayout(self.trial_buttons)
+        tests.setContentsMargins(0, 0, 0, 0)
         self.push_button = button("Prova spinta laterale", lambda: self.start_trial(PushTrial))
         self.push_button.setToolTip("Da HOME il gemello cammina e riceve una spinta. Disponibile in Piano e Becco.")
-        top.addWidget(self.push_button)
+        tests.addWidget(self.push_button)
         self.getup_button = button("Prova rialzata", lambda: self.start_trial(GetUpTrial))
         self.getup_button.setToolTip("Il gemello cade durante la marcia e prova a rialzarsi. Disponibile in Piano e Becco.")
-        top.addWidget(self.getup_button)
+        tests.addWidget(self.getup_button)
         self.course_button = button("Percorso a ostacoli", self.start_course)
         self.course_button.setToolTip("Attraversa tre soglie con spinte di lato e recupero dopo la caduta.")
-        top.addWidget(self.course_button)
-        top.addWidget(button("Centra camera", self.recenter_camera))
-        stage_layout.addLayout(top)
+        tests.addWidget(self.course_button)
+        self.lift_button = button("Presa e sollevamento", self.start_lift)
+        self.lift_button.setToolTip("Stringe l’oggetto sul banco e misura sollevamento e tenuta del becco.")
+        tests.addWidget(self.lift_button)
+        tests.addStretch(1)
+        stage_layout.addWidget(self.trial_buttons)
         stage_layout.addWidget(self.viewport, 1)
         hint = label("Trascina per ruotare  ·  Tasto destro per spostare  ·  Rotella per zoom", "muted")
         stage_layout.addWidget(hint)
@@ -408,9 +421,7 @@ class Studio(QMainWindow):
         group = PAGE_GROUP[selected]
         self.status.setVisible(group == "Simula")
         show_trial = page in {"Gemello digitale", "Controllo"}
-        self.push_button.setVisible(show_trial)
-        self.getup_button.setVisible(show_trial)
-        self.course_button.setVisible(show_trial)
+        self.trial_buttons.setVisible(show_trial)
         self.trial_status.setVisible(show_trial and bool(self.trial_status.text()))
         self.section_bar.setVisible(len(NAVIGATION[group]) > 1)
         for title, tab in self.group_buttons.items():
@@ -438,6 +449,10 @@ class Studio(QMainWindow):
             if self.training.process.state() == self.training.process.ProcessState.NotRunning:
                 self.viewport.render(self.twin.data)
                 self.training.live_view.show_idle(self.viewport.image)
+        elif page == "Addestramento":
+            self.training.present_training_pose(force=True)
+            if self.training.process.state() == self.training.process.ProcessState.NotRunning:
+                self.training.live_view.finish()
         self.refresh_status()
 
     def load_scene(self, scene: str) -> None:
@@ -655,23 +670,31 @@ class Studio(QMainWindow):
         self.viewport.recenter()
 
     def start_course(self) -> None:
+        if self.prepare_trial_scene(COURSE_SCENE):
+            self.motion_trial = CourseTrial(self.twin, self.course_seed.value())
+            self.toggle_run()
+
+    def start_lift(self) -> None:
+        if self.prepare_trial_scene(LIFT_SCENE):
+            self.motion_trial = LiftTrial(self.twin)
+            self.toggle_run()
+
+    def prepare_trial_scene(self, scene: str) -> bool:
         if not self.can_start_trial():
-            return
+            return False
         previous = self.twin
-        course_index = self.scene_box.findData(COURSE_SCENE)
-        if self.scene_box.currentIndex() == course_index:
+        index = self.scene_box.findData(scene)
+        if self.scene_box.currentIndex() == index:
             self.change_scene()
         else:
-            self.scene_box.setCurrentIndex(course_index)
+            self.scene_box.setCurrentIndex(index)
         # A fresh model also restores the actuator dynamics written by BAM.
-        if self.twin is previous or self.twin.scene_name != COURSE_SCENE:
-            return
-        self.motion_trial = CourseTrial(self.twin, self.course_seed.value())
-        self.recenter_camera()
-        self.toggle_run()
+        return self.twin is not previous and self.twin.scene_name == scene
 
     @staticmethod
-    def trial_name(trial: PushTrial | GetUpTrial | CourseTrial) -> str:
+    def trial_name(trial: PushTrial | GetUpTrial | CourseTrial | LiftTrial) -> str:
+        if isinstance(trial, LiftTrial):
+            return "Prova di presa"
         if isinstance(trial, CourseTrial):
             return "Percorso a ostacoli"
         return "Prova di rialzata" if isinstance(trial, GetUpTrial) else "Prova di spinta"
@@ -681,6 +704,8 @@ class Studio(QMainWindow):
         if trial is not None and trial.result is None:
             if isinstance(trial, (GetUpTrial, CourseTrial)):
                 self.twin.policy = self.twin.gait
+            if isinstance(trial, LiftTrial):
+                self.twin.command()
             self.motion_trial = None
             state = "interrotto" if isinstance(trial, CourseTrial) else "interrotta"
             self.trial_status.setText(f"{self.trial_name(trial)} {state}")
@@ -696,11 +721,29 @@ class Studio(QMainWindow):
             message = self.course_message(trial)
         elif isinstance(trial, GetUpTrial):
             message = self.getup_message(trial)
+        elif isinstance(trial, LiftTrial):
+            message = self.lift_message(trial)
         else:
             message = self.push_message(trial)
         if self.trial_status.text() != message:
             self.trial_status.setText(message)
         self.trial_status.setVisible(self.page in {"Gemello digitale", "Controllo"})
+
+    @staticmethod
+    def lift_message(trial: LiftTrial) -> str:
+        if trial.result is not None:
+            result = trial.result
+            if result.passed:
+                return (f"Oggetto sollevato e trattenuto · {result.final_clearance_m * 1000:.1f} mm dal banco"
+                        f" · tenuta continua {result.held_s:.2f} s")
+            return (f"Sollevamento non confermato · picco {max(0, result.peak_clearance_m * 1000):.1f} mm"
+                    f" · tenuta finale {result.held_s:.2f} s")
+        if trial.phase == "hold":
+            clearance = trial.samples[-1].clearance_m * 1000
+            return f"Oggetto tra le due parti del becco · {clearance:.1f} mm dal banco"
+        return {"approach": "Avvicinamento al banco · becco aperto",
+                "grip": "Chiusura del becco sull’oggetto",
+                "lift": "Sollevamento · verifica dei contatti"}[trial.phase]
 
     @staticmethod
     def course_message(trial: CourseTrial) -> str:
@@ -815,7 +858,7 @@ class Studio(QMainWindow):
         if trial is not None and trial.result is None:
             previous_phase = trial.phase
             trial.step()
-            if isinstance(trial, CourseTrial) and trial.result is not None:
+            if isinstance(trial, (CourseTrial, LiftTrial)) and trial.result is not None:
                 self.running = False
             if trial.phase != previous_phase:
                 self.prev_view_status = 0.0
@@ -886,6 +929,7 @@ class Studio(QMainWindow):
         self.push_button.setEnabled(available)
         self.getup_button.setEnabled(available)
         self.course_button.setEnabled(self.can_start_trial())
+        self.lift_button.setEnabled(self.can_start_trial())
         self.course_seed.setEnabled(self.can_start_trial())
         self.course_randomize.setEnabled(self.can_start_trial())
         self.refresh_trial_status()

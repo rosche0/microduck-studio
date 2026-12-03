@@ -10,6 +10,7 @@ from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtWidgets import QWidget
 
 from simulation.course_layout import COURSE_SCENE, FINISH_M
+from simulation.lift_layout import LIFT_SCENE
 
 
 def image_from_rgb(pixels: np.ndarray) -> QImage:
@@ -84,6 +85,11 @@ class Viewport(QWidget):
             self.renderer = None
 
     def recenter(self) -> None:
+        if self.twin.scene_name == LIFT_SCENE:
+            self.follow = False
+            self.camera.lookat[:] = 0.042, 0.0, 0.128
+            self.camera.azimuth, self.camera.elevation, self.camera.distance = 127, -18, 0.46
+            return
         self.follow = True
         self.camera.lookat[:] = self.twin.data.xpos[self.twin.trunk] + self.follow_offset()
         self.camera.azimuth = 139

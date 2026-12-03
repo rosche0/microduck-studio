@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-03",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "vram_mib": 6141,
+  "epochs_sampled": 14,
+  "ignored_initial_iterations": 3,
+  "environments": 128,
+  "steps_per_environment": 24,
+  "seed": 42,
+  "profile": "from scratch, live poses enabled, WSL2, one training process",
+  "pollen_revision": "0daab160d3fb1c2cbaba16a4a19052f36709dd9e",
+  "isaac_revision": "467b34575a08c73e5da40b9e61f3c3a202221916",
+  "tasks": {
+    "velstand": {
+      "run": "logs/rsl_rl/microduck_lab/2026-12-03_14-50-59_studio_long_bench",
+      "iterations": 14,
+      "steps": 43008,
+      "poses": 226,
+      "wall_seconds": 66.13,
+      "steady_steps_s": [
+        1206,
+        1028,
+        1067,
+        1065,
+        1031,
+        1069,
+        1070,
+        941,
+        905,
+        1108,
+        1115
+      ],
+      "median_steps_s": 1067,
+      "q25_steps_s": 1029.5,
+      "q75_steps_s": 1089.0
+    },
+    "walk": {
+      "run": "logs/rsl_rl/microduck_lab/2026-12-03_14-52-04_studio_long_bench",
+      "iterations": 14,
+      "steps": 43008,
+      "poses": 173,
+      "wall_seconds": 49.23,
+      "steady_steps_s": [
+        1395,
+        1636,
+        1417,
+        1489,
+        1414,
+        1619,
+        1565,
+        1470,
+        1497,
+        1566,
+        1551
+      ],
+      "median_steps_s": 1497,
+      "q25_steps_s": 1443.5,
+      "q75_steps_s": 1565.5
+    },
+    "standup": {
+      "run": "logs/rsl_rl/microduck_lab/2026-12-03_14-52-53_studio_long_bench",
+      "iterations": 14,
+      "steps": 43008,
+      "poses": 164,
+      "wall_seconds": 45.02,
+      "steady_steps_s": [
+        1617,
+        1620,
+        1801,
+        1547,
+        1864,
+        1616,
+        1869,
+        1318,
+        1596,
+        1652,
+        2054
+      ],
+      "median_steps_s": 1620,
+      "q25_steps_s": 1606.0,
+      "q75_steps_s": 1832.5
+    },
+    "sitstand": {
+      "run": "logs/rsl_rl/microduck_lab/2026-12-03_14-53-37_studio_long_bench",
+      "iterations": 14,
+      "steps": 43008,
+      "poses": 161,
+      "wall_seconds": 42.01,
+      "steady_steps_s": [
+        1537,
+        1396,
+        1290,
+        1747,
+        1941,
+        1953,
+        1703,
+        1957,
+        2057,
+        1967,
+        2123
+      ],
+      "median_steps_s": 1941,
+      "q25_steps_s": 1620.0,
+      "q75_steps_s": 1962.0
+    },
+    "groundpick": {
+      "run": "logs/rsl_rl/microduck_lab/2026-12-03_14-54-19_studio_long_bench",
+      "iterations": 14,
+      "steps": 43008,
+      "poses": 174,
+      "wall_seconds": 47.45,
+      "steady_steps_s": [
+        1414,
+        1454,
+        1458,
+        1487,
+        1193,
+        1358,
+        1507,
+        1603,
+        1324,
+        1411,
+        1463
+      ],
+      "median_steps_s": 1454,
+      "q25_steps_s": 1384.5,
+      "q75_steps_s": 1475.0
+    },
+    "newton": {
+      "run": "logs/rsl_rl/microduck_velocity_flat_backlash/2026-12-03_14-55-04_studio_long_bench",
+      "iterations": 14,
+      "steps": 43008,
+      "poses": 158,
+      "wall_seconds": 46.99,
+      "steady_steps_s": [
+        1948,
+        2168,
+        2118,
+        1972,
+        1959,
+        1479,
+        1816,
+        1945,
+        1713,
+        2140,
+        1922
+      ],
+      "median_steps_s": 1948,
+      "q25_steps_s": 1869.0,
+      "q75_steps_s": 2045.0
+    }
+  }
+}

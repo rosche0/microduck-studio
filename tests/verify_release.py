@@ -21,6 +21,7 @@ def main() -> None:
     cli.add_argument("--isaaclab", action="store_true", help="Include the real local Isaac Lab Newton run.")
     cli.add_argument("--stop-training", action="store_true", help="Verify graceful PPO checkpoint stops.")
     cli.add_argument("--audio-device", action="store_true", help="Exercise Windows microphone and speaker.")
+    cli.add_argument("--all-objectives", action="store_true", help="Train the other four Pollen tasks from the UI.")
     cli.add_argument("--require-clean", action="store_true")
     args = cli.parse_args()
     if args.require_clean and git("status", "--porcelain"):
@@ -32,16 +33,18 @@ def main() -> None:
         platform.append("--isaaclab")
     if args.stop_training:
         platform.append("--stop-training")
+    if args.all_objectives:
+        platform.append("--all-objectives")
     checks = [
         ("models.sources", "--verify"), ("pytest", "-q"),
         ("mechanical.verify_home",), ("simulation.verify",), ("simulation.robustness",),
         ("training.compare_official",), ("simulation.verify_gait",), ("simulation.verify_maneuvers",),
-        ("simulation.verify_pick",), ("simulation.verify_push",),
+        ("simulation.verify_pick",), ("simulation.verify_lift",), ("simulation.verify_push",),
         ("simulation.verify_getup",), ("simulation.verify_course",),
         ("ai.verify_assistant", "--fixtures", fixtures, *audio),
-        ("tests.verify_desktop",), ("tests.verify_product",), ("tests.verify_course_desktop",),
+        ("tests.verify_desktop",), ("tests.verify_product",), ("tests.verify_course_desktop",), ("tests.verify_lift_desktop",),
         ("tests.verify_assistant_desktop", "--fixtures", fixtures, *audio),
-        ("tests.verify_workspace", *platform), ("manufacturing.bom",),
+        ("tests.verify_controls", "--fixtures", fixtures), ("tests.verify_workspace", *platform), ("manufacturing.bom",),
     ]
     report = {"revision": git("rev-parse", "HEAD"), "engineering_platform": args.full_platform, "isaaclab": args.isaaclab,
               "host_audio": args.audio_device, "checks": []}

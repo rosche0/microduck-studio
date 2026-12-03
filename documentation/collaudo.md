@@ -4,6 +4,12 @@ Prove del 1 dicembre 2026 su HP Victus, Intel Core i5-12450H, 32 GB RAM e NVIDIA
 
 Questo collaudo documenta la posa e i comandi del riferimento Alpha. Le misure di HOME e marcia dello Studio v0.1.2 sono in [Verifica della HOME e della marcia](correzioni-home-marcia.md).
 
+## Presa e sollevamento · Studio 0.6.0
+
+Il banco MuJoCo con bacchetta libera da 8 g dà **0 mm e 0,00 s** di tenuta con il becco aperto. Con la presa attiva misura **34,92 mm** a fine prova e **1,98 s** consecutivi di tenuta su entrambe le superfici. Il picco è 35,27 mm. La bacchetta scende sotto il piano degli appoggi in 0,16 s dopo la riapertura. [Condizioni, soglie e riproduzione](becco-presa.md#presa-e-sollevamento-in-studio-060)
+
+Le sei funzioni di addestramento sono state misurate sulla RTX 4050 Laptop con 128 ambienti per funzione. I tempi delle ricette sono proiezioni dal rendimento osservato. [Misure e stime CUDA](addestramento-rtx4050.md)
+
 ## Metrologia e modello
 
 | Misura | Modello pubblico, posa HOME | Riferimento |

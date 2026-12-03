@@ -235,7 +235,7 @@ def main() -> None:
         assert studio.diagnostics.run_button.isVisible()
         if args.training:
             studio.navigate("Addestramento")
-            studio.training.start_button.click()
+            studio.training.smoke_button.click()
             deadline = time.perf_counter() + 120
             while not studio.training.start_button.isEnabled() and time.perf_counter() < deadline:
                 poll(app, 0.2)

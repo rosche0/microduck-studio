@@ -8,6 +8,8 @@
 
 Premi **Percorso a ostacoli** per avviare una corsa con tre soglie e spinte casuali. Sotto la vista 3D puoi seguire caduta, rialzata e traguardo. Usa **Nuovo seme** per cambiare le spinte o reinserisci il seme per ripetere la corsa. **Vista completa** inquadra l’intera corsia.
 
+Premi **Presa e sollevamento** per vedere il paperotto prendere la bacchetta dal banco. Studio misura la distanza dagli appoggi e la tenuta del becco, poi mette in pausa sulla posa finale. [Collaudo della presa](becco-presa.md)
+
 ## Prova la voce e la visione
 
 Apri **Progetto → Assistente**. Scrivi «cammina» oppure premi **Parla** e pronuncialo. Il microfono parte quando lo chiedi. Puoi provare lo stesso comando con **Apri audio**. Le risposte sonore sono i quattro versi Pollen per conferma, errore, felicità e curiosità. Puoi sentirli con **Ascolta verso**.
@@ -16,7 +18,7 @@ Premi **Camera del gemello** per analizzare l’inquadratura simulata, oppure **
 
 ## Addestra e confronta
 
-Apri **Addestra** e premi **Verifica la GPU** dopo aver configurato l’ambiente di addestramento. Scegli il task, premi **Avvia addestramento** e osserva le pose e i grafici mentre il trainer lavora. Usa **Ferma al prossimo checkpoint** per concludere con un salvataggio.
+Apri **Addestra** e premi **Verifica la GPU** dopo aver configurato l’ambiente di addestramento. Scegli l’obiettivo e leggi cosa impara il robot. **Sessione lunga** usa 128 ambienti, 2.000 aggiornamenti e un checkpoint ogni 50. Premi **Avvia addestramento** per vedere le pose e i grafici. **Ferma al prossimo checkpoint** conclude con un salvataggio. **Riprendi ultimo checkpoint** riapre la sessione selezionata anche dopo aver chiuso Studio. [Tempi misurati sulla RTX 4050](addestramento-rtx4050.md)
 
 In **Risultati**, confronta le traiettorie e le misure alle stesse velocità. **Prova in Simula** apre il checkpoint scelto nel gemello. Per ripristinare il controller di riferimento vai in **Addestra** e premi **Usa rete Pollen**.
 

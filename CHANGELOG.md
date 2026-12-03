@@ -5,6 +5,7 @@
 - Prova **Presa e sollevamento** in Simula con oggetto libero, misura della tenuta e collaudo con riapertura del becco.
 - Sei obiettivi spiegati in Addestra, profili breve e lungo, budget delle ricette e stime locali da misure CUDA sulla RTX 4050.
 - Checkpoint confermati a schermo, arresto dopo il salvataggio e ripresa dell’ultimo checkpoint dopo la riapertura.
+- Ripristinata l’apertura di **Opzioni e checkpoint** e **Mostra log** in Addestra.
 - Valutazioni ONNX singole riproducibili in Risultati, selezione di FreeCAD portatile e apertura della cartella CAD effettiva.
 
 ## 0.5.0 · 3 dicembre 2026

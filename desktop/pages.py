@@ -14,8 +14,8 @@ import numpy as np
 from PySide6.QtCore import QProcess, QProcessEnvironment, QSignalBlocker, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QPixmap, QTextCursor
 from PySide6.QtWidgets import (
-    QCheckBox, QFileDialog, QComboBox, QFormLayout, QHBoxLayout, QLabel, QPlainTextEdit, QProgressBar, QScrollArea, QSpinBox,
-    QTextBrowser, QVBoxLayout, QWidget,
+    QCheckBox, QFileDialog, QComboBox, QFormLayout, QHBoxLayout, QLabel, QPlainTextEdit, QProgressBar, QPushButton,
+    QScrollArea, QSpinBox, QTextBrowser, QVBoxLayout, QWidget,
 )
 
 from desktop.training_view import CheckpointPlayback, TrainingChart, TrainingView
@@ -206,8 +206,9 @@ class Training(QWidget):
         option_layout.addWidget(self.auto_compare)
         self.smoke_button = button("Verifica la GPU", self.start_smoke)
         option_layout.addWidget(self.smoke_button)
-        advanced_button = button("Opzioni e checkpoint", self.advanced.setVisible)
+        advanced_button = QPushButton("Opzioni e checkpoint")
         advanced_button.setCheckable(True)
+        advanced_button.toggled.connect(self.advanced.setVisible)
         option_layout.addWidget(advanced_button)
         option_layout.addWidget(self.advanced)
         self.advanced.hide()
@@ -251,8 +252,9 @@ class Training(QWidget):
         progress_layout.addWidget(self.stop_button)
         progress_layout.addWidget(self.compare_button)
         progress_layout.addWidget(button("Apri i risultati", lambda: self.open_results()))
-        log_button = button("Mostra log", self.log.setVisible)
+        log_button = QPushButton("Mostra log")
         log_button.setCheckable(True)
+        log_button.toggled.connect(self.log.setVisible)
         progress_layout.addWidget(log_button)
         side_layout.addWidget(progress)
         side_layout.addStretch(1)

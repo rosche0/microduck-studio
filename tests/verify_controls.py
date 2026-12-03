@@ -96,6 +96,12 @@ def navigation(studio: Studio) -> int:
         studio.group_buttons["Guida"].click()
         click(studio.guide, caption)
         assert studio.page == page
+    for caption, panel in (("Opzioni e checkpoint", studio.training.advanced), ("Mostra log", studio.training.log)):
+        assert not panel.isVisible()
+        click(studio.training, caption)
+        assert panel.isVisible(), caption
+        click(studio.training, caption)
+        assert not panel.isVisible(), caption
     return count
 
 

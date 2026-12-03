@@ -340,6 +340,7 @@ class TrainingView(QWidget):
         self.ended = True
         if self.drawn is not None:
             self.update_live_caption(self.drawn, self.drawn.sample(self.drawn.selected or 0))
+        self.schedule_live()
 
 
 class CheckpointPlayback(QDialog):

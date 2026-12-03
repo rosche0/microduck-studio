@@ -120,6 +120,7 @@ def verify_session(task: str, out: Path) -> dict:
         baseline_status = panel.progress_bar.maximum()
         rows = [examine_view(studio, count, layout, out) for layout in ("grid", "focus")
                 for count in PREVIEW_COUNTS]
+        (out / "view-modes.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
         assert panel.requested_envs == BENCHMARK_ENVS and panel.progress_bar.maximum() == baseline_status
 
         # Once the viewport is hidden, the background session still sends real poses.
@@ -132,12 +133,21 @@ def verify_session(task: str, out: Path) -> dict:
         assert panel.live_view.last_environment == BENCHMARK_ENVS
 
         # Keep the densest view active through the final checkpoint.
+        view = panel.live_view
         panel.preview_layout.setCurrentIndex(panel.preview_layout.findData("grid"))
+        await_condition(panel, lambda: view.drawn is not None and
+                        view.drawn.selected is None and view.grid.isVisible(), 8)
         start_iteration = len(panel.progress.iterations)
         await_condition(panel, panel.start_button.isEnabled, 310)
-        await_condition(panel, lambda: panel.live_view.last_step == panel.progress.frame.step, 8)
+        deadline = perf_counter() + 8
+        while (view.drawn is None or view.drawn.selected is not None or view.last_step != panel.progress.frame.step
+               or not view.grid.isVisible()):
+            assert perf_counter() < deadline, (view.caption.text(), view.last_step, view.ended,
+                                               len(view.grid.images), panel.preview_layout.currentData())
+            QTest.qWait(16)
         assert panel.status.text() == "Addestramento completato", panel.log.toPlainText()[-3000:]
-        assert len(panel.live_view.grid.images) == 128 and "Ultima posa ricevuta" in panel.live_view.caption.text()
+        assert len(view.grid.images) == 128 and "Ultima posa ricevuta" in view.caption.text(), (
+            len(view.grid.images), view.caption.text(), view.ended)
         iterations = list(panel.progress.iterations.values())
         assert len(iterations) == 51 and iterations[-1]["steps"] == 51 * BENCHMARK_ENVS * STEPS_PER_ENV
         checkpoint = panel.last_checkpoint

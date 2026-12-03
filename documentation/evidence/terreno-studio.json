@@ -1,0 +1,69 @@
+{
+  "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+  "default_walk_command_mps": 0.25,
+  "routes": {
+    "scale": {
+      "distance_m": 1.8623077306488205,
+      "elapsed_sim_s": 6.48,
+      "max_height_gain_m": 0.05762121890887162,
+      "min_upright": 0.9829191978656027,
+      "foot_contact_mu": {
+        "floor": [
+          1.0
+        ],
+        "terreno_gradino_1": [
+          1.0
+        ],
+        "terreno_gradino_2": [
+          1.0
+        ],
+        "terreno_gradino_3": [
+          1.0
+        ],
+        "terreno_gradino_4": [
+          1.0
+        ],
+        "terreno_pedana_scale": [
+          1.0
+        ],
+        "terreno_rampa_discesa_scale": [
+          1.0
+        ]
+      }
+    },
+    "rampe": {
+      "distance_m": 1.8763428242468845,
+      "elapsed_sim_s": 6.92,
+      "max_height_gain_m": 0.05669830431511126,
+      "min_upright": 0.9811264394433671,
+      "foot_contact_mu": {
+        "floor": [
+          1.0
+        ],
+        "terreno_pedana_rampe": [
+          1.0
+        ],
+        "terreno_rampa_discesa_rampe": [
+          1.0
+        ],
+        "terreno_rampa_salita": [
+          1.0
+        ]
+      }
+    },
+    "scivoloso": {
+      "distance_m": 1.6772253327234146,
+      "elapsed_sim_s": 6.72,
+      "max_height_gain_m": 0.010612616845224784,
+      "min_upright": 0.9965723480573369,
+      "foot_contact_mu": {
+        "floor": [
+          1.0
+        ],
+        "terreno_ghiaccio": [
+          0.28
+        ]
+      }
+    }
+  }
+}

@@ -149,6 +149,7 @@ def simulation(studio: Studio, out: Path) -> dict:
 def assistant(app, studio: Studio, fixtures: Path) -> dict:
     studio.load_scene("palla")
     studio.group_buttons["Progetto"].click()
+    studio.page_buttons["Assistente"].click()
     pane = studio.assistant
     pane.audio_enabled.setChecked(False)
     assert pane.ready_models and not pane.install_button.isVisible()

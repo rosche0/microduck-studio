@@ -20,6 +20,8 @@ from desktop.assistant_panel import AssistantPanel
 from desktop.emotions import EmotionControls
 from desktop.guide import Guide
 from desktop.pages import References, Sensors, Training
+from desktop.project import Project
+from desktop.project_stats import collect
 from desktop.results import Results
 from desktop.viewport import Viewport
 from desktop.widgets import Plot, button, card, decimal, label
@@ -54,13 +56,14 @@ PAGES = {
     "Runtime": (11, "Collaudo dei demoni Pollen in simulazione WSL2"),
     "Risultati": (12, "Confronta le reti sulla stessa prova di marcia"),
     "Guida": (13, "Primi passi, dati salvati e risoluzione dei problemi"),
+    "Statistiche": (14, "Misure, collaudi, addestramento e rapporto esportabile"),
 }
 NAVIGATION = {
     "Inizio": ("Panoramica",),
     "Simula": ("Gemello digitale", "Ambiente", "Meccanica", "Sensori", "Telemetria"),
     "Addestra": ("Addestramento",),
     "Risultati": ("Risultati",),
-    "Progetto": ("Assistente", "Componenti", "Elettronica", "Produzione", "Diagnostica", "Runtime"),
+    "Progetto": ("Statistiche", "Assistente", "Componenti", "Elettronica", "Produzione", "Diagnostica", "Runtime"),
     "Guida": ("Guida",),
 }
 PAGE_GROUP = {page: group for group, pages in NAVIGATION.items() for page in pages}
@@ -214,7 +217,14 @@ class Studio(QMainWindow):
         self.stack.addWidget(self.results)
         self.guide = Guide(self.navigate, self.show_message)
         self.stack.addWidget(self.guide)
+        self.project = Project(self.project_snapshot)
+        self.stack.addWidget(self.project)
         return shell
+
+    def project_snapshot(self):
+        return collect(self.twin, self.home_measures, scene=SCENE_LABELS[self.twin.scene_name],
+                       renderer=self.viewport.renderer_name, emotion=self.emotions.status.text(),
+                       image=self.viewport.render_image(self.twin.data))
 
     def simulation_page(self) -> QWidget:
         widget = QWidget()
@@ -481,6 +491,8 @@ class Studio(QMainWindow):
             self.overview.set_preview(self.viewport.image)
         elif page == "Risultati":
             self.results.refresh()
+        elif page == "Statistiche":
+            self.project.refresh()
         elif page == "Guida":
             self.guide.document.setFocus()
         elif page == "Addestramento" and self.training.progress.frame is None:

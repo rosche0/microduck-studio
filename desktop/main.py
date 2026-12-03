@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 
 from ai.assistant import AssistDrive
 from desktop.assistant_panel import AssistantPanel
+from desktop.emotions import EmotionControls
 from desktop.guide import Guide
 from desktop.pages import References, Sensors, Training
 from desktop.results import Results
@@ -26,6 +27,7 @@ from desktop.workspace import Diagnostics, Electronics, Environment, Manufacturi
 from models.paths import PROFILE
 from simulation.course_layout import COURSE_SCENE, FINISH_M, OBSTACLES
 from simulation.course_trial import CourseTrial
+from simulation.expressions import Emotion
 from simulation.getup_trial import FORCE_N as GETUP_FORCE_N, PULSE_S as GETUP_PULSE_S, GetUpTrial
 from simulation.lift_layout import LIFT_SCENE
 from simulation.lift_trial import LiftTrial
@@ -219,6 +221,9 @@ class Studio(QMainWindow):
         stage, stage_layout = card("")
         top = QHBoxLayout()
         top.addWidget(label("Vista 3D", "section"), 1)
+        self.emotions = EmotionControls(self.interact_with_duck)
+        self.emotions.setObjectName("transparent")
+        top.addWidget(self.emotions)
         self.center_button = button("Centra camera", self.recenter_camera)
         top.addWidget(self.center_button)
         stage_layout.addLayout(top)
@@ -421,6 +426,7 @@ class Studio(QMainWindow):
         group = PAGE_GROUP[selected]
         self.status.setVisible(group == "Simula")
         show_trial = page in {"Gemello digitale", "Controllo"}
+        self.emotions.setVisible(show_trial)
         self.trial_buttons.setVisible(show_trial)
         self.trial_status.setVisible(show_trial and bool(self.trial_status.text()))
         self.section_bar.setVisible(len(NAVIGATION[group]) > 1)
@@ -470,6 +476,7 @@ class Studio(QMainWindow):
         self.sensors.detach()
         self.viewport.use(candidate)
         self.twin = candidate
+        self.emotions.use(candidate)
         self.assist_drive = AssistDrive(candidate)
         self.shell_materials = candidate.model.mat_rgba.copy()
         self.apply_color(self.color.currentText())
@@ -549,6 +556,7 @@ class Studio(QMainWindow):
         self.trial_status.hide()
         self.assistant.disarm()
         self.twin.reset()
+        self.emotions.reset()
         self.accumulated = 0.0
         self.last = perf_counter()
         self.zero_inputs()
@@ -584,6 +592,7 @@ class Studio(QMainWindow):
 
     def update_command(self, _value=None) -> None:
         self.cancel_trial()
+        self.emotions.reactions.activity()
         if self.assist_drive.request is not None:
             self.assist_drive.stop()
         self.twin.command(tuple(axis.value() for axis in self.axes),
@@ -591,6 +600,7 @@ class Studio(QMainWindow):
 
     def update_mouth(self, _value=None) -> None:
         self.cancel_trial()
+        self.emotions.reactions.activity()
         if self.twin.mouth_slot is not None:
             self.twin.command_mouth(self.beak.value() / 100)
 
@@ -678,6 +688,20 @@ class Studio(QMainWindow):
         if self.prepare_trial_scene(LIFT_SCENE):
             self.motion_trial = LiftTrial(self.twin)
             self.toggle_run()
+
+    def reactions_protected(self) -> bool:
+        trial = self.motion_trial
+        return trial is not None and (trial.result is None or isinstance(trial, LiftTrial) and trial.result.passed)
+
+    def interact_with_duck(self, action: str | Emotion) -> None:
+        protected = self.reactions_protected()
+        if not self.emotions.available(protected):
+            return
+        if not self.running:
+            self.zero_inputs()
+            self.toggle_run()
+        self.emotions.request(action)
+        self.emotions.refresh(protected)
 
     def prepare_trial_scene(self, scene: str) -> bool:
         if not self.can_start_trial():
@@ -834,6 +858,7 @@ class Studio(QMainWindow):
     def cut_torque(self) -> None:
         self.assistant.halt()
         self.twin.cut_torque()
+        self.emotions.reset()
         self.refresh_status()
 
     def toggle_run(self) -> None:
@@ -855,6 +880,7 @@ class Studio(QMainWindow):
 
     def simulate_step(self) -> None:
         trial = self.motion_trial
+        protected = self.reactions_protected()
         if trial is not None and trial.result is None:
             previous_phase = trial.phase
             trial.step()
@@ -867,7 +893,8 @@ class Studio(QMainWindow):
                 self.refresh_status()
         else:
             self.assist_drive.tick()
-            self.twin.step()
+            self.emotions.step(protected)
+        self.emotions.observe(protected)
         self.capture_state()
 
     def capture_state(self) -> None:
@@ -883,6 +910,7 @@ class Studio(QMainWindow):
                 state["positive_mechanical_work_j"], state["negative_mechanical_work_j"],
                 *state["joint_rad"], *state["joint_rad_s"], *state["torque_nm"],
                 *state["requested_twist"], *state["policy_twist"],
+                self.emotions.reactions.emotion.value, self.emotions.reactions.reason,
             ])
 
     def toggle_record(self) -> None:
@@ -907,6 +935,7 @@ class Studio(QMainWindow):
             *(f"{name}_{unit}" for unit in ("rad", "rad_s", "Nm") for name in self.twin.motor_names),
             "requested_vx_mps", "requested_vy_mps", "requested_yaw_rad_s",
             "policy_vx_mps", "policy_vy_mps", "policy_yaw_rad_s",
+            "emotion", "emotion_reason",
         ])
         self.record_toggle.setText("Termina registrazione")
         self.record_status.setText(str(path))
@@ -932,6 +961,7 @@ class Studio(QMainWindow):
         self.lift_button.setEnabled(self.can_start_trial())
         self.course_seed.setEnabled(self.can_start_trial())
         self.course_randomize.setEnabled(self.can_start_trial())
+        self.emotions.refresh(self.reactions_protected())
         self.refresh_trial_status()
         if self.page == "Panoramica":
             self.overview.refresh(SCENE_LABELS[self.twin.scene_name], self.twin, self.home_measures, self.running)
@@ -940,6 +970,7 @@ class Studio(QMainWindow):
         self.running = False
         self.cancel_trial()
         self.assistant.disarm()
+        self.emotions.reset()
         self.stop_recording()
         self.show_message(error)
         self.refresh_status()
@@ -982,6 +1013,8 @@ class Studio(QMainWindow):
                 view = self.viewport.between_steps(view, self.accumulated / STEP_SECONDS)
             trial = self.motion_trial
             direction = trial.direction if trial is not None and trial.phase == "push" and self.running else None
+            if self.running and self.emotions.push_ticks:
+                direction = self.emotions.push_direction
             self.viewport.render(view, inspection=inspection, push_direction=direction)
             if clock - self.prev_view_status >= 0.1:
                 self.prev_view_status = clock

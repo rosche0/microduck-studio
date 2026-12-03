@@ -53,6 +53,20 @@ La corsa parte con il becco chiuso. Quando il tronco inclina e il corpo carica i
 
 In **Simula**, premi **Presa e sollevamento** per avviare il banco di prova. Il becco prende la bacchetta e la solleva sopra i due appoggi. Studio mostra la distanza dal banco e il tempo di tenuta misurato prima di mettere in pausa. **Ripristina** rimette la bacchetta nella posizione di partenza. [Collaudo della presa](becco-presa.md)
 
+## Emozioni in Simula
+
+In **Emozioni** puoi accarezzare il paperotto, richiamare la sua attenzione o dargli una spintarella. Nel sottomenu **Prova un’emozione** scegli uno dei cinque gesti. Per usare i gesti completi serve un ambiente con la mandibola articolata, come **Becco**.
+
+| Stato | Evento | Gesto |
+|---|---|---|
+| Contento | Accarezza | Due cenni con due aperture del becco |
+| Curioso | Attira l’attenzione | Inclina la testa ed esplora a destra e a sinistra |
+| Spaventato | Prima spinta, spinta forte o caduta confermata | Alza la testa e spalanca il becco |
+| Offeso | Altra spintarella entro 10 s mentre è in equilibrio | Gira la testa di lato e chiude il becco con un gesto breve |
+| Annoiato | 18 s simulati da fermo senza interazioni | Abbassa lentamente la testa e sbadiglia |
+
+Lo stato compare accanto alla vista 3D appena Studio rileva l’evento. I gesti usano i servo simulati di testa e becco. Durante una manovra o una caduta il controller di movimento ha la precedenza. Dopo una spinta o una rialzata in marcia, premi **Fermo** per vedere il gesto quando il paperotto è stabile. La presa resta sotto il controllo del suo servo finché trattiene la bacchetta. **Pausa** ferma il tempo delle reazioni e **Ripristina** torna allo stato neutro. Il CSV della telemetria include stato e causa.
+
 ## Addestramento
 
 Per eseguire il trainer servono WSL 2 e la distribuzione `Microduck-Ubuntu` con CUDA. I riferimenti per preparare e verificare l’ambiente sono nel [manuale di addestramento](../training/README.md). L’installazione di FreeCAD, KiCad e ngspice serve per i rispettivi collaudi in **Progetto**.

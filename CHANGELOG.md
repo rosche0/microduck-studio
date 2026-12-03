@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 · 3 dicembre 2026
+
+- Cinque emozioni in Simula con gesti distinti di testa e becco e indicazione dello stato accanto alla vista 3D.
+- Carezza, richiamo, spintarella e prove manuali dal menu **Emozioni**. Reazioni automatiche a spinte, cadute e inattività.
+- Stato ed evento registrati nella telemetria di Studio. Le manovre e la presa hanno precedenza sui gesti emotivi.
+
 ## 0.6.0 · 3 dicembre 2026
 
 - Prova **Presa e sollevamento** in Simula con oggetto libero, misura della tenuta e collaudo con riapertura del becco.

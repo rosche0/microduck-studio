@@ -14,6 +14,7 @@ from mechanical.home_pose import home_250
 from models.paths import INSTALLED
 from models.sources import SCENES
 from simulation.course_layout import COURSE_SCENE, add_course
+from simulation.expressions import HEAD_JOINTS, Expression
 from simulation.forward_tracking import TRACKING_SCENES, ForwardTracker
 from simulation.jaw import MOUTH_RANGE, ground_pick_target, model_with_mouth
 from simulation.lift_layout import LIFT_SCENE, add_lift_fixture, name_contact_surfaces
@@ -133,6 +134,7 @@ class Twin:
         self.qpos = self.model.jnt_qposadr[joint_ids]
         self.qvel = self.model.jnt_dofadr[joint_ids]
         self.ranges = self.model.jnt_range[joint_ids].copy()
+        self.expression_joints = np.array([self.names.index(name) for name in HEAD_JOINTS])
         self.home = upstream.DEFAULT_POSE.astype(np.float64)
         self.trunk = self.model.body("trunk_base").id
         root_joint = self.model.joint("trunk_base_freejoint")
@@ -188,6 +190,7 @@ class Twin:
         self.release_after = None
         self.torque = True
         self.tick_count = 0
+        self.last_nudge_n = 0.0
         self.peak_torque = 0.0
         self.positive_work_j = 0.0
         self.negative_work_j = 0.0
@@ -307,7 +310,8 @@ class Twin:
              self.encoded_command() if command is None else command), dtype=np.float32,
         )
 
-    def step(self) -> None:
+    def step(self, *, expression: Expression | None = None) -> None:
+        self.last_nudge_n = 0.0
         if self.torque:
             command = self.encoded_command(track_forward=True)
             observation = self.observation(command)
@@ -315,6 +319,11 @@ class Twin:
             self.last_policy_twist[:] = command[:3]
             scale = self.bank.metadata[self.policy].get("action_scale", 1.0)
             target = np.clip(self.home + self.previous_action * scale, self.ranges[:, 0], self.ranges[:, 1])
+            if self.policy != self.gait or self.mouth_slot is None:
+                expression = None
+            if expression is not None:
+                joints = self.expression_joints
+                target[joints] = np.clip(target[joints] + expression.head_rad, *self.ranges[joints].T)
             self.history.append(target)
             self.bam.q_target[self.policy_slots] = self.history[0][self.target_order]
             if self.mouth_slot is not None:
@@ -322,6 +331,10 @@ class Twin:
                 if self.policy == "alpha_ground_pick":
                     period = self.bank.metadata[self.policy]["command"]["period_s"]
                     mouth_target = ground_pick_target((self.data.time - self.event_started) / period)
+                elif expression is not None:
+                    beak_pose = MOUTH_RANGE[0] + expression.beak_rad_from_closed
+                    mouth_target = float(np.clip(mouth_target + expression.beak_blend * (beak_pose - mouth_target),
+                                                 *MOUTH_RANGE))
                 self.bam.q_target[self.mouth_slot] = mouth_target
         for _ in range(SUBSTEPS):
             if self.torque:
@@ -357,6 +370,7 @@ class Twin:
         self.data.xfrc_applied[self.trunk, :3] = force
         try:
             self.step()
+            self.last_nudge_n = float(np.linalg.norm(force))
         finally:
             self.data.xfrc_applied[self.trunk, :3] = 0.0
 

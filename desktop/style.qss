@@ -16,6 +16,13 @@ QLabel#statValue { color: #f0f6fa; font-size: 23px; font-weight: 700; }
 QLabel#error { background: #332328; color: #ffbbb6; padding: 8px; border-radius: 6px; }
 QFrame#card { background: #1c1f24; border: 1px solid #343841; border-radius: 9px; }
 QFrame#card QLabel, QFrame#card QCheckBox, QFrame#card QWidget#transparent { background: transparent; }
+QFrame#card QLabel#emotionStatus { padding: 5px 9px; color: #b7c3d1; background: #252930;
+  border: 1px solid #444955; border-radius: 6px; font-weight: 650; }
+QFrame#card QLabel#emotionStatus[emotion="Contento"] { color: #b9efce; background: #21382b; border-color: #427957; }
+QFrame#card QLabel#emotionStatus[emotion="Curioso"] { color: #abddea; background: #20363f; border-color: #467786; }
+QFrame#card QLabel#emotionStatus[emotion="Offeso"] { color: #ffd1b2; background: #422b24; border-color: #88583f; }
+QFrame#card QLabel#emotionStatus[emotion="Spaventato"] { color: #ffc9cc; background: #442a33; border-color: #89515d; }
+QFrame#card QLabel#emotionStatus[emotion="Annoiato"] { color: #ddd1f5; background: #332c41; border-color: #655478; }
 QPushButton, QComboBox, QDoubleSpinBox, QSpinBox, QLineEdit {
   border: 1px solid #444955; border-radius: 6px; background: #252930; padding: 5px 10px; min-height: 23px;
 }
@@ -30,6 +37,10 @@ QPushButton#mainTab, QPushButton#subTab { padding: 7px 16px; background: transpa
 QPushButton#mainTab:hover, QPushButton#subTab:hover { background: #2b3038; }
 QPushButton#mainTab:checked, QPushButton#subTab:checked { color: #ffd291; background: #3d3024; border-color: #66503a; font-weight: 700; }
 QPushButton#mainTab:focus, QPushButton#subTab:focus { border-color: #ffba62; }
+QMenu { background: #252930; border: 1px solid #444955; padding: 4px; }
+QMenu::item { padding: 6px 25px 6px 12px; }
+QMenu::item:selected { background: #374554; }
+QMenu::item:disabled { color: #a4a8b0; }
 QComboBox QAbstractItemView { background: #192636; color: #e7edf4; selection-background-color: #294d54; }
 QScrollArea { border: 0; background: transparent; }
 QPlainTextEdit, QTextBrowser { background: #111a24; border: 1px solid #263545; padding: 8px; border-radius: 7px; }

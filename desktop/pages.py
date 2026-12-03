@@ -607,10 +607,14 @@ class Training(QWidget):
             if value or finished or (waiting_for_pose and self.progress.frames_received):
                 self.note_checkpoint()
                 self.show_progress(finished=finished)
-        if self.job_log is not None and value:
+        disk_value = value
+        if self.operation == "PPO" and self.progress.log_poses:
+            disk_value += "\n".join(self.progress.log_poses) + "\n"
+            self.progress.log_poses.clear()
+        if self.job_log is not None and disk_value:
             try:
                 with self.job_log.open("a", encoding="utf-8") as handle:
-                    handle.write(value)
+                    handle.write(disk_value)
             except OSError as exc:
                 self.status.setToolTip(f"Log su disco non disponibile. {exc}")
         if value:

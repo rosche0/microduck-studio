@@ -19,4 +19,6 @@ Le stime usano il 25º e il 75º percentile dei passi/s delle ultime 11 iterazio
 
 La barra usa le iterazioni comunicate dal trainer. La stima residua usa la mediana delle ultime velocità osservate. Il pannello mostra il nome e la dimensione del checkpoint dopo averlo letto da disco. Il trainer pubblica il file `.pt` soltanto dopo aver concluso la scrittura. **Ferma al prossimo checkpoint** lascia terminare il salvataggio. **Riprendi ultimo checkpoint** recupera quel file con lo stesso obiettivo dopo la riapertura di Studio. Le iterazioni scelte alla ripresa sono aggiuntive.
 
+Il registro su disco conserva le misure di tutte le iterazioni e un campione delle prime 220 pose della diretta. Il confronto esportato salva le due traiettorie complete della prova in Simula.
+
 Il checkpoint `.pt` contiene stato di addestramento. Il file `.onnx` esportato si usa per l’inferenza. Pollen mjlab conserva anche il contatore del curriculum nella ripresa della stessa sessione. Le prove PPO riguardano il comportamento specificato nella tabella. La bacchetta del banco usa una sequenza del servo e contatti MuJoCo verificati in **Simula**. [Checkpoint Pollen](https://github.com/pollen-robotics/microduck_rl/blob/0daab160d3fb1c2cbaba16a4a19052f36709dd9e/docs/training_checkpoints.md) · [Collaudo del becco](becco-presa.md)

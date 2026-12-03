@@ -15,6 +15,7 @@ METRICS = {"Total steps": ("steps", int), "Steps per second": ("steps_per_second
            "Metrics/twist/error_vel_xy": ("velocity_error", float)}
 FRAME_PREFIX = "@microduck.pose "
 CHECKPOINT_NAME = re.compile(r"model_[0-9]+\.pt")
+POSE_SAMPLES_IN_LOG = 220
 
 
 def pose_packet(step: int, environments: int, joint_names, poses: list[list[float]]) -> str:
@@ -32,6 +33,7 @@ class TrainingProgress:
         self.iterations: dict[int, dict] = {}
         self.frame: dict | None = None
         self.frames_received = 0
+        self.log_poses: list[str] = []
         self.stopped_checkpoint = ""
         self.saved_checkpoint = ""
 
@@ -48,6 +50,8 @@ class TrainingProgress:
                     continue
                 if isinstance(payload, dict):
                     self.frame = payload
+                    if self.frames_received < POSE_SAMPLES_IN_LOG:
+                        self.log_poses.append(line)
                     self.frames_received += 1
                 continue
             console.append(raw)

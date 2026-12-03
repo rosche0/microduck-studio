@@ -9,7 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QIcon
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QPushButton
@@ -59,6 +59,8 @@ def main() -> None:
         assert window.grab().save(str(out / "guida.png"))
         window.guide.manual.click()
         assert "Spinta laterale" in window.guide.document.toPlainText()
+        window.guide.document.anchorClicked.emit(QUrl("../training/README.md"))
+        assert "Addestramento locale su RTX 4050" in window.guide.document.toPlainText()
         window.guide.manual.click()
         assert "Primi passi" in window.guide.document.toPlainText()
         sim = next(control for control in window.guide.findChildren(QPushButton) if control.text() == "Apri Simula")

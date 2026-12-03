@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QWidget
 
 from simulation.course_layout import COURSE_SCENE, FINISH_M
 from simulation.lift_layout import LIFT_SCENE
+from simulation.terrain_layout import TERRAIN_SCENE
 
 
 def image_from_rgb(pixels: np.ndarray) -> QImage:
@@ -101,6 +102,8 @@ class Viewport(QWidget):
         self.camera.azimuth = 139
         self.camera.elevation = -16
         self.camera.distance = 0.88 if self.twin.scene_name == COURSE_SCENE else 0.60
+        if self.twin.scene_name == TERRAIN_SCENE:
+            self.camera.azimuth, self.camera.elevation, self.camera.distance = 156, -24, .81
 
     def follow_offset(self) -> tuple[float, float, float]:
         return (0.13 if self.twin.scene_name == COURSE_SCENE else 0.0, 0.0, 0.025)
@@ -111,6 +114,11 @@ class Viewport(QWidget):
         self.camera.azimuth = 104
         self.camera.elevation = -58
         self.camera.distance = 2.36
+
+    def show_terrain(self) -> None:
+        self.follow = False
+        self.camera.lookat[:] = 1.01, 0, .018
+        self.camera.azimuth, self.camera.elevation, self.camera.distance = 0, -66, 2.85
 
     def render_image(self, data, *, inspection=False, push_direction: np.ndarray | None = None) -> QImage:
         self.update_scene(data)

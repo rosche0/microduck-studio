@@ -20,6 +20,7 @@ from simulation.jaw import MOUTH_RANGE, ground_pick_target, model_with_mouth
 from simulation.lift_layout import LIFT_SCENE, add_lift_fixture, name_contact_surfaces
 from simulation.maneuver_tracking import ManeuverTracker
 from simulation.policies import CONTROL_HZ, PolicyBank
+from simulation.terrain_layout import TERRAIN_PREFIX, TERRAIN_SCENE, add_terrain
 from simulation.upstream import inference, runtime
 
 
@@ -32,14 +33,15 @@ SCENE_FILES = {
     "becco": "scene_backlash.xml",
     COURSE_SCENE: "scene_backlash.xml",
     LIFT_SCENE: "scene_backlash.xml",
+    TERRAIN_SCENE: "scene_backlash.xml",
 }
 NO_FLOOR_SCENES = {"appartamento"}
 SUBSTEPS = 4
 PHYSICS_DT = 1.0 / (CONTROL_HZ * SUBSTEPS)
 SHELL_COLORS = {"Cream": "#f7e6cb", "Graphite": "#6c6a68", "Lavender": "#bfa9cf", "Sky": "#a9dbe8"}
-BEAK_SCENES = ("becco", COURSE_SCENE, LIFT_SCENE)
+BEAK_SCENES = ("becco", COURSE_SCENE, LIFT_SCENE, TERRAIN_SCENE)
 FLAT_TRIAL_SCENES = {"piano", "becco"}
-HOME_250_SCENES = {*FLAT_TRIAL_SCENES, COURSE_SCENE, LIFT_SCENE}
+HOME_250_SCENES = {*FLAT_TRIAL_SCENES, COURSE_SCENE, LIFT_SCENE, TERRAIN_SCENE}
 COMPOSED_SCENES = ("appartamento", "palla", *BEAK_SCENES)
 
 
@@ -70,6 +72,8 @@ def scene_path(scene: str) -> Path:
         add_course(root.find("worldbody"))
     if scene == LIFT_SCENE:
         add_lift_fixture(root)
+    if scene == TERRAIN_SCENE:
+        add_terrain(root.find("worldbody"))
     target = SCENES / f".microduck-{scene}.xml"
     _store_derived(target, ElementTree.tostring(root, encoding="utf-8"))
     return target
@@ -104,6 +108,7 @@ class Twin:
         self.scene_name = scene
         self.home_pose = home_pose
         self.spawn_pose = None
+        self.terrain_start = "ingresso"
         self.bank = bank or PolicyBank()
         self.gait = "roller" if scene == "roller" else self.bank.walk
         self.forward_tracker = ForwardTracker() if forward_tracking and scene in TRACKING_SCENES else None
@@ -171,6 +176,9 @@ class Twin:
             if self.spawn_pose is None:
                 self.spawn_pose = home_250(self, self.data.qpos)
             self.data.qpos[:] = self.spawn_pose
+        if self.scene_name == TERRAIN_SCENE:
+            spawn = self.model.site(f"{TERRAIN_PREFIX}partenza_{self.terrain_start}").pos
+            self.data.qpos[self.root_q:self.root_q + 3] += spawn
         self.bam.reset(self.data.qpos)
         self.bam.last_ts = self.data.time
         spawn_angles = self.data.qpos[self.qpos]

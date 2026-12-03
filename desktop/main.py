@@ -33,6 +33,7 @@ from simulation.lift_layout import LIFT_SCENE
 from simulation.lift_trial import LiftTrial
 from simulation.policies import CONTROL_HZ, PolicyBank
 from simulation.push_trial import FORCE_N, PULSE_S, TARGET_MPS, PushTrial
+from simulation.terrain_layout import LABELS as TERRAIN_START_LABELS, TERRAIN_PREFIX, TERRAIN_SCENE
 from simulation.twin import FLAT_TRIAL_SCENES, HOME_250_SCENES, SCENE_FILES, SHELL_COLORS, Twin
 
 
@@ -69,6 +70,7 @@ SCENE_LABELS = {
     "becco": "Becco ricostruito · 15 attuatori",
     COURSE_SCENE: "Percorso a ostacoli",
     LIFT_SCENE: "Banco di presa",
+    TERRAIN_SCENE: "Terreno · scale, rampe e ghiaccio",
 }
 SKILLS = {
     "alpha_sitstand": "Siediti / Alzati", "alpha_ground_pick": "Presa a terra",
@@ -281,6 +283,8 @@ class Studio(QMainWindow):
         self.scene_box = QComboBox()
         for key in SCENE_FILES:
             self.scene_box.addItem(SCENE_LABELS[key], key)
+        self.scene_box.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.scene_box.setMinimumContentsLength(14)
         self.scene_box.setCurrentIndex(self.scene_box.findData("becco"))
         self.scene_box.currentIndexChanged.connect(lambda _: self.change_scene())
         world_layout.addWidget(self.scene_box)
@@ -293,6 +297,25 @@ class Studio(QMainWindow):
         execution.addWidget(reset)
         world_layout.addLayout(execution)
         outer.addWidget(world)
+
+        self.terrain_controls, terrain_layout = card("Terreno")
+        self.terrain_start = QComboBox()
+        self.terrain_start.setAccessibleName("Punto di partenza sul terreno")
+        self.terrain_start.setToolTip("Ripristina il paperotto nel punto scelto.")
+        for name, title in TERRAIN_START_LABELS.items():
+            self.terrain_start.addItem(title, name)
+        terrain_form = QFormLayout()
+        terrain_form.addRow("Partenza", self.terrain_start)
+        terrain_layout.addLayout(terrain_form)
+        self.terrain_start.currentIndexChanged.connect(self.change_terrain_start)
+        self.terrain_overview = QPushButton("Vista d’insieme")
+        self.terrain_overview.setCheckable(True)
+        self.terrain_overview.toggled.connect(self.set_terrain_camera)
+        terrain_layout.addWidget(self.terrain_overview)
+        terrain_hint = label("Scale arancio, rampe verdi, pavimento scivoloso azzurro.", "muted")
+        terrain_hint.setWordWrap(True)
+        terrain_layout.addWidget(terrain_hint)
+        outer.addWidget(self.terrain_controls)
 
         self.course_controls, course_layout = card("Percorso a ostacoli")
         seed_form = QFormLayout()
@@ -476,9 +499,9 @@ class Studio(QMainWindow):
         friction_scale = params.pop("sliding_friction_scale")
         candidate = Twin(scene, bank=self.bank, home_pose=home_pose, **params)
         if friction_scale != 1.0:
-            for name in ("left_foot_collision", "right_foot_collision", "floor"):
-                index = mj.mj_name2id(candidate.model, mj.mjtObj.mjOBJ_GEOM, name)
-                if index >= 0:
+            for index in range(candidate.model.ngeom):
+                name = candidate.model.geom(index).name
+                if name in {"left_foot_collision", "right_foot_collision", "floor"} or name.startswith(TERRAIN_PREFIX):
                     candidate.model.geom_friction[index, 0] *= friction_scale
         self.stop_recording()
         self.running = False
@@ -507,7 +530,11 @@ class Studio(QMainWindow):
         )
         self.drive_form.setRowVisible(self.beak, candidate.mouth_slot is not None)
         self.course_controls.setVisible(scene == COURSE_SCENE)
+        self.terrain_controls.setVisible(scene == TERRAIN_SCENE)
         self.recenter_camera()
+        if scene == TERRAIN_SCENE:
+            candidate.terrain_start = self.terrain_start.currentData()
+            self.terrain_overview.setChecked(True)
         self.reset()
         self.show_message()
 
@@ -683,9 +710,22 @@ class Studio(QMainWindow):
         else:
             self.viewport.recenter()
 
+    def change_terrain_start(self) -> None:
+        if self.twin.scene_name == TERRAIN_SCENE:
+            self.twin.terrain_start = self.terrain_start.currentData()
+            self.reset()
+
+    def set_terrain_camera(self, overview: bool) -> None:
+        if self.twin.scene_name == TERRAIN_SCENE:
+            if overview:
+                self.viewport.show_terrain()
+            else:
+                self.viewport.recenter()
+
     def recenter_camera(self) -> None:
-        with QSignalBlocker(self.course_overview):
+        with QSignalBlocker(self.course_overview), QSignalBlocker(self.terrain_overview):
             self.course_overview.setChecked(False)
+            self.terrain_overview.setChecked(False)
         self.viewport.recenter()
 
     def start_course(self) -> None:

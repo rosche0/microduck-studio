@@ -6,9 +6,10 @@ import numpy as np
 
 from simulation.course_layout import COURSE_SCENE
 from simulation.policies import CONTROL_HZ
+from simulation.terrain_layout import TERRAIN_SCENE
 
 
-TRACKING_SCENES = {"piano", "becco", COURSE_SCENE}
+TRACKING_SCENES = {"piano", "becco", COURSE_SCENE, TERRAIN_SCENE}
 MIN_SPEED_MPS = 0.10
 MAX_SPEED_MPS = 0.30
 MAX_POLICY_FORWARD_MPS = 0.60

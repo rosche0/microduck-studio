@@ -14,6 +14,8 @@ Nella scena **Becco**, apri **Emozioni** sopra la vista 3D. **Accarezza** rende 
 
 Per interagire direttamente nella vista, premi **Gioca col mouse**. Fai clic sul paperotto per accarezzarlo oppure trascina partendo dal suo corpo per spingerlo nella direzione del gesto. Puoi ruotare la camera trascinando sullo sfondo.
 
+Nel selettore **Ambiente**, scegli **Terreno · scale, rampe e ghiaccio**. I gradini sono arancio, le rampe verdi e la superficie scivolosa azzurra. Scegli una corsia in **Partenza**, premi **Avvia** e lascia stabilizzare il paperotto per circa un secondo e mezzo. Premi quindi **Cammina** per provare l’attraversamento a 0,25 m/s richiesti. Usa **Vista d’insieme** per orientarti e **Centra camera** per seguire il paperotto da vicino.
+
 ## Prova la voce e la visione
 
 Apri **Progetto → Assistente**. Scrivi «cammina» oppure premi **Parla** e pronuncialo. Il microfono parte quando lo chiedi. Puoi provare lo stesso comando con **Apri audio**. Le risposte sonore sono i quattro versi Pollen per conferma, errore, felicità e curiosità. Puoi sentirli con **Ascolta verso**.

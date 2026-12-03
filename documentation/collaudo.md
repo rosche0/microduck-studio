@@ -4,6 +4,22 @@ Prove del 1 dicembre 2026 su HP Victus, Intel Core i5-12450H, 32 GB RAM e NVIDIA
 
 Questo collaudo documenta la posa e i comandi del riferimento Alpha. Le misure di HOME e marcia dello Studio v0.1.2 sono in [Verifica della HOME e della marcia](correzioni-home-marcia.md).
 
+## Emozioni in Simula · Studio 0.7.0
+
+Il collaudo del 3 dicembre 2026 ha esercitato i menu di Simula sul gemello MuJoCo con becco articolato. La testa è misurata rispetto al tronco, dalla posa iniziale all'angolo massimo. Per il becco è misurata l'escursione fra minimo e massimo.
+
+| Emozione | Testa | Becco |
+|---|---:|---:|
+| Offeso | 39,97° | 8,10° |
+| Contento | 10,62° | 19,79° |
+| Spaventato | 14,59° | 28,52° |
+| Curioso | 22,51° | 11,85° |
+| Annoiato | 9,74° | 16,64° |
+
+Sono state verificate carezza, richiamo, due spinte leggere da 0,184 N·s ciascuna e 18,00 s simulati di inattività. Una prova in marcia ha causato paura con una spinta, contatto a terra a 3,52 s e rialzata in 1,46 s. A robot fermo e nuovamente in piedi è stato misurato un gesto del becco con escursione di 30,17°. Posa espressiva e pausa, protezione della presa e taglio di coppia sono stati esercitati da Studio. L'umore e l'origine della reazione sono stati riletti dal CSV.
+
+Dalla revisione pulita `d714297e634a4c881f34b036ad57ec50c62d3645` sono passate 23 procedure. Sul pacchetto della stessa revisione sono state ripetute le prove di emozioni, percorso, controlli e prestazioni. L'aggiornamento ha conservato 16 file del profilo e Studio si è riaperto dal menu Start. Le misure riguardano il gemello digitale. [Misure e dati del pacchetto](evidence/emozioni-studio.json)
+
 ## Presa e sollevamento · Studio 0.6.0
 
 Il banco MuJoCo con bacchetta libera da 8 g dà **0 mm e 0,00 s** di tenuta con il becco aperto. Con la presa attiva misura **34,92 mm** a fine prova e **1,98 s** consecutivi di tenuta su entrambe le superfici. Il picco è 35,27 mm. La bacchetta scende sotto il piano degli appoggi in 0,16 s dopo la riapertura. [Condizioni, soglie e riproduzione](becco-presa.md#presa-e-sollevamento-in-studio-060)

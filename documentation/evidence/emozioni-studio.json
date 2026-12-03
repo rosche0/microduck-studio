@@ -1,0 +1,129 @@
+{
+  "package": {
+    "from_version": "0.6.0",
+    "version": "0.7.0",
+    "revision": "d714297e634a4c881f34b036ad57ec50c62d3645",
+    "setup_sha256": "bd0383e8ad6aafe8be700a1b4082b4f5b886923b3469c04dce2ca9ab0ab7092d",
+    "setup_bytes": 780905581,
+    "update_s": 106.09,
+    "profile_files_unchanged": 16,
+    "clean_source_checks": 23,
+    "default_profile_opened": true,
+    "installed_checks": {
+      "emotions": {
+        "seconds": 31.44,
+        "exit": 0
+      },
+      "course": {
+        "seconds": 21.49,
+        "exit": 0
+      },
+      "controls": {
+        "seconds": 25.82,
+        "exit": 0
+      },
+      "performance": {
+        "seconds": 14.3,
+        "exit": 0
+      }
+    }
+  },
+  "measurements": {
+    "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+    "gestures": {
+      "Offeso": {
+        "head_max_deg_relative_to_trunk": 39.969616606203054,
+        "joint_spans_deg": {
+          "neck_pitch": 0.04965030032796758,
+          "head_pitch": 1.0422612495370096,
+          "head_yaw": 39.76809959761883,
+          "head_roll": 3.3575524244906716,
+          "mouth": 8.099042060103793
+        },
+        "beak_peak_deg": 5.287461063988225,
+        "beak_peak_time_s": 0.42,
+        "beak_opening_pulses": 0,
+        "minimum_upright": 0.999473029677134
+      },
+      "Contento": {
+        "head_max_deg_relative_to_trunk": 10.624486402384257,
+        "joint_spans_deg": {
+          "neck_pitch": 2.014878548928678,
+          "head_pitch": 19.201093168957335,
+          "head_yaw": 2.988134315614346,
+          "head_roll": 5.965395454726906,
+          "mouth": 19.79424151193806
+        },
+        "beak_peak_deg": 16.944827447941908,
+        "beak_peak_time_s": 1.24,
+        "beak_opening_pulses": 2,
+        "minimum_upright": 0.9992340516620973
+      },
+      "Spaventato": {
+        "head_max_deg_relative_to_trunk": 14.589717695373817,
+        "joint_spans_deg": {
+          "neck_pitch": 3.2407605924753304,
+          "head_pitch": 11.243212239834428,
+          "head_yaw": 20.37670758734526,
+          "head_roll": 2.864200619395578,
+          "mouth": 28.517344975389438
+        },
+        "beak_peak_deg": 25.721695588502545,
+        "beak_peak_time_s": 0.4,
+        "beak_opening_pulses": 1,
+        "minimum_upright": 0.9992265042865016
+      },
+      "Curioso": {
+        "head_max_deg_relative_to_trunk": 22.506834568368127,
+        "joint_spans_deg": {
+          "neck_pitch": 0.5922639241085808,
+          "head_pitch": 2.7481134756116212,
+          "head_yaw": 39.10782861515254,
+          "head_roll": 13.94554304597052,
+          "mouth": 11.84523674056462
+        },
+        "beak_peak_deg": 9.076233325109285,
+        "beak_peak_time_s": 2.12,
+        "beak_opening_pulses": 1,
+        "minimum_upright": 0.9994051151128828
+      },
+      "Annoiato": {
+        "head_max_deg_relative_to_trunk": 9.73846817121912,
+        "joint_spans_deg": {
+          "neck_pitch": 0.3193627767546863,
+          "head_pitch": 7.925870572809824,
+          "head_yaw": 5.539642343546848,
+          "head_roll": 3.5703392725846426,
+          "mouth": 16.643570501172263
+        },
+        "beak_peak_deg": 13.875861035337595,
+        "beak_peak_time_s": 1.78,
+        "beak_opening_pulses": 1,
+        "minimum_upright": 0.999507673748233
+      }
+    },
+    "events": {
+      "menu_carezza": true,
+      "attention": true,
+      "pause_kept_state": true,
+      "gentle_push_ticks": 8,
+      "gentle_push_impulse_ns": 0.184,
+      "repeated_push_offended": true,
+      "idle_s": 18.000000000000703,
+      "emotion_recorded_in_csv": true,
+      "walking_push_caused_fear": true,
+      "floor_contact_caused_fear": true,
+      "fall_at_s": 3.52,
+      "rise_s": 1.46,
+      "beak_motion_after_fall_deg": 30.17420859036514,
+      "grasp_protected": true,
+      "torque_cut_safe": true,
+      "articulated_beak_required": true
+    }
+  },
+  "simulation_view": {
+    "average_fps": 70.78359127376436,
+    "simulated_vs_real": 0.9902238779246991,
+    "pose_jumps_over_30ms": 0
+  }
+}

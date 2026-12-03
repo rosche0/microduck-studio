@@ -395,7 +395,7 @@ class Training(QWidget):
             return
         wsl_path = self.windows_path_in_wsl(ROOT)
         task = task or self.tasks.currentData()
-        environment = []
+        environment = ["PYTHONDONTWRITEBYTECODE=1"]
         if operation == "PPO":
             self.checkpoint_task = task
             self.stop_file = RUNS / "training-ui" / f"stop-{time_ns()}"

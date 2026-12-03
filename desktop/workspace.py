@@ -41,7 +41,8 @@ def wsl_path(path: Path) -> str:
 
 def wsl_command(script: str, *args: str) -> tuple[str, list[str]]:
     distro = os.getenv("MICRODUCK_WSL_DISTRO", "Microduck-Ubuntu")
-    return "wsl.exe", ["-d", distro, "-u", "ducklab", "--cd", wsl_path(ROOT), "--exec", "bash", script, *args]
+    return "wsl.exe", ["-d", distro, "-u", "ducklab", "--cd", wsl_path(ROOT), "--exec",
+                       "env", "PYTHONDONTWRITEBYTECODE=1", "bash", script, *args]
 
 
 class Overview(QWidget):
@@ -322,7 +323,7 @@ class Manufacturing(JobPanel):
             bindings = str(out / "bindings.json")
             steps.append(python_command("-m", "mechanical.export_reference", bindings, "--home-250", *args))
             solids = [] if self.parts_checkbox.isChecked() and not args else ["--assembly-only"]
-            steps.append((str(freecad), [str(ROOT / "mechanical" / "freecad_reference.py"),
+            steps.append((str(freecad), ["-B", str(ROOT / "mechanical" / "freecad_reference.py"),
                                          *solids, bindings, str(out)]))
         self.run(steps)
 

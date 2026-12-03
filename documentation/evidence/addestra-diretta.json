@@ -710,5 +710,464 @@
         }
       }
     }
+  },
+  "newton_warm_pushes": {
+    "backend": "Newton flat warm",
+    "worlds": 128,
+    "updates": 26,
+    "training_steps": 79872,
+    "checkpoint": "model_3775.pt",
+    "frames": 150,
+    "last_sample_step": 623,
+    "actual_events_through_last_sample": {
+      "terminations": 1,
+      "timeouts": 63,
+      "pushes": 259
+    },
+    "first_push_visible_in_packet": {
+      "environment": 29,
+      "sample_step": 155,
+      "push_step": 154
+    }
+  },
+  "installed_windows": {
+    "package": {
+      "from_version": "0.7.0",
+      "version": "0.8.0",
+      "revision": "307e1b2b97ade1f93dd9dcea0deb4ea54924c22f",
+      "setup_sha256": "3044ebbec84758f26f754fff1d4e573f942a659c4834e3eea40206a5acd3d5ad",
+      "setup_bytes": 780911918,
+      "update_s": 87.17,
+      "profile_files_unchanged": 16,
+      "clean_source_checks": 23,
+      "default_profile_opened": true,
+      "installed_checks": {
+        "emotions": {
+          "seconds": 27.65,
+          "exit": 0
+        },
+        "cuda_preview": {
+          "seconds": 282.91,
+          "exit": 0
+        },
+        "controls": {
+          "seconds": 22.77,
+          "exit": 0
+        },
+        "performance": {
+          "seconds": 14.06,
+          "exit": 0
+        }
+      }
+    },
+    "cuda": {
+      "pollen": {
+        "task": "Mjlab-VelStand-Flat-Backlash-MicroDuck",
+        "cuda": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+        "environments": 128,
+        "iterations": 51,
+        "ppo_steps": 156672,
+        "view_modes": [
+          {
+            "count": 1,
+            "layout": "grid",
+            "distinct_images": 1,
+            "selected": 1,
+            "first_display_ms": 81.31210000283318,
+            "frames_measured": 15,
+            "fps": 5.258595173813512,
+            "qt_heartbeat_p95_ms": 18.471820002014283,
+            "qt_heartbeat_max_ms": 24.15599999949336,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 23,
+            "ppo_step_last": 51
+          },
+          {
+            "count": 4,
+            "layout": "grid",
+            "distinct_images": 4,
+            "selected": 1,
+            "first_display_ms": 80.97140000609215,
+            "frames_measured": 16,
+            "fps": 6.025700819136025,
+            "qt_heartbeat_p95_ms": 20.42466000129934,
+            "qt_heartbeat_max_ms": 23.48139999958221,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 51,
+            "ppo_step_last": 76
+          },
+          {
+            "count": 32,
+            "layout": "grid",
+            "distinct_images": 32,
+            "selected": 1,
+            "first_display_ms": 81.16889999655541,
+            "frames_measured": 15,
+            "fps": 5.281337011200839,
+            "qt_heartbeat_p95_ms": 22.265734996835818,
+            "qt_heartbeat_max_ms": 26.685700002417434,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 78,
+            "ppo_step_last": 106
+          },
+          {
+            "count": 64,
+            "layout": "grid",
+            "distinct_images": 64,
+            "selected": 1,
+            "first_display_ms": 81.23360000172397,
+            "frames_measured": 15,
+            "fps": 5.579281449926976,
+            "qt_heartbeat_p95_ms": 20.967330002895324,
+            "qt_heartbeat_max_ms": 36.209499994583894,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 106,
+            "ppo_step_last": 132
+          },
+          {
+            "count": 128,
+            "layout": "grid",
+            "distinct_images": 128,
+            "selected": 1,
+            "first_display_ms": 80.95899999898393,
+            "frames_measured": 12,
+            "fps": 4.432678235873993,
+            "qt_heartbeat_p95_ms": 22.221625002202927,
+            "qt_heartbeat_max_ms": 35.00180000264663,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 134,
+            "ppo_step_last": 160
+          },
+          {
+            "count": 1,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 1,
+            "first_display_ms": 80.91119999880902,
+            "frames_measured": 15,
+            "fps": 5.989824229890226,
+            "qt_heartbeat_p95_ms": 18.38428000046406,
+            "qt_heartbeat_max_ms": 24.658999995153863,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 164,
+            "ppo_step_last": 192
+          },
+          {
+            "count": 4,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 4,
+            "first_display_ms": 80.55330000206595,
+            "frames_measured": 17,
+            "fps": 6.01775327481997,
+            "qt_heartbeat_p95_ms": 20.670100000279483,
+            "qt_heartbeat_max_ms": 25.289599994721357,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 192,
+            "ppo_step_last": 220
+          },
+          {
+            "count": 32,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 32,
+            "first_display_ms": 80.7758000009926,
+            "frames_measured": 15,
+            "fps": 5.3279240189307435,
+            "qt_heartbeat_p95_ms": 19.311520003248003,
+            "qt_heartbeat_max_ms": 22.806599998148158,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 220,
+            "ppo_step_last": 248
+          },
+          {
+            "count": 64,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 64,
+            "first_display_ms": 81.45930000318913,
+            "frames_measured": 16,
+            "fps": 5.84076918413275,
+            "qt_heartbeat_p95_ms": 18.75964000428212,
+            "qt_heartbeat_max_ms": 23.7596000006306,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 248,
+            "ppo_step_last": 278
+          },
+          {
+            "count": 128,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 128,
+            "first_display_ms": 80.46689999900991,
+            "frames_measured": 17,
+            "fps": 6.023676361118152,
+            "qt_heartbeat_p95_ms": 18.48775999787904,
+            "qt_heartbeat_max_ms": 25.744899998244364,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 278,
+            "ppo_step_last": 308
+          }
+        ],
+        "transmitted_frames": 712,
+        "rendered_frames": 611,
+        "median_steps_s_excluding_first_5": 1283.0,
+        "median_steps_s_128_grid": 1272.0,
+        "updates_in_128_grid_measurement": 38,
+        "checkpoint": "model_50.pt",
+        "checkpoint_sha256": "06fa164f79a28939f1f41d5282a306af3ee6da8f0bcc621076ea2fefea6ce0e2",
+        "last_pose_event_counts": {
+          "terminations": 56,
+          "timeouts": 126,
+          "pushes": 1086
+        }
+      },
+      "newton": {
+        "task": "IsaacContrib-Velocity-Flat-MicroDuck",
+        "cuda": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+        "environments": 128,
+        "iterations": 51,
+        "ppo_steps": 156672,
+        "view_modes": [
+          {
+            "count": 1,
+            "layout": "grid",
+            "distinct_images": 1,
+            "selected": 1,
+            "first_display_ms": 81.316899995727,
+            "frames_measured": 21,
+            "fps": 7.658766419337946,
+            "qt_heartbeat_p95_ms": 21.336059998429846,
+            "qt_heartbeat_max_ms": 24.721299996599555,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 23,
+            "ppo_step_last": 69
+          },
+          {
+            "count": 4,
+            "layout": "grid",
+            "distinct_images": 4,
+            "selected": 1,
+            "first_display_ms": 80.95250000042142,
+            "frames_measured": 19,
+            "fps": 6.94034771142494,
+            "qt_heartbeat_p95_ms": 18.978000001516193,
+            "qt_heartbeat_max_ms": 23.688000001129694,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 69,
+            "ppo_step_last": 107
+          },
+          {
+            "count": 32,
+            "layout": "grid",
+            "distinct_images": 32,
+            "selected": 1,
+            "first_display_ms": 81.23209999757819,
+            "frames_measured": 18,
+            "fps": 6.381894280625859,
+            "qt_heartbeat_p95_ms": 21.581064998099468,
+            "qt_heartbeat_max_ms": 32.212499994784594,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 109,
+            "ppo_step_last": 145
+          },
+          {
+            "count": 64,
+            "layout": "grid",
+            "distinct_images": 64,
+            "selected": 1,
+            "first_display_ms": 81.53350000065984,
+            "frames_measured": 17,
+            "fps": 6.1746382983656245,
+            "qt_heartbeat_p95_ms": 24.721444999158845,
+            "qt_heartbeat_max_ms": 42.65200000372715,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 145,
+            "ppo_step_last": 188
+          },
+          {
+            "count": 128,
+            "layout": "grid",
+            "distinct_images": 128,
+            "selected": 1,
+            "first_display_ms": 80.86660000117263,
+            "frames_measured": 13,
+            "fps": 4.917388689582914,
+            "qt_heartbeat_p95_ms": 22.32916500470309,
+            "qt_heartbeat_max_ms": 40.33519999939017,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 188,
+            "ppo_step_last": 223
+          },
+          {
+            "count": 1,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 1,
+            "first_display_ms": 81.156700005522,
+            "frames_measured": 18,
+            "fps": 7.164463418561794,
+            "qt_heartbeat_p95_ms": 20.300540000607718,
+            "qt_heartbeat_max_ms": 24.089400001685135,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 225,
+            "ppo_step_last": 263
+          },
+          {
+            "count": 4,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 4,
+            "first_display_ms": 81.0029000058421,
+            "frames_measured": 20,
+            "fps": 7.13188422953993,
+            "qt_heartbeat_p95_ms": 21.073340000293683,
+            "qt_heartbeat_max_ms": 23.814200001652353,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 263,
+            "ppo_step_last": 303
+          },
+          {
+            "count": 32,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 32,
+            "first_display_ms": 81.6121000025305,
+            "frames_measured": 19,
+            "fps": 6.907730072312341,
+            "qt_heartbeat_p95_ms": 19.97453999647405,
+            "qt_heartbeat_max_ms": 26.32620000076713,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 303,
+            "ppo_step_last": 341
+          },
+          {
+            "count": 64,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 64,
+            "first_display_ms": 81.48110000183806,
+            "frames_measured": 21,
+            "fps": 7.537971494947932,
+            "qt_heartbeat_p95_ms": 19.810660003713565,
+            "qt_heartbeat_max_ms": 25.68549999705283,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 341,
+            "ppo_step_last": 384
+          },
+          {
+            "count": 128,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 128,
+            "first_display_ms": 81.68389999627834,
+            "frames_measured": 20,
+            "fps": 7.484308752774721,
+            "qt_heartbeat_p95_ms": 20.675640000263225,
+            "qt_heartbeat_max_ms": 24.999399996886496,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 384,
+            "ppo_step_last": 423
+          }
+        ],
+        "transmitted_frames": 603,
+        "rendered_frames": 500,
+        "median_steps_s_excluding_first_5": 1720.5,
+        "median_steps_s_128_grid": 1693,
+        "updates_in_128_grid_measurement": 33,
+        "checkpoint": "model_50.pt",
+        "checkpoint_sha256": "fd5c370d0d97adfbf4ee0a28b25abb0ac26bb3290a7d335792ca6d36fb0dcaa2",
+        "last_pose_event_counts": {
+          "terminations": 4518,
+          "timeouts": 5,
+          "pushes": 0
+        }
+      }
+    },
+    "emotions_sha256": "4f7702916e3054aa968355e112413b436b5b396b9fbdb61737aa678bad846e5f",
+    "simulation_view": {
+      "average_fps": 71.40547139233152,
+      "simulated_vs_real": 0.9979258523831787,
+      "pose_jumps_over_30ms": 0
+    },
+    "addestra_opened_verified_with_native_accessibility": true
+  },
+  "renderer_replay": {
+    "before_4": [
+      {
+        "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+        "worlds": 4,
+        "first_step": 136,
+        "last_step": 225,
+        "frames": 60,
+        "buffer_px_per_world": [
+          480,
+          320
+        ],
+        "p50_ms": 9.016650001285598,
+        "p95_ms": 10.247695002908586,
+        "max_ms": 11.051500005123671
+      },
+      {
+        "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+        "worlds": 4,
+        "first_step": 136,
+        "last_step": 225,
+        "frames": 60,
+        "buffer_px_per_world": [
+          480,
+          320
+        ],
+        "p50_ms": 9.60779999877559,
+        "p95_ms": 10.946275000605965,
+        "max_ms": 11.319800003548153
+      }
+    ],
+    "after_4": [
+      {
+        "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+        "worlds": 4,
+        "first_step": 136,
+        "last_step": 225,
+        "frames": 60,
+        "buffer_px_per_world": [
+          480,
+          320
+        ],
+        "p50_ms": 8.646950002002995,
+        "p95_ms": 10.503545003666657,
+        "max_ms": 11.672200002067257
+      },
+      {
+        "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+        "worlds": 4,
+        "first_step": 136,
+        "last_step": 225,
+        "frames": 60,
+        "buffer_px_per_world": [
+          480,
+          320
+        ],
+        "p50_ms": 8.293150003737537,
+        "p95_ms": 10.487080003076699,
+        "max_ms": 12.667499999224674
+      }
+    ],
+    "after_128": {
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+      "worlds": 128,
+      "first_step": 158,
+      "last_step": 261,
+      "frames": 60,
+      "buffer_px_per_world": [
+        60,
+        51
+      ],
+      "p50_ms": 32.25070000189589,
+      "p95_ms": 39.152354995894704,
+      "max_ms": 57.31190000369679
+    }
   }
 }

@@ -6,7 +6,7 @@ Questo collaudo documenta la posa e i comandi del riferimento Alpha. Le misure d
 
 ## Ambienti in diretta · Studio 0.8.0
 
-L'osservazione delle sessioni CUDA attribuisce i grandi arretramenti misurati ai reset di episodio. La vista ora indica separatamente reset e spinte. È stata corretta una persistenza di 2,02° sui giunti passivi fra due task. Dal checkout pulito sono passate 23 procedure e due sessioni da 156.672 passi, con verifica delle dieci combinazioni di vista e salvataggio reale dei checkpoint. [Diagnosi e collaudo della griglia](addestra-diretta.md)
+L'osservazione delle sessioni CUDA attribuisce i grandi arretramenti misurati ai reset di episodio. La vista ora indica separatamente reset e spinte. È stata corretta una persistenza di 2,02° sui giunti passivi fra due task. Dal checkout pulito sono passate 23 procedure. Sia dal checkout sia dalla versione Windows installata, Pollen e Newton hanno completato sessioni da 156.672 passi con verifica delle dieci combinazioni di vista e salvataggio dei checkpoint. [Diagnosi e collaudo della griglia](addestra-diretta.md)
 
 ## Emozioni in Simula · Studio 0.7.0
 

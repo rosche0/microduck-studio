@@ -4,6 +4,10 @@ Prove del 1 dicembre 2026 su HP Victus, Intel Core i5-12450H, 32 GB RAM e NVIDIA
 
 Questo collaudo documenta la posa e i comandi del riferimento Alpha. Le misure di HOME e marcia dello Studio v0.1.2 sono in [Verifica della HOME e della marcia](correzioni-home-marcia.md).
 
+## Ambienti in diretta · Studio 0.8.0
+
+L'osservazione delle sessioni CUDA attribuisce i grandi arretramenti misurati ai reset di episodio. La vista ora indica separatamente reset e spinte. È stata corretta una persistenza di 2,02° sui giunti passivi fra due task. Dal checkout pulito sono passate 23 procedure e due sessioni da 156.672 passi, con verifica delle dieci combinazioni di vista e salvataggio reale dei checkpoint. [Diagnosi e collaudo della griglia](addestra-diretta.md)
+
 ## Emozioni in Simula · Studio 0.7.0
 
 Il collaudo del 3 dicembre 2026 ha esercitato i menu di Simula sul gemello MuJoCo con becco articolato. La testa è misurata rispetto al tronco, dalla posa iniziale all'angolo massimo. Per il becco è misurata l'escursione fra minimo e massimo.

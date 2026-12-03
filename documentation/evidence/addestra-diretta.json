@@ -1,0 +1,714 @@
+{
+  "date": "2026-12-03",
+  "hardware": "HP Victus, NVIDIA GeForce RTX 4050 Laptop GPU, WSL2",
+  "diagnostics": {
+    "pollen-before": {
+      "frames": 713,
+      "steps": [
+        1,
+        1224
+      ],
+      "ppo_updates": 51,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "last_iteration": {
+        "iteration": 50,
+        "total_at_start": 51,
+        "steps": 156672,
+        "steps_per_second": 1236,
+        "reward": 81.2,
+        "episode_steps": 684.11,
+        "velocity_error": 0.5625,
+        "eta": "00:00:00"
+      },
+      "median_steps_s_excluding_first_5": 1279.5
+    },
+    "pollen-after": {
+      "frames": 695,
+      "steps": [
+        1,
+        1224
+      ],
+      "ppo_updates": 51,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "last_iteration": {
+        "iteration": 50,
+        "total_at_start": 51,
+        "steps": 156672,
+        "steps_per_second": 1403,
+        "reward": 81.47,
+        "episode_steps": 676.23,
+        "velocity_error": 0.4423,
+        "eta": "00:00:00"
+      },
+      "median_steps_s_excluding_first_5": 1253.5,
+      "worlds": 128,
+      "joint_names": 28,
+      "intervals": 88832,
+      "total_event_final": {
+        "terminations": 50,
+        "timeouts": 133,
+        "pushes": 1090
+      },
+      "observed_intervals": {
+        "reset": 183,
+        "push": 1082,
+        "both": 1
+      },
+      "large_xy_over_8cm": {
+        "all": 182,
+        "reset": 182,
+        "only_push": 0,
+        "neither": 0
+      },
+      "backwards_x_over_8cm": {
+        "all": 83,
+        "reset": 83,
+        "only_push": 0,
+        "neither": 0
+      },
+      "max_xy_m": {
+        "all": 2.9594497680664062,
+        "no_reset": 0.040942851454019547,
+        "no_event": 0.040942851454019547
+      },
+      "max_joint_deg": {
+        "all": 175.6312255859375,
+        "no_reset": 40.652347564697266,
+        "no_event": 40.652347564697266,
+        "no_event_single_step": 20.97516632080078
+      },
+      "single_step_root_non_event_max_m": 0.018329819664359093,
+      "max_quaternion_error": 1.1920928955078125E-07,
+      "step_gap_q50": 2.0,
+      "step_gap_max": 2,
+      "largest_backwards_reset_example": {
+        "environment": 72,
+        "sample_steps": [
+          1166,
+          1168
+        ],
+        "event_step": 1168,
+        "before_xyz": [
+          1.5112330913543701,
+          0.7614988088607788,
+          0.11707709729671478
+        ],
+        "after_xyz": [
+          -0.45914459228515625,
+          -0.05143660306930542,
+          0.12778118252754211
+        ],
+        "timeout": true
+      },
+      "sampled_low_z_intervals": {
+        "all": 73,
+        "with_push_between": 1,
+        "with_reset": 0
+      },
+      "push_example_without_reset": {
+        "env": 113,
+        "pose_steps": [
+          274,
+          276
+        ],
+        "push_step": 276,
+        "z_before_after": [
+          0.08056704699993134,
+          0.07234472036361694
+        ]
+      }
+    },
+    "newton-after": {
+      "frames": 361,
+      "steps": [
+        1,
+        767
+      ],
+      "ppo_updates": 32,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "last_iteration": {
+        "iteration": 31,
+        "total_at_start": 32,
+        "steps": 98304,
+        "steps_per_second": 2122,
+        "reward": 0.41,
+        "episode_steps": 34.26,
+        "velocity_error": 0.3712,
+        "eta": "0:00:00"
+      },
+      "median_steps_s_excluding_first_5": 1854,
+      "worlds": 128,
+      "joint_names": 28,
+      "intervals": 46080,
+      "total_event_final": {
+        "terminations": 2897,
+        "timeouts": 5,
+        "pushes": 0
+      },
+      "observed_intervals": {
+        "reset": 2902,
+        "push": 0,
+        "both": 0
+      },
+      "large_xy_over_8cm": {
+        "all": 2851,
+        "reset": 2851,
+        "only_push": 0,
+        "neither": 0
+      },
+      "backwards_x_over_8cm": {
+        "all": 1206,
+        "reset": 1206,
+        "only_push": 0,
+        "neither": 0
+      },
+      "max_xy_m": {
+        "all": 1.3087364435195923,
+        "no_reset": 0.07555607706308365,
+        "no_event": 0.07555607706308365
+      },
+      "max_joint_deg": {
+        "all": 89.31472778320312,
+        "no_reset": 50.56609344482422,
+        "no_event": 50.56609344482422,
+        "no_event_single_step": 17.710124969482422
+      },
+      "single_step_root_non_event_max_m": 0.01668190024793148,
+      "max_quaternion_error": 1.1920928955078125E-07,
+      "step_gap_q50": 2.0,
+      "step_gap_max": 7,
+      "largest_backwards_reset_example": {
+        "environment": 55,
+        "sample_steps": [
+          339,
+          341
+        ],
+        "event_step": 341,
+        "before_xyz": [
+          0.5710766315460205,
+          -0.42155933380126953,
+          0.0879487693309784
+        ],
+        "after_xyz": [
+          -0.46808314323425293,
+          0.010400772094726562,
+          0.12130194157361984
+        ],
+        "timeout": false
+      },
+      "sampled_low_z_intervals": {
+        "all": 1724,
+        "with_push_between": 0,
+        "with_reset": 0
+      }
+    }
+  },
+  "reset_then_fall": {
+    "pollen": null,
+    "newton": {
+      "environment": 47,
+      "reset_step": 19,
+      "fell_sample_step": 44,
+      "x_pre_post_m": [
+        0.23604035377502441,
+        -0.04598689079284668
+      ],
+      "fall_height_m": 0.03435853496193886,
+      "fall_upright": 0.4360586404800415,
+      "time_between_sim_s": 0.5,
+      "pushes_or_resets_after": 0
+    }
+  },
+  "passive_joint_display": {
+    "before": {
+      "names_in_backlash_session": 28,
+      "names_in_walk_session": 14,
+      "passive_joints": 14,
+      "previous_session_radians": 0.03528699651360512,
+      "retained_radians": 0.03528699651360512,
+      "retained_degrees": 2.0217959719224234,
+      "kept_entire_previous_pose": true,
+      "step_backlash": 154,
+      "step_walk": 335
+    },
+    "after": {
+      "names_in_backlash_session": 28,
+      "names_in_walk_session": 14,
+      "passive_joints": 14,
+      "previous_session_radians": 0.03528699651360512,
+      "retained_radians": 0.0,
+      "retained_degrees": 0.0,
+      "kept_entire_previous_pose": false,
+      "step_backlash": 154,
+      "step_walk": 335
+    }
+  },
+  "clean_windows": {
+    "revision": "307e1b2b97ade1f93dd9dcea0deb4ea54924c22f",
+    "engineering_platform": false,
+    "isaaclab": false,
+    "host_audio": false,
+    "checks": [
+      {
+        "module": "models.sources",
+        "returncode": 0,
+        "wall_s": 0.20943650000117486
+      },
+      {
+        "module": "pytest",
+        "returncode": 0,
+        "wall_s": 17.504729899999802
+      },
+      {
+        "module": "mechanical.verify_home",
+        "returncode": 0,
+        "wall_s": 3.447853199999372
+      },
+      {
+        "module": "simulation.verify",
+        "returncode": 0,
+        "wall_s": 10.511157000000821
+      },
+      {
+        "module": "simulation.robustness",
+        "returncode": 0,
+        "wall_s": 7.576228499994613
+      },
+      {
+        "module": "training.compare_official",
+        "returncode": 0,
+        "wall_s": 5.584974199999124
+      },
+      {
+        "module": "simulation.verify_gait",
+        "returncode": 0,
+        "wall_s": 28.08003170000302
+      },
+      {
+        "module": "simulation.verify_maneuvers",
+        "returncode": 0,
+        "wall_s": 157.68692559999909
+      },
+      {
+        "module": "simulation.verify_pick",
+        "returncode": 0,
+        "wall_s": 2.1222153000053368
+      },
+      {
+        "module": "simulation.verify_lift",
+        "returncode": 0,
+        "wall_s": 4.242539200000465
+      },
+      {
+        "module": "simulation.verify_push",
+        "returncode": 0,
+        "wall_s": 4.280877699995472
+      },
+      {
+        "module": "simulation.verify_getup",
+        "returncode": 0,
+        "wall_s": 5.036453400003666
+      },
+      {
+        "module": "simulation.verify_course",
+        "returncode": 0,
+        "wall_s": 49.33956710000348
+      },
+      {
+        "module": "ai.verify_assistant",
+        "returncode": 0,
+        "wall_s": 24.16334099999949
+      },
+      {
+        "module": "tests.verify_desktop",
+        "returncode": 0,
+        "wall_s": 38.95270410000376
+      },
+      {
+        "module": "tests.verify_product",
+        "returncode": 0,
+        "wall_s": 7.245032599996193
+      },
+      {
+        "module": "tests.verify_course_desktop",
+        "returncode": 0,
+        "wall_s": 19.98049500000343
+      },
+      {
+        "module": "tests.verify_lift_desktop",
+        "returncode": 0,
+        "wall_s": 10.962232300000323
+      },
+      {
+        "module": "tests.verify_assistant_desktop",
+        "returncode": 0,
+        "wall_s": 12.903892800000904
+      },
+      {
+        "module": "tests.verify_emotions_desktop",
+        "returncode": 0,
+        "wall_s": 12.679429899995739
+      },
+      {
+        "module": "tests.verify_controls",
+        "returncode": 0,
+        "wall_s": 22.279515700000047
+      },
+      {
+        "module": "tests.verify_workspace",
+        "returncode": 0,
+        "wall_s": 40.32518130000244
+      },
+      {
+        "module": "manufacturing.bom",
+        "returncode": 0,
+        "wall_s": 0.1949354999960633
+      }
+    ],
+    "pollen_reference_gates": {
+      "onboard_contract_all_models": true,
+      "mass_under_0_8_kg": true,
+      "width_within_5_percent_of_press_kit": true,
+      "height_within_5_percent_of_press_kit": false,
+      "static_balance_5_seconds": true,
+      "forward_motion_025_at_least_30_cm_5_seconds": true,
+      "tracking_025_within_25_percent": false,
+      "tracking_015_within_25_percent": false,
+      "turn_at_least_30_degrees": false,
+      "recovery_from_supine_in_8_seconds": true,
+      "tof_64_and_two_imus": true,
+      "simulated_mouth_reconstructs_travel": true
+    },
+    "clean_after": true
+  },
+  "clean_cuda": {
+    "test_revision": "3c8a47de5814cb67ce6605ef3709d2e077ea0ff4",
+    "application_revision": "307e1b2b97ade1f93dd9dcea0deb4ea54924c22f",
+    "results": {
+      "pollen": {
+        "task": "Mjlab-VelStand-Flat-Backlash-MicroDuck",
+        "cuda": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+        "environments": 128,
+        "iterations": 51,
+        "ppo_steps": 156672,
+        "view_modes": [
+          {
+            "count": 1,
+            "layout": "grid",
+            "distinct_images": 1,
+            "selected": 1,
+            "first_display_ms": 81.0944999975618,
+            "frames_measured": 13,
+            "fps": 4.917972521571934,
+            "qt_heartbeat_p95_ms": 18.596440003602766,
+            "qt_heartbeat_max_ms": 21.636099998431746,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 24,
+            "ppo_step_last": 48
+          },
+          {
+            "count": 4,
+            "layout": "grid",
+            "distinct_images": 4,
+            "selected": 1,
+            "first_display_ms": 80.84129999770084,
+            "frames_measured": 16,
+            "fps": 6.5027697030242235,
+            "qt_heartbeat_p95_ms": 20.70145499965293,
+            "qt_heartbeat_max_ms": 23.124899998947512,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 48,
+            "ppo_step_last": 71
+          },
+          {
+            "count": 32,
+            "layout": "grid",
+            "distinct_images": 32,
+            "selected": 1,
+            "first_display_ms": 81.37169999827165,
+            "frames_measured": 14,
+            "fps": 6.259028046117124,
+            "qt_heartbeat_p95_ms": 19.441570001072254,
+            "qt_heartbeat_max_ms": 29.404599998088088,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 72,
+            "ppo_step_last": 92
+          },
+          {
+            "count": 64,
+            "layout": "grid",
+            "distinct_images": 64,
+            "selected": 1,
+            "first_display_ms": 80.79859999998007,
+            "frames_measured": 13,
+            "fps": 4.804780756842408,
+            "qt_heartbeat_p95_ms": 20.694769999681736,
+            "qt_heartbeat_max_ms": 31.705699999292847,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 92,
+            "ppo_step_last": 110
+          },
+          {
+            "count": 128,
+            "layout": "grid",
+            "distinct_images": 128,
+            "selected": 1,
+            "first_display_ms": 81.01480000186712,
+            "frames_measured": 12,
+            "fps": 4.444220168451217,
+            "qt_heartbeat_p95_ms": 23.80191999691305,
+            "qt_heartbeat_max_ms": 29.336500003410038,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 111,
+            "ppo_step_last": 130
+          },
+          {
+            "count": 1,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 1,
+            "first_display_ms": 81.12850000179606,
+            "frames_measured": 16,
+            "fps": 5.677360378659095,
+            "qt_heartbeat_p95_ms": 19.52854499941168,
+            "qt_heartbeat_max_ms": 27.389199996832758,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 133,
+            "ppo_step_last": 158
+          },
+          {
+            "count": 4,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 4,
+            "first_display_ms": 81.16790000349283,
+            "frames_measured": 15,
+            "fps": 5.438445114347898,
+            "qt_heartbeat_p95_ms": 19.311739997647233,
+            "qt_heartbeat_max_ms": 26.97939999779919,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 158,
+            "ppo_step_last": 178
+          },
+          {
+            "count": 32,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 32,
+            "first_display_ms": 81.49490000505466,
+            "frames_measured": 16,
+            "fps": 5.710067225390192,
+            "qt_heartbeat_p95_ms": 19.008120002399664,
+            "qt_heartbeat_max_ms": 26.120000002265442,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 178,
+            "ppo_step_last": 205
+          },
+          {
+            "count": 64,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 64,
+            "first_display_ms": 80.2045000018552,
+            "frames_measured": 16,
+            "fps": 5.887538130638897,
+            "qt_heartbeat_p95_ms": 19.35813000054623,
+            "qt_heartbeat_max_ms": 24.825500004226342,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 205,
+            "ppo_step_last": 233
+          },
+          {
+            "count": 128,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 128,
+            "first_display_ms": 81.08970000466798,
+            "frames_measured": 14,
+            "fps": 5.235577634834152,
+            "qt_heartbeat_p95_ms": 20.198860000527926,
+            "qt_heartbeat_max_ms": 24.495699995895848,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 235,
+            "ppo_step_last": 258
+          }
+        ],
+        "transmitted_frames": 795,
+        "rendered_frames": 673,
+        "median_steps_s_excluding_first_5": 1121.0,
+        "median_steps_s_128_grid": 1110.0,
+        "updates_in_128_grid_measurement": 40,
+        "checkpoint": "model_50.pt",
+        "checkpoint_sha256": "d1cb3bebc22c2d2594ad9dd670a89123955ca8e338376bf99090b2038005d717",
+        "last_pose_event_counts": {
+          "terminations": 48,
+          "timeouts": 131,
+          "pushes": 1103
+        }
+      },
+      "newton": {
+        "task": "IsaacContrib-Velocity-Flat-MicroDuck",
+        "cuda": "NVIDIA GeForce RTX 4050 Laptop GPU",
+        "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+        "environments": 128,
+        "iterations": 51,
+        "ppo_steps": 156672,
+        "view_modes": [
+          {
+            "count": 1,
+            "layout": "grid",
+            "distinct_images": 1,
+            "selected": 1,
+            "first_display_ms": 80.83489999989979,
+            "frames_measured": 17,
+            "fps": 6.278437397387173,
+            "qt_heartbeat_p95_ms": 18.94007499795407,
+            "qt_heartbeat_max_ms": 24.51139999902807,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 23,
+            "ppo_step_last": 58
+          },
+          {
+            "count": 4,
+            "layout": "grid",
+            "distinct_images": 4,
+            "selected": 1,
+            "first_display_ms": 80.37069999409141,
+            "frames_measured": 18,
+            "fps": 6.488681868545548,
+            "qt_heartbeat_p95_ms": 19.36241499897733,
+            "qt_heartbeat_max_ms": 24.658800000906922,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 60,
+            "ppo_step_last": 95
+          },
+          {
+            "count": 32,
+            "layout": "grid",
+            "distinct_images": 32,
+            "selected": 1,
+            "first_display_ms": 80.55250000325032,
+            "frames_measured": 15,
+            "fps": 6.501426714858651,
+            "qt_heartbeat_p95_ms": 23.1325549993926,
+            "qt_heartbeat_max_ms": 26.2423999956809,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 95,
+            "ppo_step_last": 120
+          },
+          {
+            "count": 64,
+            "layout": "grid",
+            "distinct_images": 64,
+            "selected": 1,
+            "first_display_ms": 81.04569999704836,
+            "frames_measured": 16,
+            "fps": 6.067513219590724,
+            "qt_heartbeat_p95_ms": 21.302279998781156,
+            "qt_heartbeat_max_ms": 38.50080000120215,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 120,
+            "ppo_step_last": 154
+          },
+          {
+            "count": 128,
+            "layout": "grid",
+            "distinct_images": 128,
+            "selected": 1,
+            "first_display_ms": 81.60250000219094,
+            "frames_measured": 13,
+            "fps": 4.850758727389492,
+            "qt_heartbeat_p95_ms": 23.35227500043402,
+            "qt_heartbeat_max_ms": 27.370299998437986,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 156,
+            "ppo_step_last": 189
+          },
+          {
+            "count": 1,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 1,
+            "first_display_ms": 81.7726999957813,
+            "frames_measured": 18,
+            "fps": 6.86138275347679,
+            "qt_heartbeat_p95_ms": 18.878540000878274,
+            "qt_heartbeat_max_ms": 26.17409999947995,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 192,
+            "ppo_step_last": 227
+          },
+          {
+            "count": 4,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 4,
+            "first_display_ms": 80.52419999876292,
+            "frames_measured": 18,
+            "fps": 6.544378159734733,
+            "qt_heartbeat_p95_ms": 19.40001499751816,
+            "qt_heartbeat_max_ms": 25.746499995875638,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 227,
+            "ppo_step_last": 263
+          },
+          {
+            "count": 32,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 32,
+            "first_display_ms": 81.02710000093793,
+            "frames_measured": 17,
+            "fps": 6.559084023900904,
+            "qt_heartbeat_p95_ms": 19.50026999838883,
+            "qt_heartbeat_max_ms": 25.08289999968838,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 263,
+            "ppo_step_last": 299
+          },
+          {
+            "count": 64,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 64,
+            "first_display_ms": 80.90610000363085,
+            "frames_measured": 18,
+            "fps": 7.049186778864234,
+            "qt_heartbeat_p95_ms": 19.538605003981502,
+            "qt_heartbeat_max_ms": 26.068200000736397,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 299,
+            "ppo_step_last": 336
+          },
+          {
+            "count": 128,
+            "layout": "focus",
+            "distinct_images": 1,
+            "selected": 128,
+            "first_display_ms": 81.65310000185855,
+            "frames_measured": 20,
+            "fps": 7.141097909220327,
+            "qt_heartbeat_p95_ms": 19.862619998457376,
+            "qt_heartbeat_max_ms": 24.78940000582952,
+            "joint_projection_max_m": 0.0,
+            "ppo_step_first": 337,
+            "ppo_step_last": 377
+          }
+        ],
+        "transmitted_frames": 620,
+        "rendered_frames": 512,
+        "median_steps_s_excluding_first_5": 1654.5,
+        "median_steps_s_128_grid": 1636,
+        "updates_in_128_grid_measurement": 35,
+        "checkpoint": "model_50.pt",
+        "checkpoint_sha256": "434c743df7ea31ef608958ac2cc4464c670a83a72db70053cd2aa3d7d9ca2cc7",
+        "last_pose_event_counts": {
+          "terminations": 4596,
+          "timeouts": 5,
+          "pushes": 0
+        }
+      }
+    }
+  }
+}

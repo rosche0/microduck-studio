@@ -84,7 +84,8 @@ def trial_sections() -> tuple[Section, ...]:
     stand = read_json(EVIDENCE / "rialzata.json")["scenes"]["becco"]["trial"]
     lift = read_json(EVIDENCE / "presa-sollevamento.json")["closed_beak"]
     course = read_json(EVIDENCE / "obstacle-course.json")["independent_seeds"]
-    moods = read_json(EVIDENCE / "emozioni-studio.json")["measurements"]
+    mood_check = read_json(EVIDENCE / "studio-013-motions.json")
+    moods = mood_check["measurements"]
     blocks = [
         Section("Marcia, equilibrio e presa", "Collaudi ripetibili in MuJoCo", (
             *((
@@ -98,7 +99,7 @@ def trial_sections() -> tuple[Section, ...]:
             ("Presa con sollevamento",
              f"{number(1000 * lift['final_clearance_m'], 2)} mm · {number(lift['held_s'], 2)} s di tenuta"),
         )),
-        Section("Emozioni", "Angoli misurati sul gemello con becco articolato", (
+        Section("Emozioni", f"Escursioni misurate sul gemello · Studio {mood_check['studio']}", (
             *((
                 name,
                 f"Testa {number(data['head_max_deg_relative_to_trunk'], 1)}° · becco {number(data['joint_spans_deg']['mouth'], 1)}°",

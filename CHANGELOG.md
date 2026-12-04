@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1
+
+- **Statistiche** e il rapporto PDF includono Stanco e le misure di testa e becco del collaudo 0.13.0.
+
 ## 0.13.0
 
 - **Simula → Movimenti reali** inquadra collo, testa e becco. Mostra le cinque corse documentate, gli angoli in diretta e i comandi per provare ciascun movimento.

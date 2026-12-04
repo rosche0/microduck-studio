@@ -35,6 +35,10 @@ def main() -> None:
         assert initial.badges[0][1] == "250,000 mm"
         assert len(initial.joints) == 15 and not initial.image.isNull()
         assert len(initial.trials) == 3 and len(initial.engineering) == 4
+        mood_check = next(section for section in initial.trials if section.title == "Emozioni")
+        moods = dict(mood_check.rows)
+        assert all(mood in moods for mood in ("Contento", "Spaventato", "Curioso", "Stanco", "Offeso", "Annoiato"))
+        assert "0.13.0" in mood_check.source
         app.processEvents()
         assert studio.grab().save(str(out / "progetto.png"))
         studio.group_buttons["Simula"].click()
@@ -65,7 +69,7 @@ def main() -> None:
         report = {"home_height_mm": initial.badges[0][1], "joints": len(initial.joints),
                   "trial_sections": len(initial.trials), "engineering_sections": len(initial.engineering),
                   "refreshed_sim_s": sim_time, "pdf_bytes": target.stat().st_size,
-                  "saved_and_opened": True, "compact_width": studio.width()}
+                  "saved_and_opened": True, "compact_width": studio.width(), "moods": moods}
         (out / "verification.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report, indent=2))
     finally:

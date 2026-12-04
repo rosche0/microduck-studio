@@ -4,7 +4,7 @@ Gemello ingegneristico del Microduck di Pollen Robotics e Hugging Face, con mode
 
 ## Installa su Windows 11
 
-Apri il programma di installazione completo **Microduck-Studio-…-Windows-x64-Setup.exe** e premi **Installa**. Il pacchetto offline contiene il simulatore, i comandi vocali e i modelli di visione. Per passare da 0.12.1 a 0.13.0 usa **Microduck-Studio-0.13.0-Aggiornamento.exe** a Studio chiuso. L’aggiornamento mantiene il profilo esistente. Apri **Microduck Studio** dal menu Start. L’addestramento CUDA e gli strumenti di ingegneria richiedono la configurazione descritta nel manuale.
+Apri il programma di installazione completo **Microduck-Studio-…-Windows-x64-Setup.exe** e premi **Installa**. Il pacchetto offline contiene il simulatore, i comandi vocali e i modelli di visione. Usa l’aggiornamento corrispondente alla tua versione a Studio chiuso. L’aggiornamento mantiene il profilo esistente. Apri **Microduck Studio** dal menu Start. L’addestramento CUDA e gli strumenti di ingegneria richiedono la configurazione descritta nel manuale.
 
 Per partire apri **Guida** o premi **F1**. In una copia di sviluppo usa **Installa-Microduck.cmd** per preparare l’ambiente e **Apri-Microduck.cmd** per avviare Studio. [Guida rapida](documentation/primi-passi.md) · [Manuale](documentation/robotics-studio.md) · [Collaudo](documentation/collaudo.md) · [Distinta costi](manufacturing/distinta-costi.md)
 

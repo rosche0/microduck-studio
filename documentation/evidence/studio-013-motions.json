@@ -1,0 +1,112 @@
+{
+  "studio": "0.13.0",
+  "revision": "8334b35ed64d60875e43906a7b5b7f5dc54193c2",
+  "check": "tests.verify_emotions_desktop (installed)",
+  "measurements": {
+    "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+    "gestures": {
+      "Offeso": {
+        "head_max_deg_relative_to_trunk": 39.969616606203054,
+        "joint_spans_deg": {
+          "neck_pitch": 0.04965030032796758,
+          "head_pitch": 1.0422612495370096,
+          "head_yaw": 39.76809959761883,
+          "head_roll": 3.3575524244906716,
+          "mouth": 8.099042060103793
+        },
+        "beak_peak_deg": 5.287461063988225,
+        "beak_peak_time_s": 0.42,
+        "beak_opening_pulses": 0,
+        "minimum_upright": 0.999473029677134
+      },
+      "Contento": {
+        "head_max_deg_relative_to_trunk": 21.366053115836678,
+        "joint_spans_deg": {
+          "neck_pitch": 0.6598526883689821,
+          "head_pitch": 17.91980993911852,
+          "head_yaw": 19.28513882529624,
+          "head_roll": 0.06637660634995735,
+          "mouth": 21.124273074484023
+        },
+        "beak_peak_deg": 18.322512118837295,
+        "beak_peak_time_s": 0.72,
+        "beak_opening_pulses": 4,
+        "minimum_upright": 0.9978632207741677
+      },
+      "Spaventato": {
+        "head_max_deg_relative_to_trunk": 14.589717695373817,
+        "joint_spans_deg": {
+          "neck_pitch": 3.2407605924753304,
+          "head_pitch": 11.243212239834428,
+          "head_yaw": 20.37670758734526,
+          "head_roll": 2.864200619395578,
+          "mouth": 28.517344975389438
+        },
+        "beak_peak_deg": 25.721695588502545,
+        "beak_peak_time_s": 0.4,
+        "beak_opening_pulses": 1,
+        "minimum_upright": 0.9992265042865016
+      },
+      "Curioso": {
+        "head_max_deg_relative_to_trunk": 8.40166842370294,
+        "joint_spans_deg": {
+          "neck_pitch": 0.678775002540708,
+          "head_pitch": 0.08699725611169384,
+          "head_yaw": 0.9021180913694058,
+          "head_roll": 15.428270573246454,
+          "mouth": 12.560510257470368
+        },
+        "beak_peak_deg": 9.46263530163621,
+        "beak_peak_time_s": 1.6,
+        "beak_opening_pulses": 1,
+        "minimum_upright": 0.9995077669296768
+      },
+      "Stanco": {
+        "head_max_deg_relative_to_trunk": 5.482897674958219,
+        "joint_spans_deg": {
+          "neck_pitch": 0.14291706793607428,
+          "head_pitch": 5.555142227959285,
+          "head_yaw": 0.5969846908959773,
+          "head_roll": 0.037192221402523984,
+          "mouth": 18.02087853860848
+        },
+        "beak_peak_deg": 15.224527583203876,
+        "beak_peak_time_s": 2.24,
+        "beak_opening_pulses": 1,
+        "minimum_upright": 0.9992128498787883
+      },
+      "Annoiato": {
+        "head_max_deg_relative_to_trunk": 9.73846817121912,
+        "joint_spans_deg": {
+          "neck_pitch": 0.3193627767546863,
+          "head_pitch": 7.925870572809824,
+          "head_yaw": 5.539642343546848,
+          "head_roll": 3.5703392725846426,
+          "mouth": 16.643570501172263
+        },
+        "beak_peak_deg": 13.875861035337595,
+        "beak_peak_time_s": 1.78,
+        "beak_opening_pulses": 1,
+        "minimum_upright": 0.999507673748233
+      }
+    },
+    "events": {
+      "menu_carezza": true,
+      "attention": true,
+      "pause_kept_state": true,
+      "gentle_push_ticks": 8,
+      "gentle_push_impulse_ns": 0.184,
+      "repeated_push_offended": true,
+      "idle_s": 18.000000000000703,
+      "emotion_recorded_in_csv": true,
+      "walking_push_caused_fear": true,
+      "floor_contact_caused_fear": true,
+      "fall_at_s": 3.52,
+      "rise_s": 1.46,
+      "beak_motion_after_fall_deg": 30.008379903421105,
+      "grasp_protected": true,
+      "torque_cut_safe": true,
+      "articulated_beak_required": true
+    }
+  }
+}

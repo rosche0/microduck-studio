@@ -1,0 +1,22 @@
+{
+  "from_version": "0.13.0",
+  "version": "0.13.1",
+  "revision": "76da41fc788b766f14418d4f155ec882184cc510",
+  "installer_exit_code": 0,
+  "installer_sha256": "4ad6ce1da57767be8fe364137d04bac34ff55cb1fb6533b6c79d2730c0907946",
+  "installed_files_checked": 7,
+  "profile_files_identical": 22,
+  "backup_files_checked": 22,
+  "start_shortcut_verified": true,
+  "gpu_preference_verified": true,
+  "start_launch_confirmed": true,
+  "profile_files_identical_after_launch_except_startup_log_and_lock": 21,
+  "stats_stanco_observed": true,
+  "project_statistics_and_pdf": {
+    "verification": "tests.verify_project_desktop (installed)",
+    "report_pages": 4,
+    "export_open_checked": true,
+    "mood_stanco": "Testa 5,5° · becco 18,0°",
+    "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2"
+  }
+}

@@ -33,7 +33,7 @@ def pixel(view, position) -> QPointF:
     return QPointF(bounds.center().x() + u * bounds.width() / 2, bounds.center().y() - v * bounds.height() / 2)
 
 
-def verify(studio: Studio, out: Path) -> dict:
+def verify(studio: Studio, out: Path, crowd_size: int) -> dict:
     studio.group_buttons["Simula"].click()
     studio.page_buttons["Vita"].click()
     panel = studio.life_panel
@@ -81,12 +81,18 @@ def verify(studio: Studio, out: Path) -> dict:
     assert "spinge la palla" in panel.events.text() and studio.grab().save(str(out / "palla-spinta.png"))
 
     request_at = perf_counter()
-    panel.count.setValue(32)
+    count_field = panel.count.lineEdit()
+    count_field.setFocus()
+    count_field.selectAll()
+    QTest.keyClicks(count_field, str(crowd_size))
     panel.apply_count.click()
-    await_condition(lambda: panel.pending is None, timeout=100)
-    assert len(panel.life.ducks) == 32 and panel.life.world.model.nu == 480, panel.message.text()
-    assert panel.life.world.props == course and panel.people.count() == 32
-    assert panel.focus.count() == 33 and panel.count.maximum() > 32
+    assert panel.pending is not None and not panel.new_scene.isEnabled()
+    assert not studio.close() and studio.isVisible()
+    await_condition(lambda: panel.pending is None, timeout=180)
+    assert panel.new_scene.isEnabled()
+    assert len(panel.life.ducks) == crowd_size and panel.life.world.model.nu == 15 * crowd_size, panel.message.text()
+    assert panel.life.world.props == course and panel.people.count() == crowd_size
+    assert panel.focus.count() == crowd_size + 1 and panel.count.maximum() > crowd_size
     build_s = perf_counter() - request_at
     started = perf_counter()
     for _ in range(75):
@@ -98,12 +104,12 @@ def verify(studio: Studio, out: Path) -> dict:
     view.render(panel.life.world.data)
     QTest.qWait(50)
     assert all(view.picture_rect().contains(pixel(view, actor.eye_position())) for actor in panel.life.world.actors)
-    assert studio.grab().save(str(out / "trentadue-paperotti.png"))
-    panel.focus.setCurrentIndex(panel.focus.findData(31))
-    assert panel.viewport.follow and panel.life.world.trunk == panel.life.world.actors[31].trunk
-    return {"props_loaded": len(course), "layout_preserved_at_32": True,
+    assert studio.grab().save(str(out / f"{crowd_size}-paperotti.png"))
+    panel.focus.setCurrentIndex(panel.focus.findData(crowd_size - 1))
+    assert panel.viewport.follow and panel.life.world.trunk == panel.life.world.actors[-1].trunk
+    return {"props_loaded": len(course), "layout_preserved": True,
             "ball_push_m": event.displaced_m, "ball_contact_n": event.force_n,
-            "paperotti": 32, "actuators": 480, "count_change_wall_s": build_s,
+            "paperotti": crowd_size, "actuators": panel.life.world.model.nu, "count_change_wall_s": build_s,
             "crowd_measured_sim_s": sim_s, "crowd_measured_wall_s": wall_s,
             "renderer": view.renderer_name}
 
@@ -143,7 +149,11 @@ def terrain_trials() -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=RUNS / "life-route")
-    output = parser.parse_args().out.resolve()
+    parser.add_argument("--paperotti", type=int, default=32, help="Numero di paperotti nella prova di gruppo.")
+    args = parser.parse_args()
+    if args.paperotti <= 8:
+        parser.error("La prova di preparazione in background richiede almeno 9 paperotti.")
+    output = args.out.resolve()
     output.mkdir(parents=True, exist_ok=True)
     QApplication.setAttribute(Qt.ApplicationAttribute.AA_DontUseNativeDialogs)
     app = QApplication([])
@@ -154,7 +164,7 @@ def main() -> None:
         studio.timer.stop()
         studio.frame_timer.stop()
         QTest.qWait(70)
-        report = verify(studio, output)
+        report = verify(studio, output, args.paperotti)
     finally:
         studio.close()
         app.processEvents()

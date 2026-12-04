@@ -1220,6 +1220,11 @@ class Studio(QMainWindow):
             self.show_message("Attendere la fine della verifica o esportazione in corso.")
             event.ignore()
             return
+        if self.life_panel.pending is not None:
+            if self.page != "Vita":
+                self.navigate("Vita")
+            event.ignore()
+            return
         if self.assistant.busy:
             self.assistant.disarm()
             if self.assistant.recording_stop is not None:

@@ -152,6 +152,7 @@ class LifePanel(QWidget):
                 return
             self.notice(f"Preparazione della scena con {count} paperotti…")
             self.apply_count.setEnabled(False)
+            self.new_scene.setEnabled(False)
             self.editor.setEnabled(False)
             self.edit.setEnabled(False)
             self.pending = self.pool.submit(Life, count, self.bank, props=props)
@@ -165,6 +166,7 @@ class LifePanel(QWidget):
             return
         self.pending = None
         self.apply_count.setEnabled(True)
+        self.new_scene.setEnabled(True)
         self.editor.setEnabled(True)
         self.edit.setEnabled(True)
         try:
@@ -224,8 +226,6 @@ class LifePanel(QWidget):
             self.change_count()
             return
         self.running = not self.running
-        if not self.running:
-            self.audio.stop()
         if not self.running:
             self.audio.stop()
         self.last = perf_counter()

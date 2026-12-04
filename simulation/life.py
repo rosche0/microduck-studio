@@ -385,7 +385,9 @@ class DuckBehavior:
             expression = Expression((movement * neck, movement * pitch, movement * yaw, movement * roll),
                                     expression.beak_rad_from_closed, expression.beak_blend)
         age = self.twin.data.time - self.voice_started
-        if upright and 0 <= age < .39:
+        # Route objects use calibrated walking postures and beak movements.
+        crossing_terrain = self.visit is not None and self.visit.entrance is not None
+        if upright and not crossing_terrain and not self.blocks and 0 <= age < .39:
             pulse = min(1., age / .085, (.39 - age) / .16)
             expression = expression or Expression((0., 0., 0., 0.), 0., 0.)
             expression = Expression(expression.head_rad,

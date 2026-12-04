@@ -4,6 +4,25 @@ Prove del 1 dicembre 2026 su HP Victus, Intel Core i5-12450H, 32 GB RAM e NVIDIA
 
 Questo collaudo documenta la posa e i comandi del riferimento Alpha. Le misure di HOME e marcia dello Studio v0.1.2 sono in [Verifica della HOME e della marcia](correzioni-home-marcia.md).
 
+## Gioco, terreno, statistiche e guida · Studio 0.9.0
+
+Il pacchetto aggiornato da 0.8.0 è stato aperto dal menu Start sul profilo abituale. I 18 file del profilo presenti prima dell’aggiornamento hanno mantenuto lo stesso SHA-256. Alla riapertura di verifica sono stati confrontati tutti i 21 file a quel punto presenti. In lettura sono stati aperti i registri JSON, due modelli ONNX esportati e il database SQLite. Il collaudo di interfaccia usa un profilo isolato.
+
+| Prova nella versione installata | Misura |
+|---|---|
+| Carezza col mouse | Escursione del becco di 18,10° e stato Contento |
+| Trascinamento sul paperotto | 0,184 N·s al tronco nella direzione del gesto. 4,16 mm di spostamento durante la spinta |
+| Scale, rampe e tratto scivoloso | Rispettivamente 1,86 m in 6,48 s, 1,86 m in 6,90 s e 1,67 m in 6,72 s simulati |
+| Statistiche di Progetto | 250,000 mm in HOME, 15 giunti e aggiornamento della telemetria al nuovo campione |
+| Rapporto PDF | Quattro pagine A4 salvate, riaperte e controllate a schermo, anche con una sessione locale nel rapporto |
+| Tastiera | 0,492 m in avanti, 0,105 m di passo laterale e rotazione di 62,19° |
+| Gamepad virtuale SDL | 0,488 m in avanti, rotazione di 52,82° e azzeramento del comando in 54,8 ms dopo il distacco |
+| Fluidità della scena Becco | 71,45 fotogrammi/s per 8,01 s sulla RTX 4050, 960 × 640 e MSAA 4× |
+
+Sono state esercitate la pausa, l’uscita dalla finestra e la precedenza delle prove sui comandi manuali. Il test gamepad usa la mappatura e gli eventi del runtime SDL con un dispositivo virtuale. L’interfaccia è stata verificata anche alla larghezza di 1.010 px.
+
+La prima esecuzione del collaudo grafico ha raggiunto il limite di tempo nella prova di rialzata. La prova isolata ha riprodotto il recupero in 1,46 s simulati e la ripartenza di 0,744 m. La ripetizione del collaudo da checkout pulito ha superato tutte e 27 le procedure. Sono passati anche i sei controlli sul pacchetto installato. [Misure del pacchetto e collaudo da checkout pulito](evidence/studio-090.json)
+
 ## Ambienti in diretta · Studio 0.8.0
 
 L'osservazione delle sessioni CUDA attribuisce i grandi arretramenti misurati ai reset di episodio. La vista ora indica separatamente reset e spinte. È stata corretta una persistenza di 2,02° sui giunti passivi fra due task. Dal checkout pulito sono passate 23 procedure. Sia dal checkout sia dalla versione Windows installata, Pollen e Newton hanno completato sessioni da 156.672 passi con verifica delle dieci combinazioni di vista e salvataggio dei checkpoint. [Diagnosi e collaudo della griglia](addestra-diretta.md)

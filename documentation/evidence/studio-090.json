@@ -1,0 +1,432 @@
+{
+  "version": "0.9.0",
+  "checkout": {
+    "revision": "9763df962db715007d4dd1abc2e3d5f71f67d2ee",
+    "engineering_platform": false,
+    "isaaclab": false,
+    "host_audio": false,
+    "checks": [
+      {
+        "module": "models.sources",
+        "returncode": 0,
+        "wall_s": 1.0663908999999876
+      },
+      {
+        "module": "pytest",
+        "returncode": 0,
+        "wall_s": 10.352245599999833
+      },
+      {
+        "module": "mechanical.verify_home",
+        "returncode": 0,
+        "wall_s": 2.3684396000001016
+      },
+      {
+        "module": "simulation.verify",
+        "returncode": 0,
+        "wall_s": 7.8107396000000335
+      },
+      {
+        "module": "simulation.robustness",
+        "returncode": 0,
+        "wall_s": 6.15994250000017
+      },
+      {
+        "module": "training.compare_official",
+        "returncode": 0,
+        "wall_s": 4.044145200000003
+      },
+      {
+        "module": "simulation.verify_gait",
+        "returncode": 0,
+        "wall_s": 20.9626174
+      },
+      {
+        "module": "simulation.verify_maneuvers",
+        "returncode": 0,
+        "wall_s": 136.79200030000015
+      },
+      {
+        "module": "simulation.verify_pick",
+        "returncode": 0,
+        "wall_s": 2.0401094999999714
+      },
+      {
+        "module": "simulation.verify_lift",
+        "returncode": 0,
+        "wall_s": 4.0922553000000335
+      },
+      {
+        "module": "simulation.verify_push",
+        "returncode": 0,
+        "wall_s": 4.093494399999827
+      },
+      {
+        "module": "simulation.verify_getup",
+        "returncode": 0,
+        "wall_s": 4.861050200000136
+      },
+      {
+        "module": "simulation.verify_course",
+        "returncode": 0,
+        "wall_s": 47.99972990000015
+      },
+      {
+        "module": "ai.verify_assistant",
+        "returncode": 0,
+        "wall_s": 23.74326330000008
+      },
+      {
+        "module": "tests.verify_desktop",
+        "returncode": 0,
+        "wall_s": 38.18263980000006
+      },
+      {
+        "module": "tests.verify_product",
+        "returncode": 0,
+        "wall_s": 7.512898900000209
+      },
+      {
+        "module": "tests.verify_course_desktop",
+        "returncode": 0,
+        "wall_s": 19.78781079999999
+      },
+      {
+        "module": "tests.verify_lift_desktop",
+        "returncode": 0,
+        "wall_s": 10.741821899999877
+      },
+      {
+        "module": "tests.verify_assistant_desktop",
+        "returncode": 0,
+        "wall_s": 11.198306199999934
+      },
+      {
+        "module": "tests.verify_emotions_desktop",
+        "returncode": 0,
+        "wall_s": 11.304381899999953
+      },
+      {
+        "module": "tests.verify_mouse_play",
+        "returncode": 0,
+        "wall_s": 8.08189359999983
+      },
+      {
+        "module": "tests.verify_terrain_desktop",
+        "returncode": 0,
+        "wall_s": 31.952594299999873
+      },
+      {
+        "module": "tests.verify_project_desktop",
+        "returncode": 0,
+        "wall_s": 5.639993700000105
+      },
+      {
+        "module": "tests.verify_drive_desktop",
+        "returncode": 0,
+        "wall_s": 17.946856000000025
+      },
+      {
+        "module": "tests.verify_controls",
+        "returncode": 0,
+        "wall_s": 19.354344499999797
+      },
+      {
+        "module": "tests.verify_workspace",
+        "returncode": 0,
+        "wall_s": 32.64568910000003
+      },
+      {
+        "module": "manufacturing.bom",
+        "returncode": 0,
+        "wall_s": 0.17802949999986595
+      }
+    ],
+    "pollen_reference_gates": {
+      "onboard_contract_all_models": true,
+      "mass_under_0_8_kg": true,
+      "width_within_5_percent_of_press_kit": true,
+      "height_within_5_percent_of_press_kit": false,
+      "static_balance_5_seconds": true,
+      "forward_motion_025_at_least_30_cm_5_seconds": true,
+      "tracking_025_within_25_percent": false,
+      "tracking_015_within_25_percent": false,
+      "turn_at_least_30_degrees": false,
+      "recovery_from_supine_in_8_seconds": true,
+      "tof_64_and_two_imus": true,
+      "simulated_mouth_reconstructs_travel": true
+    },
+    "clean_after": true
+  },
+  "installed": {
+    "from_version": "0.8.0",
+    "version": "0.9.0",
+    "revision": "9763df962db715007d4dd1abc2e3d5f71f67d2ee",
+    "installer_sha256": "166df201ca7d270f21692d48fa1624aa2fb0c199014ed0d1ef968dbb882142ac",
+    "update_s": 1.0,
+    "saved_data_files_unchanged": 18,
+    "start_menu_launch": true,
+    "window_width": 1340.0,
+    "window_height": 850.0
+  },
+  "installed_checks": {
+    "mouse": {
+      "seconds": 18.46,
+      "exit": 0
+    },
+    "terreno": {
+      "seconds": 33.89,
+      "exit": 0
+    },
+    "progetto": {
+      "seconds": 7.28,
+      "exit": 0
+    },
+    "guida": {
+      "seconds": 19.7,
+      "exit": 0
+    },
+    "schede": {
+      "seconds": 25.02,
+      "exit": 0
+    },
+    "fluidita": {
+      "seconds": 14.32,
+      "exit": 0
+    }
+  },
+  "start_menu_recheck": {
+    "version": "0.9.0",
+    "revision": "9763df962db715007d4dd1abc2e3d5f71f67d2ee",
+    "start_menu_launch": true,
+    "title": "Microduck Studio",
+    "width": 1340.0,
+    "height": 850.0,
+    "profile_files_unchanged_on_reopen": 21
+  },
+  "profile_recheck": {
+    "version": "0.9.0",
+    "revision": "9763df962db715007d4dd1abc2e3d5f71f67d2ee",
+    "asset_checksums": true,
+    "existing_profile_files": 21,
+    "profiles_json": 11,
+    "policy_onnx": 2,
+    "sqlite_quick_check_ok": 1
+  },
+  "mouse": {
+    "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+    "click_background_ignored": true,
+    "orbit_on_background": true,
+    "head_degree_max": 24.183075468127864,
+    "beak_range_deg": 18.104325371847622,
+    "push_steps": 8,
+    "push_impulse_ns": 0.184,
+    "displacement_during_push_m": 0.004155812711827767,
+    "opposite_drag": true,
+    "repeat_emotion": "Offeso",
+    "trial_protected": true,
+    "torque_cut_protected": true,
+    "compact_width_px": 1010
+  },
+  "terrain": {
+    "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+    "default_walk_command_mps": 0.25,
+    "routes": {
+      "scale": {
+        "distance_m": 1.8623077306488205,
+        "elapsed_sim_s": 6.48,
+        "max_height_gain_m": 0.05762121890887162,
+        "min_upright": 0.9829191978656027,
+        "foot_contact_mu": {
+          "floor": [
+            1.0
+          ],
+          "terreno_gradino_1": [
+            1.0
+          ],
+          "terreno_gradino_2": [
+            1.0
+          ],
+          "terreno_gradino_3": [
+            1.0
+          ],
+          "terreno_gradino_4": [
+            1.0
+          ],
+          "terreno_pedana_scale": [
+            1.0
+          ],
+          "terreno_rampa_discesa_scale": [
+            1.0
+          ]
+        }
+      },
+      "rampe": {
+        "distance_m": 1.8616226961212081,
+        "elapsed_sim_s": 6.9,
+        "max_height_gain_m": 0.05669830431511126,
+        "min_upright": 0.9811264394433671,
+        "foot_contact_mu": {
+          "floor": [
+            1.0
+          ],
+          "terreno_pedana_rampe": [
+            1.0
+          ],
+          "terreno_rampa_discesa_rampe": [
+            1.0
+          ],
+          "terreno_rampa_salita": [
+            1.0
+          ]
+        }
+      },
+      "scivoloso": {
+        "distance_m": 1.6734496347381342,
+        "elapsed_sim_s": 6.72,
+        "max_height_gain_m": 0.010631219107714335,
+        "min_upright": 0.9963346547120122,
+        "foot_contact_mu": {
+          "floor": [
+            1.0
+          ],
+          "terreno_ghiaccio": [
+            0.28
+          ]
+        }
+      }
+    }
+  },
+  "project": {
+    "home_height_mm": "250,000 mm",
+    "joints": 15,
+    "trial_sections": 3,
+    "engineering_sections": 4,
+    "refreshed_sim_s": 0.2000000000000001,
+    "pdf_bytes": 135550,
+    "saved_and_opened": true,
+    "compact_width": 1010
+  },
+  "drive": {
+    "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+    "keyboard": {
+      "forward_m": 0.4919379927959588,
+      "turn_deg": -62.186986400505255,
+      "strafe_m": 0.1053094762517747,
+      "pet_while_walking_mouth_range_deg": 18.28709439515627,
+      "min_upright_during_pet": 0.997300184241307,
+      "stop_key": true,
+      "stop_on_focus_loss": true,
+      "stop_on_window_deactivation": true,
+      "stop_on_pause": true,
+      "stop_on_navigation": true,
+      "trials_and_torque_protected": true
+    },
+    "gamepad": {
+      "physical_devices_visible": [],
+      "test_device": "SDL virtual gamepad",
+      "forward_m": 0.4880611147593412,
+      "turn_deg": -52.8223510680597,
+      "dead_zone_verified": true,
+      "center_required_after_start_and_stop": true,
+      "stop_button": true,
+      "disconnect_stop_ms": 54.77680000012697
+    }
+  },
+  "controls": {
+    "navigation_clicks": 18,
+    "simulation": {
+      "scenes": [
+        "piano",
+        "appartamento",
+        "palla",
+        "roller",
+        "contatti",
+        "becco",
+        "percorso",
+        "sollevamento",
+        "terreno"
+      ],
+      "tof_zones": 64,
+      "csv_rows": 1
+    },
+    "assistant": {
+      "audio_dialog": true,
+      "camera_button": true,
+      "cats": 2,
+      "face_saved_and_cleared": true
+    },
+    "opened_targets": [
+      "bom-reference.csv",
+      "www.generationrobots.com",
+      "elec_RPI_Robot_HAT",
+      "collaudo.md",
+      "firmware",
+      "README.md",
+      "profilo-isolato"
+    ]
+  },
+  "viewport": {
+    "gpu": {
+      "vendor": "NVIDIA Corporation",
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2"
+    },
+    "scene": "becco",
+    "viewport_px": [
+      960,
+      640
+    ],
+    "msaa_samples": 4,
+    "monitor_hz": 144.0031648150867,
+    "elapsed_s": 8.005779600000096,
+    "sim_s": 7.999999999999852,
+    "fps": 71.44838211633919,
+    "sim_ratio": 0.999278071557173,
+    "duplicate_poses": 0,
+    "step_jumps_gt30ms": 0,
+    "timings_ms": {
+      "physics": {
+        "samples": 400,
+        "p50": 1.5285000000631044,
+        "p95": 2.5509550000947456,
+        "max": 5.603699999937817
+      },
+      "viewport": {
+        "samples": 572,
+        "p50": 4.215000000044711,
+        "p95": 6.167685000002621,
+        "max": 9.191599999894606
+      },
+      "mjr_render": {
+        "samples": 572,
+        "p50": 0.3511500000286105,
+        "p95": 0.7284150001623849,
+        "max": 2.2289000000910164
+      },
+      "read_pixels": {
+        "samples": 572,
+        "p50": 1.8076500000461238,
+        "p95": 2.4277550000761035,
+        "max": 5.158499999879496
+      },
+      "frame_spacing": {
+        "samples": 571,
+        "p50": 14.019499999903928,
+        "p95": 16.585449999979573,
+        "max": 20.305799999960072
+      },
+      "pose_spacing": {
+        "samples": 571,
+        "p50": 14.014800000040406,
+        "p95": 15.294949999997364,
+        "max": 19.512999999960368
+      }
+    }
+  },
+  "visual_check": {
+    "compact_app": true,
+    "pdf_pages_readable": 4,
+    "pdf_a4": true,
+    "pdf_saved_session_displayed": true
+  }
+}

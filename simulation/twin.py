@@ -142,6 +142,7 @@ class Twin:
         self.expression_joints = np.array([self.names.index(name) for name in HEAD_JOINTS])
         self.home = upstream.DEFAULT_POSE.astype(np.float64)
         self.trunk = self.model.body("trunk_base").id
+        self.eye = self.model.site("head_camera").id
         root_joint = self.model.joint("trunk_base_freejoint")
         self.root_q = int(root_joint.qposadr[0])
         self.root_v = int(root_joint.dofadr[0])
@@ -318,7 +319,10 @@ class Twin:
              self.encoded_command() if command is None else command), dtype=np.float32,
         )
 
-    def step(self, *, expression: Expression | None = None) -> None:
+    def eye_position(self) -> np.ndarray:
+        return self.data.site_xpos[self.eye]
+
+    def step(self, *, expression: Expression | None = None, gaze: tuple[float, float] | None = None) -> None:
         self.last_nudge_n = 0.0
         if self.torque:
             command = self.encoded_command(track_forward=True)
@@ -332,6 +336,10 @@ class Twin:
             if expression is not None:
                 joints = self.expression_joints
                 target[joints] = np.clip(target[joints] + expression.head_rad, *self.ranges[joints].T)
+            if gaze is not None and self.policy == self.gait:
+                joints = self.expression_joints[1:3]
+                weight = .55 if expression is not None else 1.
+                target[joints] = np.clip(target[joints] + weight * np.asarray(gaze), *self.ranges[joints].T)
             self.history.append(target)
             self.bam.q_target[self.policy_slots] = self.history[0][self.target_order]
             if self.mouth_slot is not None:

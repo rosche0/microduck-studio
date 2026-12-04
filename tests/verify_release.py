@@ -46,6 +46,7 @@ def main() -> None:
         ("tests.verify_assistant_desktop", "--fixtures", fixtures, *audio),
         ("tests.verify_emotions_desktop",),
         ("tests.verify_mouse_play",), ("tests.verify_terrain_desktop",),
+        ("tests.verify_gaze_desktop",),
         ("tests.verify_project_desktop",), ("tests.verify_drive_desktop",),
         ("tests.verify_controls", "--fixtures", fixtures), ("tests.verify_workspace", *platform), ("manufacturing.bom",),
     ]

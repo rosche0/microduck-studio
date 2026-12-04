@@ -31,6 +31,7 @@ from models.paths import PROFILE
 from simulation.course_layout import COURSE_SCENE, FINISH_M, OBSTACLES
 from simulation.course_trial import CourseTrial
 from simulation.expressions import Emotion
+from simulation.gaze import Gaze
 from simulation.getup_trial import FORCE_N as GETUP_FORCE_N, PULSE_S as GETUP_PULSE_S, GetUpTrial
 from simulation.lift_layout import LIFT_SCENE
 from simulation.lift_trial import LiftTrial
@@ -109,6 +110,7 @@ class Studio(QMainWindow):
         self.accumulated = 0.0
         self.last = perf_counter()
         self.motion_trial: PushTrial | GetUpTrial | CourseTrial | LiftTrial | None = None
+        self.gaze = Gaze()
         self.viewport = Viewport()
         self.viewport.setMinimumHeight(205)
         self.setCentralWidget(self.layout_shell())
@@ -268,6 +270,11 @@ class Studio(QMainWindow):
         self.mouse_game.toggled.connect(self.refresh_mouse_play)
         self.mouse_game.setToolTip("Disponibile in Simula con il becco articolato e la coppia attiva.")
         pointer.addWidget(self.mouse_game)
+        self.gaze_button = QPushButton("Segui cursore")
+        self.gaze_button.setCheckable(True)
+        self.gaze_button.setToolTip("Muovi il cursore dentro la vista. Il paperotto lo segue con la testa.")
+        self.gaze_button.toggled.connect(self.toggle_cursor_gaze)
+        pointer.addWidget(self.gaze_button)
         self.viewport_hint = label("", "muted")
         self.viewport_hint.setWordWrap(True)
         pointer.addWidget(self.viewport_hint, 1)
@@ -613,6 +620,7 @@ class Studio(QMainWindow):
         self.assistant.disarm()
         self.twin.reset()
         self.emotions.reset()
+        self.gaze.clear()
         self.accumulated = 0.0
         self.last = perf_counter()
         self.zero_inputs()
@@ -777,6 +785,32 @@ class Studio(QMainWindow):
     def mouse_interaction(self, direction) -> None:
         self.interact_with_duck("pet" if direction is None else "push", direction=direction)
 
+    def cursor_gaze_available(self) -> bool:
+        return (self.page in {"Gemello digitale", "Controllo"} and self.twin.torque
+                and self.twin.policy == self.twin.gait and not self.reactions_protected())
+
+    def toggle_cursor_gaze(self, enabled: bool) -> None:
+        self.refresh_cursor_gaze()
+        if enabled and self.cursor_gaze_available() and not self.running:
+            self.toggle_run()
+
+    def refresh_cursor_gaze(self) -> None:
+        available = self.cursor_gaze_available()
+        self.gaze_button.setVisible(self.page in {"Gemello digitale", "Controllo"})
+        self.gaze_button.setEnabled(available)
+        self.viewport.track_pointer(available and self.gaze_button.isChecked())
+        if not available:
+            self.gaze.clear()
+
+    def cursor_gaze(self) -> tuple[float, float] | None:
+        if not self.cursor_gaze_available():
+            return None
+        point = None
+        if self.gaze_button.isChecked():
+            forward = self.twin.data.xmat[self.twin.trunk].reshape(3, 3)[:, 0]
+            point = self.viewport.target_under_cursor(self.twin.eye_position(), forward)
+        return self.gaze.step(self.twin, point)
+
     def refresh_mouse_play(self) -> None:
         available = self.page in {"Gemello digitale", "Controllo"} and self.emotions.available(
             self.reactions_protected()
@@ -788,6 +822,7 @@ class Studio(QMainWindow):
                 if active else "Trascina per ruotare · Tasto destro per spostare · Rotella per zoom")
         if self.viewport_hint.text() != hint:
             self.viewport_hint.setText(hint)
+        self.refresh_cursor_gaze()
 
     def interact_with_duck(self, action: str | Emotion, *, direction=None) -> None:
         protected = self.reactions_protected()
@@ -992,7 +1027,7 @@ class Studio(QMainWindow):
                 self.refresh_status()
         else:
             self.assist_drive.tick()
-            self.emotions.step(protected)
+            self.emotions.step(protected, gaze=self.cursor_gaze())
         self.emotions.observe(protected)
         self.capture_state()
 

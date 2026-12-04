@@ -100,22 +100,23 @@ class EmotionControls(QWidget):
         else:
             self.reactions.interact(*INTERACTIONS[action])
 
-    def step(self, protected: bool) -> None:
+    def step(self, protected: bool, *, gaze: tuple[float, float] | None = None) -> None:
         if self.push_ticks and self.available(protected):
             self.push_ticks -= 1
             self.twin.nudge(tuple(GENTLE_PUSH_N * self.push_direction))
         else:
             self.push_ticks = 0
             expression = self.reactions.pose() if self.animate(protected) else None
-            if expression is None:
-                self.twin.step()
-            else:
+            if expression is not None:
                 # Limit neck mass transfer while the gait controller is walking.
                 if not self.still():
                     _, pitch, yaw, roll = expression.head_rad
                     expression = Expression((0, .30 * pitch, .30 * yaw, .30 * roll),
                                             expression.beak_rad_from_closed, expression.beak_blend)
-                self.twin.step(expression=expression)
+            if gaze is None and expression is None:
+                self.twin.step()
+            else:
+                self.twin.step(expression=expression, gaze=gaze)
 
     def observe(self, protected: bool) -> None:
         twin = self.twin

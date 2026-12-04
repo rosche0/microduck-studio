@@ -36,6 +36,7 @@ class Viewport(QWidget):
         self.image = QImage()
         self.previous: QPointF | None = None
         self.mouse_play = None
+        self.pointer: QPointF | None = None
         self.play_drag = None
         self.play_tip = None
         self.rendered_data = None
@@ -53,6 +54,7 @@ class Viewport(QWidget):
         self.close_renderer()
         self.cancel_pointer()
         self.rendered_data = None
+        self.pointer = None
         self.twin = twin
         self.model = model = twin.model
         model.vis.global_.offwidth = self.buffer_width
@@ -225,6 +227,36 @@ class Viewport(QWidget):
             self.mouse_play = action
             self.cancel_pointer()
 
+    def track_pointer(self, active: bool) -> None:
+        if self.hasMouseTracking() != active:
+            self.setMouseTracking(active)
+        if not active:
+            self.pointer = None
+
+    def target_under_cursor(self, eye: np.ndarray, forward: np.ndarray) -> np.ndarray | None:
+        if self.pointer is None or self.previous is not None or self.play_drag is not None:
+            return None
+        if self.renderer is None or self.rendered_data is None or self.image.isNull():
+            return None
+        bounds = self.picture_rect()
+        if not bounds.contains(self.pointer):
+            return None
+        camera = self.renderer.scene.camera[0]
+        position = np.asarray(camera.pos, dtype=float)
+        view_forward = np.asarray(camera.forward, dtype=float)
+        up = np.asarray(camera.up, dtype=float)
+        right = np.cross(view_forward, up)
+        x = 2 * (self.pointer.x() - bounds.left()) / bounds.width() - 1
+        y = 1 - 2 * (self.pointer.y() - bounds.top()) / bounds.height()
+        height = camera.frustum_top - camera.frustum_bottom
+        frustum_x = camera.frustum_center + x * height * self.buffer_width / (2 * self.buffer_height)
+        frustum_y = (camera.frustum_top + camera.frustum_bottom + y * height) / 2
+        # Anchor the projection at eye depth so the on-screen head is the neutral point.
+        depth = max(.08, np.dot(eye - position, view_forward))
+        ray = view_forward * camera.frustum_near + frustum_x * right + frustum_y * up
+        screen_point = position + ray * depth / camera.frustum_near
+        return screen_point + .24 * forward
+
     def cancel_pointer(self) -> None:
         self.previous = None
         self.play_drag = self.play_tip = None
@@ -233,7 +265,12 @@ class Viewport(QWidget):
 
     def hideEvent(self, event) -> None:
         self.cancel_pointer()
+        self.pointer = None
         super().hideEvent(event)
+
+    def leaveEvent(self, event) -> None:
+        self.pointer = None
+        super().leaveEvent(event)
 
     def hits_robot(self, point: QPointF) -> bool:
         if self.renderer is None or self.rendered_data is None or self.image.isNull():
@@ -277,6 +314,8 @@ class Viewport(QWidget):
             self.cancel_pointer()
 
     def mouseMoveEvent(self, event) -> None:
+        if self.hasMouseTracking():
+            self.pointer = event.position()
         if self.play_drag is not None:
             self.play_tip = event.position()
             self.update()

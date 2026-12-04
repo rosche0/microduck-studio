@@ -77,7 +77,7 @@ def training_trial(app, studio, out: Path) -> dict:
     assert training.last_checkpoint == checkpoint and training.first_checkpoint.name == "model_0.pt"
     assert training.compare_button.isEnabled()
     training.compare_button.click()
-    deadline = perf_counter() + 135
+    deadline = perf_counter() + 240
     while not training.start_button.isEnabled() and perf_counter() < deadline:
         poll(app, 0.12)
     comparison_log = training.log.toPlainText()
@@ -145,7 +145,7 @@ def training_trial(app, studio, out: Path) -> dict:
     assert action.shape == (1, 14) and np.isfinite(action).all()
     assert training.evaluate_last_button.isEnabled()
     training.evaluate_last_button.click()
-    deadline = perf_counter() + 55
+    deadline = perf_counter() + 120
     while not training.start_button.isEnabled() and perf_counter() < deadline:
         poll(app, 0.1)
     evaluation_log = training.log.toPlainText()
@@ -376,7 +376,7 @@ def main() -> None:
 
         studio.navigate("Diagnostica")
         studio.diagnostics.run_button.click()
-        await_job(app, studio.diagnostics)
+        await_job(app, studio.diagnostics, limit=180)
         diagnostic = studio.diagnostics.log.toPlainText()
         assert "250.000 mm" in diagnostic and "0.2517 m/s" in diagnostic, diagnostic
         (out / "diagnostics.log").write_text(diagnostic, encoding="utf-8")

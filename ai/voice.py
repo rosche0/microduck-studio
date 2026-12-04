@@ -104,4 +104,6 @@ def play(audio: bytes, cancel: Event | None = None, *, gain: float = 1.) -> int:
                     frames = (np.frombuffer(frames, dtype="<i2") * gain).astype("<i2").tobytes()
                 if stream.write(frames):
                     raise RuntimeError("Il dispositivo audio ha perso campioni durante la riproduzione.")
+            if cancel is not None and cancel.is_set():
+                stream.abort()
         return wav.tell()

@@ -47,12 +47,13 @@ def main() -> None:
         ("tests.verify_emotions_desktop",),
         ("tests.verify_mouse_play",), ("tests.verify_terrain_desktop",),
         ("tests.verify_gaze_desktop",), ("tests.verify_life",), ("tests.verify_life_desktop",),
+        ("tests.verify_vita_traits",),
         ("tests.verify_route_desktop",),
         ("tests.verify_project_desktop",), ("tests.verify_drive_desktop",),
         ("tests.verify_controls", "--fixtures", fixtures), ("tests.verify_workspace", *platform), ("manufacturing.bom",),
     ]
     if args.audio_device:
-        checks.append(("tests.verify_sim_audio",))
+        checks.extend((("tests.verify_sim_audio",), ("tests.verify_vita_audio",)))
     report = {"revision": git("rev-parse", "HEAD"), "engineering_platform": args.full_platform, "isaaclab": args.isaaclab,
               "host_audio": args.audio_device, "checks": []}
     out = ROOT / "runs" / "release" / "verification.json"

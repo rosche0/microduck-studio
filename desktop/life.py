@@ -9,13 +9,13 @@ from PySide6.QtCore import QSignalBlocker, Qt, Signal, Slot
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QListWidget, QPushButton, QSpinBox, QVBoxLayout, QWidget
 
-from ai.sounds import Cue
 from desktop.route_editor import LifeViewport, RouteEditor
 from desktop.sim_audio import SimulationAudio
 from desktop.widgets import button, card, label
 from simulation.duck_world import compatible_size, duck_color, duck_name
 from simulation.expressions import Emotion
 from simulation.life import Action, Life
+from simulation.life_traits import PRIORITY, PlayEventKind
 from simulation.policies import CONTROL_HZ, PolicyBank
 from simulation.route import Kind, Prop
 
@@ -83,7 +83,7 @@ class LifePanel(QWidget):
         self.count = QSpinBox()
         self.count.setAccessibleName("Numero di paperotti")
         self.count.setRange(1, 2147483647)
-        self.count.setValue(2)
+        self.count.setValue(3)
         self.count.setMinimumWidth(75)
         self.count.setKeyboardTracking(False)
         row.addWidget(self.count)
@@ -178,6 +178,7 @@ class LifePanel(QWidget):
             self.notice(str(exc))
 
     def install_world(self, life: Life) -> None:
+        self.audio.stop()
         selection = self.focus.currentData()
         camera = self.viewport.camera
         saved = (camera.azimuth, camera.elevation, camera.distance, camera.lookat.copy(), self.viewport.follow)
@@ -187,13 +188,13 @@ class LifePanel(QWidget):
             self.focus.clear()
             self.focus.addItem("Tutti", None)
             for row in life.ducks:
-                self.focus.addItem(duck_name(row.number), row.number)
+                self.focus.addItem(f"{duck_name(row.number)} · {row.character.value}", row.number)
             self.focus.setCurrentIndex(max(0, self.focus.findData(selection)))
         self.people.clear()
         for duck in life.ducks:
-            self.people.addItem(duck_name(duck.number))
+            self.people.addItem(f"{duck_name(duck.number)} · {duck.character.value}")
             self.people.item(duck.number).setForeground(QColor(duck_color(duck.number)))
-        self.people.setFixedHeight(max(52, min(150, 8 + len(life.ducks) * 23)))
+        self.people.setFixedHeight(max(64, min(145, 8 + len(life.ducks) * 36)))
         self.editor.update_items(life.world.props)
         self.message.hide()
         self.start(running=not self.editing)
@@ -217,6 +218,7 @@ class LifePanel(QWidget):
             self.change_count()
             return
         try:
+            self.audio.stop()
             self.life.reset(randbelow(1 << 32))
             self.viewport.remember_pose(self.life.world.data)
             self.message.hide()
@@ -315,11 +317,9 @@ class LifePanel(QWidget):
             forward = twin.data.xmat[twin.trunk].reshape(3, 3)[:, 0]
             target = self.viewport.target_under_cursor(twin.eye_position(), forward)
         self.life.step(target, selected)
-        tick = self.life.world.actors[0].tick_count
-        if self.life.events and self.life.events[-1].tick == tick:
-            self.audio.offer(Cue.CONFIRM if self.life.events[-1].action is Action.GREET else Cue.HAPPY)
-        elif self.life.object_events and self.life.object_events[-1].tick == tick:
-            self.audio.offer(Cue.CURIOUS)
+        focus = self.focus.currentData()
+        call = max(self.life.frame_calls, key=lambda event: (PRIORITY[event.call], event.actor == focus), default=None)
+        self.audio.offer(call)
 
     def present(self, clock: float, *, force: bool = False) -> None:
         if self.life is None:
@@ -351,18 +351,30 @@ class LifePanel(QWidget):
         for duck in self.life.ducks:
             emotion = duck.reactions.emotion
             name = duck_name(duck.number)
-            caption = f"{name} · {duck.action.value}"
+            action = duck.action.value
             if emotion != Emotion.CALM:
-                caption += f" · {emotion.value}"
+                action += f" · {emotion.value}"
+            caption = f"{name} · {duck.character.value}\n{action}"
             item = self.people.item(duck.number)
             if item.text() != caption:
                 item.setText(caption)
+                item.setToolTip(caption)
         lines = [(event.tick, f"{duck_name(event.sender)} saluta {duck_name(event.receiver)}"
                   if event.action == Action.GREET else f"{duck_name(event.sender)} risponde a {duck_name(event.receiver)}")
                  for event in list(self.life.events)[-3:]]
         for event in list(self.life.object_events)[-3:]:
             verb = "spinge la palla" if event.kind is Kind.BALL else f"tocca {event.kind.value.lower()}"
             lines.append((event.tick, f"{duck_name(event.actor)} {verb}"))
+        for event in list(self.life.play_events)[-3:]:
+            name, peer = duck_name(event.owner), duck_name(event.peer)
+            match event.kind:
+                case PlayEventKind.INVITE:
+                    summary = f"{name} invita {peer} a giocare"
+                case PlayEventKind.CHASE:
+                    summary = f"{name} rincorre {peer} per gioco"
+                case PlayEventKind.PASS:
+                    summary = f"{name} preferisce osservare"
+            lines.append((event.tick, summary))
         caption = "\n".join(line for _, line in sorted(lines, reverse=True)[:3])
         if not caption:
             caption = ("Il paperotto esplora da solo." if len(self.life.ducks) == 1 else "In attesa di un incontro.")

@@ -8,7 +8,7 @@ La barra apre **Simula**, **Addestra**, **Risultati**, **Progetto** e **Guida**.
 |---|---|
 | Panoramica | Leggi ambiente, HOME, massa, attuatori, tempo, velocità, stato BAM e contatti della sessione |
 | Gemello digitale e Controllo | Scegli la scena, avanza a passi di 20 ms, guida, aziona il becco e avvia le prove di spinta laterale e rialzata |
-| Vita | Scegli quanti gemelli mettere nello stesso ambiente, crea percorsi con oggetti e osserva le interazioni autonome |
+| Vita | Scegli quanti gemelli mettere nella scena, crea percorsi con oggetti e osserva come caratteri diversi si salutano e giocano da soli |
 | Ambiente | Applica tensione virtuale, calo BAM, ritardo, modello di lettura encoder e attrito delle suole e del piano. L'applicazione ripristina la scena |
 | Meccanica | Ispeziona mesh, parti nascoste, assieme esploso e giunti con una copia dello stato cinematica |
 | Sensori e Telemetria | Guarda RGB, ToF 8×8 e IMU. Esporta la traccia a 50 Hz con comando richiesto e comando della policy |

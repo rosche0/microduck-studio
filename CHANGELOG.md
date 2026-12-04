@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0
+
+- In **Vita** partono un paperotto curioso, uno giocherellone e uno timido. Il carattere influisce su distanza, risposta, esplorazione e disponibilità al gioco.
+- Il giocherellone può invitare un vicino dopo un incontro. Quando l’altro accetta, i due corrono e si seguono attraverso la scena.
+- **Suoni** usa le voci del sintetizzatore Microduck per saluti, risposte, movimento, gioco, allerta, riposo e scoperte. È possibile silenziare un verso in corso.
+
 ## 0.11.0
 
 - **Suoni** attiva i versi Pollen in Simula e durante gli incontri di Vita.

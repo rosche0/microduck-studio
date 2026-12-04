@@ -20,13 +20,15 @@ Nel selettore **Ambiente**, scegli **Terreno · scale, rampe e ghiaccio**. I gra
 
 ## Osservali in Vita
 
-Apri **Simula → Vita**. La scena si avvia con due paperotti. Inserisci il numero che vuoi in **Paperotti** e premi **Applica**. Le scene affollate richiedono più memoria e tempo di calcolo. Da solo, il paperotto alterna esplorazione, soste e sguardi. In gruppo può accorgersi degli altri, avvicinarsi, salutare, rispondere o fare spazio. Gli incontri osservati appaiono accanto alla vista.
+Apri **Simula → Vita**. La scena si avvia con Pip, curioso, Luna, giocherellona, e Timo, timido. Il carattere e il comportamento attuale compaiono nell’elenco. Pip esplora anche gli oggetti più lontani. Luna può invitare un vicino a giocare dopo uno scambio di saluti. Se accetta, lo rincorre. Timo si tiene a distanza, si prende più tempo per rispondere e può restare a guardare.
+
+Inserisci il numero che vuoi in **Paperotti** e premi **Applica**. Le scene affollate richiedono più memoria e tempo di calcolo. Da solo, il paperotto alterna esplorazione, soste e sguardi. I saluti, gli inviti e le rincorse compaiono in **Ultimi incontri**.
 
 Con **Inquadra** puoi seguire un singolo paperotto e attivare **Segui cursore** per attirare il suo sguardo. **Pausa** ferma il tempo della scena e **Nuova scena** riparte con nuovi comportamenti.
 
 Premi **Modifica percorso**, scegli palla, ostacolo, rampa o soglia e fai clic sul pavimento. **Ruota** cambia l’orientamento del prossimo oggetto. Puoi rimuovere un elemento selezionandolo dall’elenco e salvare il percorso come file JSON. Esci dalla modifica per vedere i paperotti interagire con gli oggetti. Quando cambi il numero di paperotti, il percorso resta disponibile.
 
-Il pulsante **Suoni** permette di ascoltare i versi Pollen durante carezze, spinte, saluti e incontri con gli oggetti. Il simulatore usa l’uscita audio predefinita di Windows.
+Il pulsante **Suoni** usa l’uscita audio predefinita di Windows. In Vita sentirai versi diversi mentre i paperotti si salutano, si rispondono, camminano, giocano o scoprono un oggetto. Ognuno dei tre caratteri ha una voce riconoscibile.
 
 ## Guidalo tu
 

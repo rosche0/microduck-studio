@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QApplication
 from desktop.main import Studio
 from models.paths import RUNS
 from simulation.life import Action
+from simulation.life_traits import Character
 from simulation.policies import CONTROL_HZ
 
 
@@ -20,7 +21,8 @@ def visual(studio: Studio, out: Path) -> dict:
     studio.group_buttons["Simula"].click()
     studio.page_buttons["Vita"].click()
     view = studio.life_panel
-    assert studio.page == "Vita" and view.running and len(view.life.ducks) == 2
+    assert studio.page == "Vita" and view.running and len(view.life.ducks) == 3
+    assert all(character.value in view.people.item(i).text() for i, character in enumerate(Character))
     assert studio.twin.tick_count == 0
     assert view.life.world.data.time == 0
     view.advance(view.last + .08)
@@ -32,6 +34,9 @@ def visual(studio: Studio, out: Path) -> dict:
     view.play.click()
     assert view.running
 
+    view.count.setValue(2)
+    view.apply_count.click()
+    assert len(view.life.ducks) == 2
     view.count.setValue(1)
     view.apply_count.click()
     assert view.people.count() == 1

@@ -39,6 +39,7 @@ class LifePanel(QWidget):
         self.resume_after_edit = False
         self.last = perf_counter()
         self.accumulated = self.last_frame = self.last_status = 0.
+        self.crowd_draw_time = 0.
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="microduck-scena")
         self.pending: Future | None = None
         self.assembled.connect(self.accept_world)
@@ -324,11 +325,12 @@ class LifePanel(QWidget):
         if self.life is None:
             return
         crowded = len(self.life.ducks) > LARGE_SCENE_THRESHOLD
-        interval = CROWD_VIEW_INTERVAL if crowded else VIEW_INTERVAL
+        interval = max(CROWD_VIEW_INTERVAL, self.crowd_draw_time) if crowded else VIEW_INTERVAL
         elapsed = clock - self.last_frame
         if not force and elapsed < interval:
             return
         try:
+            draw_started = perf_counter()
             world = self.life.world
             data = world.data
             if self.running and not crowded:
@@ -337,6 +339,7 @@ class LifePanel(QWidget):
             # Leave time for the shared physics step between expensive crowd frames.
             if crowded:
                 self.last_frame = perf_counter()
+                self.crowd_draw_time = self.last_frame - draw_started
             else:
                 self.last_frame = clock if force else self.last_frame + int(elapsed / interval) * interval
         except (RuntimeError, ValueError, OSError, FloatingPointError) as exc:

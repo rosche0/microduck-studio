@@ -356,6 +356,7 @@ class Twin:
     def step(self, *, expression: Expression | None = None, gaze: tuple[float, float] | None = None) -> None:
         if self.shared:
             raise RuntimeError("Avanza tutti i paperotti nello stesso passo fisico.")
+        started = self.data.time
         self.prepare_step(expression, gaze)
         for _ in range(SUBSTEPS):
             if self.torque:
@@ -364,7 +365,7 @@ class Twin:
             self.record_work()
         mj.mj_forward(self.model, self.data)
         self.finish_step()
-        self.check_physics()
+        self.check_physics(started)
 
     def prepare_step(self, expression: Expression | None, gaze: tuple[float, float] | None) -> None:
         self.last_nudge_n = 0.0
@@ -406,8 +407,11 @@ class Twin:
         self.tick_count += 1
         self.peak_torque = max(self.peak_torque, float(np.max(np.abs(self.data.actuator_force))))
 
-    def check_physics(self) -> None:
-        if not np.isfinite(self.data.qpos).all() or abs(self.data.time - self.tick_count / CONTROL_HZ) > 1e-7:
+    def check_physics(self, started: float) -> None:
+        # MuJoCo adds dt at every substep. Absolute time drifts in a long session
+        # even with valid physics, while an unexpected reset changes this tick's advance.
+        elapsed = self.data.time - started
+        if not np.isfinite(self.data.qpos).all() or not np.isfinite(elapsed) or abs(elapsed - 1 / CONTROL_HZ) > 1e-7:
             self.cut_torque()
             raise FloatingPointError("MuJoCo ha segnalato una perdita di stato o di tempo simulato")
 

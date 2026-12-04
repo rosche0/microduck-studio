@@ -4,6 +4,7 @@
 
 - **Simula → Movimenti reali** inquadra collo, testa e becco. Mostra le cinque corse documentate, gli angoli in diretta e i comandi per provare ciascun movimento.
 - Risata, curiosità, spavento e sbadiglio muovono i giunti del gemello. **Umori** applica il gesto al paperotto inquadrato in **Vita**. Una rincorsa completata può terminare con uno sbadiglio.
+- Simula controlla il progresso del tempo a ogni passo fisico. Evita l’arresto dopo una sessione lunga dovuto all’arrotondamento del tempo accumulato.
 
 ## 0.12.1
 

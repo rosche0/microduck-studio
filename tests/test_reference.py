@@ -4,8 +4,9 @@ import pytest
 
 from mechanical.export_reference import record
 from models.sources import verify
-from simulation.policies import PolicyBank
-from simulation.twin import Twin
+from simulation.duck_world import DuckWorld
+from simulation.policies import CONTROL_HZ, PolicyBank
+from simulation.twin import PHYSICS_DT, SUBSTEPS, Twin
 from simulation.verify import advance, kinematics
 
 
@@ -117,3 +118,36 @@ def test_sensors_report_physical_state(bank):
     d1, _ = apartment.tof.frame(apartment.data)
     assert np.mean(np.abs(np.subtract(d0, d1))) > 25
     assert all(np.isfinite(values).all() for sensor in apartment.imu().values() for values in sensor.values())
+
+
+@pytest.mark.parametrize("shared", (False, True))
+def test_physics_accepts_a_late_tick_and_rejects_a_clock_reset(bank, shared):
+    if shared:
+        world = DuckWorld(2, bank)
+        twin = world.actors[0]
+        step = lambda: world.step(((None, None), (None, None)))
+        actors = world.actors
+    else:
+        twin = Twin("becco", bank=bank)
+        step = twin.step
+        actors = (twin,)
+    tick = 282_234
+    # Recreate the accumulated clock immediately before the previous guard tripped.
+    clock = 0.
+    for _ in range(tick * SUBSTEPS):
+        clock += PHYSICS_DT
+    twin.data.time = clock
+    for actor in actors:
+        actor.tick_count = tick
+        actor.bam.last_ts = clock
+    for _ in range(25):
+        step()
+    assert twin.data.time == pytest.approx(clock + 25 / CONTROL_HZ, abs=1e-8)
+    assert abs(twin.data.time - twin.tick_count / CONTROL_HZ) > 1e-7
+    assert all(actor.torque for actor in actors)
+
+    started = twin.data.time
+    mj.mj_resetData(twin.model, twin.data)
+    with pytest.raises(FloatingPointError, match="perdita di stato o di tempo"):
+        twin.check_physics(started)
+    assert not twin.torque

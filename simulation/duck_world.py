@@ -177,6 +177,7 @@ class DuckWorld:
         mj.mj_forward(self.model, self.data)
 
     def step(self, commands: tuple[tuple[Expression | None, tuple[float, float] | None], ...]) -> None:
+        started = self.data.time
         for actor, (expression, gaze) in zip(self.actors, commands, strict=True):
             actor.prepare_step(expression, gaze)
         for _ in range(SUBSTEPS):
@@ -190,7 +191,7 @@ class DuckWorld:
         for actor in self.actors:
             actor.finish_step()
         try:
-            self.actors[0].check_physics()
+            self.actors[0].check_physics(started)
         except FloatingPointError:
             for actor in self.actors[1:]:
                 actor.cut_torque()

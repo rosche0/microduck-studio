@@ -192,9 +192,11 @@ class LifePanel(QWidget):
             self.focus.setCurrentIndex(max(0, self.focus.findData(selection)))
         self.people.clear()
         for duck in life.ducks:
-            self.people.addItem(f"{duck_name(duck.number)} · {duck.character.value}")
+            self.people.addItem(f"{duck_name(duck.number)} · {duck.character.value}\n{duck.action.value}")
             self.people.item(duck.number).setForeground(QColor(duck_color(duck.number)))
-        self.people.setFixedHeight(max(64, min(145, 8 + len(life.ducks) * 36)))
+        visible_rows = min(3, self.people.count())
+        rows_height = sum(self.people.sizeHintForRow(i) + 2 * self.people.spacing() for i in range(visible_rows))
+        self.people.setFixedHeight(max(64, rows_height + 2 * self.people.frameWidth() + 4))
         self.editor.update_items(life.world.props)
         self.message.hide()
         self.start(running=not self.editing)

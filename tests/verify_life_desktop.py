@@ -23,9 +23,12 @@ def visual(studio: Studio, out: Path) -> dict:
     view = studio.life_panel
     assert studio.page == "Vita" and view.running and len(view.life.ducks) == 3
     assert all(character.value in view.people.item(i).text() for i, character in enumerate(Character))
+    QApplication.processEvents()
+    assert view.people.viewport().rect().contains(view.people.visualItemRect(view.people.item(2)))
     assert studio.twin.tick_count == 0
     assert view.life.world.data.time == 0
-    view.advance(view.last + .08)
+    for _ in range(3):
+        view.advance(view.last + .04)
     assert view.life.world.actors[0].tick_count >= 3
     view.play.click()
     paused = view.life.world.data.time

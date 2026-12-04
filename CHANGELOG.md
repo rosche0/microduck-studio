@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.1
+
+- L’elenco di Vita mostra per intero i tre caratteri iniziali anche con il ridimensionamento del testo impostato in Windows.
+
 ## 0.12.0
 
 - In **Vita** partono un paperotto curioso, uno giocherellone e uno timido. Il carattere influisce su distanza, risposta, esplorazione e disponibilità al gioco.

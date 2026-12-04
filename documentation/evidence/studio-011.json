@@ -1,0 +1,749 @@
+{
+  "date": "2026-12-04",
+  "version": "0.11.0",
+  "runtime_revision": "7e4e80e599ffdc6389dc08d6e77185e6ab0e45d1",
+  "windows_preview": {
+    "page": "Vita",
+    "ducks": 2,
+    "time_s": 3.6799999999999438,
+    "training_idle_in_preview": true,
+    "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+    "profile_isolated": true,
+    "revision": "7e4e80e599ffdc6389dc08d6e77185e6ab0e45d1",
+    "gpu_preference": "high performance for the preview executables"
+  },
+  "clean_checkout": {
+    "gaze": {
+      "horizontal_yaw_range_deg": 55.49900168480524,
+      "vertical_pitch_range_deg": 29.327690356526645,
+      "return_to_neutral_error_deg": 3.1156523576613084,
+      "guard_camera_drag": true,
+      "guard_trial": true,
+      "renderer": "Intel(R) UHD Graphics"
+    },
+    "life_desktop": {
+      "count_choices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "starts_without_command": true,
+      "pause_checked": true,
+      "focus_checked": true,
+      "scene_reset_checked": true,
+      "solo_cursor_checked": true,
+      "first_visible_reply_s": 3.62,
+      "compact_px": [
+        1010,
+        670
+      ],
+      "renderer": "Intel(R) UHD Graphics",
+      "test_wall_s": 11.009024699999827
+    },
+    "route_desktop": {
+      "props_loaded": 3,
+      "layout_preserved": true,
+      "ball_push_m": 0.01685222219892878,
+      "ball_contact_n": 0.3879604808876065,
+      "paperotti": 12,
+      "actuators": 180,
+      "count_change_wall_s": 101.8521309000007,
+      "crowd_measured_sim_s": 1.49999999999999,
+      "crowd_measured_wall_s": 0.9049807000001238,
+      "renderer": "Intel(R) UHD Graphics",
+      "terrain_trials": {
+        "Rampa": {
+          "exit_x_m": 0.7802570700959642,
+          "peak_trunk_m": 0.1402829210977851,
+          "contact_n": 0.5848892267212686,
+          "elapsed_sim_s": 7.15999999999987
+        },
+        "Soglia": {
+          "exit_x_m": 0.6103180968853686,
+          "peak_trunk_m": 0.14149392328948188,
+          "contact_n": 3.680803356945635,
+          "elapsed_sim_s": 7.719999999999858
+        },
+        "Ostacolo": {
+          "lateral_detour_m": 0.18888110928882376,
+          "block_contact_peak_n": 7.166485505856994,
+          "ball_displaced_m": 0.01865999937680019,
+          "elapsed_sim_s": 11.880000000000457
+        }
+      }
+    }
+  },
+  "crowd_32": {
+    "revision": "d5f82f0dd4435309350124fc159ec087e3f50d91",
+    "check": {
+      "props_loaded": 3,
+      "layout_preserved": true,
+      "ball_push_m": 0.01685222219892878,
+      "ball_contact_n": 0.3879604808876065,
+      "paperotti": 32,
+      "actuators": 480,
+      "count_change_wall_s": 130.44281880000017,
+      "crowd_measured_sim_s": 1.49999999999999,
+      "crowd_measured_wall_s": 2.678095000000212,
+      "renderer": "Intel(R) UHD Graphics",
+      "terrain_trials": {
+        "Rampa": {
+          "exit_x_m": 0.7802570700959642,
+          "peak_trunk_m": 0.1402829210977851,
+          "contact_n": 0.5848892267212686,
+          "elapsed_sim_s": 7.15999999999987
+        },
+        "Soglia": {
+          "exit_x_m": 0.6103180968853686,
+          "peak_trunk_m": 0.14149392328948188,
+          "contact_n": 3.680803356945635,
+          "elapsed_sim_s": 7.719999999999858
+        },
+        "Ostacolo": {
+          "lateral_detour_m": 0.18888110928882376,
+          "block_contact_peak_n": 7.166485505856994,
+          "ball_displaced_m": 0.01865999937680019,
+          "elapsed_sim_s": 11.880000000000457
+        }
+      }
+    }
+  },
+  "crowd_64_before_adaptive_rendering": {
+    "revision": "d5f82f0dd4435309350124fc159ec087e3f50d91",
+    "scene_ready_wall_s": 86.0837203000001,
+    "simulated_time_at_timeout_s": 1.5199999999999896,
+    "timeout_since_window_start_s": 245,
+    "renderer": "Intel(R) UHD Graphics"
+  },
+  "prior_clean_regression": {
+    "revision": "101a755a98c8a7b5019b24afea5fe181653fc0b4",
+    "successful_checks": [
+      "models.sources",
+      "pytest",
+      "mechanical.verify_home",
+      "simulation.verify",
+      "simulation.robustness",
+      "training.compare_official",
+      "simulation.verify_gait",
+      "simulation.verify_maneuvers",
+      "simulation.verify_pick",
+      "simulation.verify_lift",
+      "simulation.verify_push",
+      "simulation.verify_getup",
+      "simulation.verify_course",
+      "ai.verify_assistant",
+      "tests.verify_desktop",
+      "tests.verify_product",
+      "tests.verify_course_desktop",
+      "tests.verify_lift_desktop",
+      "tests.verify_assistant_desktop",
+      "tests.verify_emotions_desktop",
+      "tests.verify_mouse_play",
+      "tests.verify_terrain_desktop",
+      "tests.verify_gaze_desktop",
+      "tests.verify_life",
+      "tests.verify_life_desktop",
+      "tests.verify_route_desktop",
+      "tests.verify_project_desktop",
+      "tests.verify_drive_desktop"
+    ],
+    "life_physics": {
+      "autonomous_trials": {
+        "1": [
+          {
+            "seed": 0,
+            "simulated_s": 14,
+            "distance_m": [
+              1.278830639624107
+            ],
+            "min_upright": [
+              0.9965710895978513
+            ],
+            "head_yaw_ranges_deg": [
+              60.43781983922493
+            ],
+            "greetings": 0,
+            "replies": 0,
+            "first_reply_s": null,
+            "reply_delay_s": [],
+            "states": [
+              [
+                "Esplora",
+                "Si riposa"
+              ]
+            ],
+            "step_p95_ms": 2.9960500002744084,
+            "wall_s": 1.1361438000003545
+          },
+          {
+            "seed": 7,
+            "simulated_s": 14,
+            "distance_m": [
+              1.3796895580686772
+            ],
+            "min_upright": [
+              0.997744215303616
+            ],
+            "head_yaw_ranges_deg": [
+              64.86657994351825
+            ],
+            "greetings": 0,
+            "replies": 0,
+            "first_reply_s": null,
+            "reply_delay_s": [],
+            "states": [
+              [
+                "Esplora",
+                "Si riposa"
+              ]
+            ],
+            "step_p95_ms": 2.584169999818186,
+            "wall_s": 1.075673899999856
+          }
+        ],
+        "2": [
+          {
+            "seed": 0,
+            "simulated_s": 14,
+            "distance_m": [
+              0.8306685834587544,
+              0.9353246907834573
+            ],
+            "min_upright": [
+              0.9966752245752081,
+              0.9968684928699736
+            ],
+            "head_yaw_ranges_deg": [
+              65.69488117415976,
+              44.94739062959782
+            ],
+            "greetings": 2,
+            "replies": 2,
+            "first_reply_s": 3.64,
+            "reply_delay_s": [
+              0.22,
+              0.22
+            ],
+            "states": [
+              [
+                "Esplora",
+                "Fa spazio",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Fa spazio",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ]
+            ],
+            "step_p95_ms": 7.2813999998743375,
+            "wall_s": 2.4288682999995217
+          },
+          {
+            "seed": 7,
+            "simulated_s": 14,
+            "distance_m": [
+              0.8749168517352803,
+              1.014241325339558
+            ],
+            "min_upright": [
+              0.9957896227862448,
+              0.9971362126933574
+            ],
+            "head_yaw_ranges_deg": [
+              59.84157938232128,
+              68.64945815128199
+            ],
+            "greetings": 2,
+            "replies": 2,
+            "first_reply_s": 3.44,
+            "reply_delay_s": [
+              0.22,
+              0.22
+            ],
+            "states": [
+              [
+                "Esplora",
+                "Fa spazio",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Fa spazio",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ]
+            ],
+            "step_p95_ms": 3.6299899998539327,
+            "wall_s": 1.7495312999999442
+          },
+          {
+            "seed": 42,
+            "simulated_s": 14,
+            "distance_m": [
+              0.933793429577554,
+              1.125089262472942
+            ],
+            "min_upright": [
+              0.9948938832671613,
+              0.9971837798116355
+            ],
+            "head_yaw_ranges_deg": [
+              55.33191950823439,
+              56.50553618572935
+            ],
+            "greetings": 1,
+            "replies": 1,
+            "first_reply_s": 3.7,
+            "reply_delay_s": [
+              0.22
+            ],
+            "states": [
+              [
+                "Esplora",
+                "Fa spazio",
+                "Osserva",
+                "Risponde",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Fa spazio",
+                "Osserva",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ]
+            ],
+            "step_p95_ms": 3.3293550002781553,
+            "wall_s": 1.6601706000001286
+          }
+        ],
+        "3": [
+          {
+            "seed": 0,
+            "simulated_s": 14,
+            "distance_m": [
+              0.5369307388463995,
+              0.424879279253318,
+              0.6122491388959017
+            ],
+            "min_upright": [
+              0.99759215818502,
+              0.9959481918083626,
+              0.996874773074244
+            ],
+            "head_yaw_ranges_deg": [
+              50.77706862605573,
+              55.77599689153067,
+              51.19026137541184
+            ],
+            "greetings": 6,
+            "replies": 6,
+            "first_reply_s": 3.68,
+            "reply_delay_s": [
+              0.22,
+              0.22,
+              0.22,
+              0.44,
+              0.44,
+              0.46
+            ],
+            "states": [
+              [
+                "Esplora",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Fa spazio",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Fa spazio",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ]
+            ],
+            "step_p95_ms": 10.677155000303156,
+            "wall_s": 3.3791453000003457
+          }
+        ],
+        "4": [
+          {
+            "seed": 0,
+            "simulated_s": 14,
+            "distance_m": [
+              0.5252441907892084,
+              0.5598639750741028,
+              0.6098905887581708,
+              0.5886443177637781
+            ],
+            "min_upright": [
+              0.9968032352163612,
+              0.99648122664702,
+              0.9965079267381534,
+              0.9964651846897874
+            ],
+            "head_yaw_ranges_deg": [
+              48.661540479417816,
+              51.27503817635401,
+              60.9043915191041,
+              41.21423074757616
+            ],
+            "greetings": 8,
+            "replies": 7,
+            "first_reply_s": 3.62,
+            "reply_delay_s": [
+              0.22,
+              0.22,
+              0.22,
+              0.22,
+              0.44,
+              0.22,
+              0.22
+            ],
+            "states": [
+              [
+                "Esplora",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ]
+            ],
+            "step_p95_ms": 6.979995000028791,
+            "wall_s": 3.2024476999995386
+          },
+          {
+            "seed": 7,
+            "simulated_s": 14,
+            "distance_m": [
+              0.7314043559371562,
+              0.6184153378567301,
+              0.5414758291951618,
+              0.7438592038279479
+            ],
+            "min_upright": [
+              0.9967221490110937,
+              0.9960980661454992,
+              0.9958617291684927,
+              0.9963629857317757
+            ],
+            "head_yaw_ranges_deg": [
+              49.13404857347849,
+              52.688255411089585,
+              47.28483647291699,
+              52.42945647720975
+            ],
+            "greetings": 7,
+            "replies": 7,
+            "first_reply_s": 3.42,
+            "reply_delay_s": [
+              0.22,
+              0.44,
+              0.44,
+              0.46,
+              0.44,
+              0.22,
+              0.22
+            ],
+            "states": [
+              [
+                "Esplora",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ]
+            ],
+            "step_p95_ms": 6.847330000027794,
+            "wall_s": 3.3565269000000626
+          },
+          {
+            "seed": 42,
+            "simulated_s": 14,
+            "distance_m": [
+              0.6892453982912281,
+              0.6518301124510039,
+              0.6140865922698341,
+              0.44649059128898
+            ],
+            "min_upright": [
+              0.9967918646947055,
+              0.9967553616756353,
+              0.9958686886003667,
+              0.9966471558909973
+            ],
+            "head_yaw_ranges_deg": [
+              55.51383052385242,
+              57.027400376021006,
+              41.654613363362316,
+              42.54124282280083
+            ],
+            "greetings": 5,
+            "replies": 4,
+            "first_reply_s": 3.54,
+            "reply_delay_s": [
+              0.22,
+              0.44,
+              0.44,
+              0.44
+            ],
+            "states": [
+              [
+                "Esplora",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Osserva",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ],
+              [
+                "Esplora",
+                "Osserva",
+                "Risponde",
+                "Saluta",
+                "Si avvicina",
+                "Si riposa"
+              ]
+            ],
+            "step_p95_ms": 11.4810600004148,
+            "wall_s": 4.0053389000004245
+          }
+        ]
+      },
+      "signal_control": {
+        "greeted": true,
+        "replies_without_signal": 0
+      },
+      "collision_control": {
+        "peak_contact_n": 2.2140809620648785,
+        "steps_with_contact": 28
+      }
+    }
+  },
+  "remaining_clean_checks": {
+    "revision": "2f9dd2988db7f3f281bf4e725803e0a1d8ae0eb5",
+    "studio_controls": {
+      "navigation_clicks": 19,
+      "simulation": {
+        "scenes": [
+          "piano",
+          "appartamento",
+          "palla",
+          "roller",
+          "contatti",
+          "becco",
+          "percorso",
+          "sollevamento",
+          "terreno"
+        ],
+        "tof_zones": 64,
+        "csv_rows": 1
+      },
+      "assistant": {
+        "audio_dialog": true,
+        "camera_button": true,
+        "cats": 2,
+        "face_saved_and_cleared": true
+      },
+      "opened_targets": [
+        "bom-reference.csv",
+        "www.generationrobots.com",
+        "elec_RPI_Robot_HAT",
+        "collaudo.md",
+        "firmware",
+        "README.md",
+        "profilo-regressioni"
+      ]
+    },
+    "studio_workspace": {
+      "sections": [
+        "Panoramica",
+        "Gemello digitale",
+        "Controllo",
+        "Ambiente",
+        "Meccanica",
+        "Sensori",
+        "Telemetria",
+        "Assistente",
+        "Addestramento",
+        "Elettronica",
+        "Diagnostica",
+        "Produzione",
+        "Componenti",
+        "Runtime",
+        "Risultati",
+        "Guida",
+        "Statistiche",
+        "Vita"
+      ],
+      "filtered_XL330_rows": 1,
+      "environment": {
+        "voltage": 6.7,
+        "delay_ticks": 2,
+        "sole_friction_before": 1.0,
+        "sole_friction_after": 0.8
+      },
+      "diagnostics": "completed"
+    },
+    "sim_audio": {
+      "event": "carezza",
+      "cue": "Felicità",
+      "frames": 116254,
+      "device": "Speaker (2- Realtek(R) Audio)",
+      "baseline_peak": 2.3283064365386963e-10,
+      "endpoint_peak_during_playback": 0.38037109375,
+      "endpoint_muted": false,
+      "endpoint_volume": 1.0,
+      "mute_button_verified": true
+    },
+    "bill_of_materials_generated": true
+  },
+  "windows_preview_intel": {
+    "page": "Vita",
+    "ducks": 2,
+    "time_s": 3.6999999999999433,
+    "training_idle_in_preview": true,
+    "renderer": "Intel(R) UHD Graphics",
+    "profile_isolated": true,
+    "revision": "7e4e80e599ffdc6389dc08d6e77185e6ab0e45d1"
+  },
+  "crowd_64_intel": {
+    "revision": "7e4e80e599ffdc6389dc08d6e77185e6ab0e45d1",
+    "paperotti": 64,
+    "actuators": 960,
+    "course_objects": 3,
+    "assembly_wall_s": 87.74519359999977,
+    "ready_wall_s": 90.0638272999995,
+    "ui_tick_max_wall_s": 3.0150892999999996,
+    "renderer": "Intel(R) UHD Graphics",
+    "first_1_5s_wall": 12.204502200000206,
+    "first_1_5s_sim": 1.5199999999999896,
+    "paperotti_in_view": 64,
+    "paperotti_moved_over_2_cm": 61,
+    "sim_time_s": 4.519999999999926,
+    "wall_after_ready_s": 39.22489290000067,
+    "greetings": 36,
+    "replies": 30,
+    "first_reply_sim_s": 2.96
+  },
+  "crowd_64_rtx": {
+    "revision": "7e4e80e599ffdc6389dc08d6e77185e6ab0e45d1",
+    "paperotti": 64,
+    "actuators": 960,
+    "course_objects": 3,
+    "assembly_wall_s": 79.88068930000009,
+    "ready_wall_s": 80.1370445,
+    "ui_tick_max_wall_s": 1.8324804999999742,
+    "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+    "first_1_5s_wall": 7.4590886000000864,
+    "first_1_5s_sim": 1.5199999999999896,
+    "frames": 225,
+    "measured_frames_per_s": 9.911962084921187,
+    "render_median_s": 0.017381399999976566,
+    "render_p95_s": 0.018147799999906056,
+    "paperotti_in_view": 64,
+    "paperotti_moved_over_2_cm": 61,
+    "sim_time_s": 4.519999999999926,
+    "wall_after_ready_s": 22.699844700000085,
+    "greetings": 36,
+    "replies": 30,
+    "first_reply_sim_s": 2.96
+  }
+}

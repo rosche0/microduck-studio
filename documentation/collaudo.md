@@ -4,6 +4,29 @@ Prove del 1 dicembre 2026 su HP Victus, Intel Core i5-12450H, 32 GB RAM e NVIDIA
 
 Questo collaudo documenta la posa e i comandi del riferimento Alpha. Le misure di HOME e marcia dello Studio v0.1.2 sono in [Verifica della HOME e della marcia](correzioni-home-marcia.md).
 
+## Vita, suoni e percorsi · Studio 0.11.0
+
+Il collaudo del 4 dicembre 2026 usa checkout puliti e un’anteprima Windows con profilo dedicato. L’anteprima si avvia in Vita con due paperotti. Ogni paperotto usa il modello articolato con 15 attuatori e il controller Pollen, con moto e contatti nel mondo MuJoCo condiviso.
+
+| Prova | Misura |
+|---|---|
+| Testa guidata dal puntatore | Escursione di 55,50° in imbardata e 29,33° in inclinazione. Errore di 3,12° dopo il ritorno verso il centro |
+| Comportamento autonomo | Nove prove con gruppi da uno a quattro. Prima risposta visibile a 3,62 s simulati nella prova a quattro. Zero risposte quando il segnale tra paperotti viene escluso. Picco di contatto tra due paperotti di 2,21 N |
+| Uscita audio Windows | 116.254 campioni del verso della carezza. Picco normalizzato di 0,380 sull’uscita Realtek. Anche il pulsante Suoni è stato esercitato |
+| Palla nell’editor | Spostamento di 16,85 mm rilevato dopo il contatto da 0,388 N |
+| Rampa e soglia | Attraversamenti in 7,16 s e 7,72 s simulati. Picchi di altezza del tronco di 140,28 mm e 141,49 mm |
+| Ostacolo | Deviazione laterale di 188,88 mm prima di raggiungere e spostare la palla oltre l’ostacolo |
+| Scena con 32 paperotti | 480 attuatori e percorso con tre oggetti conservato durante il cambio di quantità. Controllate anche l’inquadratura di gruppo e la selezione del 32º paperotto |
+| Scena con 64 paperotti su RTX 4050 | 960 attuatori e 64 paperotti visibili nell’inquadratura. In 4,52 s simulati sono stati registrati 36 saluti e 30 risposte. 61 paperotti si sono spostati di oltre 2 cm |
+
+Il selettore accetta un numero digitato. La memoria e il tempo di calcolo determinano la capacità pratica. La vista delle scene affollate usa le mesh originali, con meno effetti grafici e intervalli di ridisegno che lasciano tempo ai passi di fisica. Nella prima prova su Intel UHD con 64 paperotti, il tempo simulato era di 1,52 s al limite di circa 245 s dall’avvio della finestra, preparazione compresa. Con la regolazione adattiva su Intel, la scena è pronta in 90,06 s e avanza di 1,52 s nei successivi 12,20 s. Per 4,52 s simulati sono serviti 39,22 s reali dopo la preparazione.
+
+L’anteprima consegnata è associata alla GPU ad alte prestazioni nelle impostazioni Windows per l’app. Al successivo avvio il renderer ha riportato NVIDIA GeForce RTX 4050 Laptop GPU. [Assegnazione della GPU per applicazione in Windows](https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/3D%20Settings/Setting_the_Preferred_Graphics_Processor.htm)
+
+Sulla RTX la stessa scena con 64 paperotti e tre oggetti è pronta in 80,14 s. I primi 1,52 s simulati richiedono 7,46 s reali e i 4,52 s complessivi ne richiedono 22,70 dopo la preparazione. La vista produce 225 fotogrammi, pari a 9,91 fotogrammi/s, con 17,38 ms di tempo di rendering mediano per fotogramma. In questa prova la simulazione avanza a circa un quinto del tempo reale.
+
+Le prime 28 procedure di regressione sono passate dalla revisione `101a755`. La prova dei dialoghi aveva trovato file di un collaudo precedente. È stata ripetuta con un profilo di verifica vuoto dalla revisione `2f9dd29`, da cui sono passati anche il controllo delle 18 sezioni, l’esecuzione della distinta e la misura audio. La revisione finale è stata ricollaudata per sguardo, autonomia, quantità, editor e avvio. [Dati e revisioni delle prove](evidence/studio-011.json)
+
 ## Gioco, terreno, statistiche e guida · Studio 0.9.0
 
 Il pacchetto aggiornato da 0.8.0 è stato aperto dal menu Start sul profilo abituale. I 18 file del profilo presenti prima dell’aggiornamento hanno mantenuto lo stesso SHA-256. Alla riapertura di verifica sono stati confrontati tutti i 21 file a quel punto presenti. In lettura sono stati aperti i registri JSON, due modelli ONNX esportati e il database SQLite. Il collaudo di interfaccia usa un profilo isolato.

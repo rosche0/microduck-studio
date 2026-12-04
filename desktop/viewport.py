@@ -43,6 +43,7 @@ class Viewport(QWidget):
         self.renderer: mj.Renderer | None = None
         self.buffer_width, self.buffer_height = width, height
         self.camera = mj.MjvCamera()
+        self.zoom_limit = 7.
         self.options = mj.MjvOption()
         self.options.geomgroup[3] = 0  # Collision hulls, not the visual meshes.
         self.follow = True
@@ -351,5 +352,6 @@ class Viewport(QWidget):
             self.camera.elevation = np.clip(self.camera.elevation + delta.y() * 0.5, -85, 85)
 
     def wheelEvent(self, event) -> None:
-        self.camera.distance = float(np.clip(self.camera.distance * (0.999 ** event.angleDelta().y()), 0.17, 7.0))
+        self.camera.distance = float(np.clip(self.camera.distance * (0.999 ** event.angleDelta().y()),
+                                             .17, self.zoom_limit))
         event.accept()

@@ -20,7 +20,8 @@ from tests.verify_mouse_play import await_condition
 
 def pixel(view, position) -> QPointF:
     camera = view.renderer.scene.camera[0]
-    displacement = np.r_[position, 0.] - camera.pos
+    world = np.r_[position, 0.] if len(position) == 2 else np.asarray(position)
+    displacement = world - camera.pos
     depth = camera.forward @ displacement
     right = np.cross(camera.forward, camera.up)
     half_height = (camera.frustum_top - camera.frustum_bottom) / 2
@@ -96,6 +97,7 @@ def verify(studio: Studio, out: Path) -> dict:
     panel.refresh_status()
     view.render(panel.life.world.data)
     QTest.qWait(50)
+    assert all(view.picture_rect().contains(pixel(view, actor.eye_position())) for actor in panel.life.world.actors)
     assert studio.grab().save(str(out / "trentadue-paperotti.png"))
     panel.focus.setCurrentIndex(panel.focus.findData(31))
     assert panel.viewport.follow and panel.life.world.trunk == panel.life.world.actors[31].trunk

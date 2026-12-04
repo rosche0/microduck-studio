@@ -5,7 +5,7 @@ from secrets import randbelow
 from time import perf_counter
 
 import numpy as np
-from PySide6.QtCore import QSignalBlocker, Signal, Slot
+from PySide6.QtCore import QSignalBlocker, Qt, Signal, Slot
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QListWidget, QPushButton, QSpinBox, QVBoxLayout, QWidget
 
@@ -52,7 +52,7 @@ class LifePanel(QWidget):
         self.focus = QComboBox()
         self.focus.setAccessibleName("Paperotto inquadrato")
         self.focus.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-        self.focus.setMinimumContentsLength(9)
+        self.focus.setMinimumContentsLength(13)
         self.focus.currentIndexChanged.connect(self.center)
         controls.addWidget(self.focus)
         self.cursor = QPushButton("Segui cursore")
@@ -102,8 +102,8 @@ class LifePanel(QWidget):
         self.actor_card, actors_layout = card("Nella scena")
         self.people = QListWidget()
         self.people.setAccessibleName("Stato dei paperotti")
-        self.people.setMinimumHeight(58)
-        self.people.setMaximumHeight(150)
+        self.people.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.people.setTextElideMode(Qt.TextElideMode.ElideRight)
         actors_layout.addWidget(self.people)
         sidebar.addWidget(self.actor_card)
 
@@ -188,6 +188,7 @@ class LifePanel(QWidget):
         for duck in life.ducks:
             self.people.addItem(duck_name(duck.number))
             self.people.item(duck.number).setForeground(QColor(duck_color(duck.number)))
+        self.people.setFixedHeight(max(52, min(150, 8 + len(life.ducks) * 23)))
         self.editor.update_items(life.world.props)
         self.message.hide()
         self.start(running=not self.editing)
@@ -223,6 +224,8 @@ class LifePanel(QWidget):
             self.change_count()
             return
         self.running = not self.running
+        if not self.running:
+            self.audio.stop()
         if not self.running:
             self.audio.stop()
         self.last = perf_counter()
@@ -262,8 +265,13 @@ class LifePanel(QWidget):
         self.viewport.follow = single
         camera = self.viewport.camera
         camera.lookat[:] = (0, 0, .13)
-        camera.azimuth, camera.elevation = (139, -23) if single else (135, -40)
-        camera.distance = .65 if single else max(1.64, float(np.max(self.life.world.bounds)) * 1.77)
+        large = count > 8
+        camera.azimuth, camera.elevation = (139, -23) if single else (135, -52 if large else -40)
+        bounds = self.life.world.bounds
+        extent = float(np.linalg.norm(bounds)) * 1.96 if large else float(np.max(bounds)) * 1.77
+        overview = max(1.64, extent)
+        camera.distance = .65 if single else overview
+        self.viewport.zoom_limit = max(7., overview * 2)
         self.refresh_tracking()
         self.present(perf_counter(), force=True)
 

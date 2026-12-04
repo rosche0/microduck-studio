@@ -25,6 +25,7 @@ from desktop.pages import References, Sensors, Training
 from desktop.project import Project
 from desktop.project_stats import collect
 from desktop.results import Results
+from desktop.sim_audio import REACTION_SOUND, SimulationAudio
 from desktop.viewport import Viewport
 from desktop.widgets import Plot, button, card, decimal, label
 from desktop.workspace import Diagnostics, Electronics, Environment, Manufacturing, Overview, PartsPanel, RuntimePanel
@@ -113,6 +114,8 @@ class Studio(QMainWindow):
         self.last = perf_counter()
         self.motion_trial: PushTrial | GetUpTrial | CourseTrial | LiftTrial | None = None
         self.gaze = Gaze()
+        self.sim_audio = SimulationAudio()
+        self.audio_reaction = None
         self.viewport = Viewport()
         self.viewport.setMinimumHeight(205)
         self.setCentralWidget(self.layout_shell())
@@ -224,7 +227,7 @@ class Studio(QMainWindow):
         self.stack.addWidget(self.guide)
         self.project = Project(self.project_snapshot)
         self.stack.addWidget(self.project)
-        self.life_panel = LifePanel(self.reference_bank)
+        self.life_panel = LifePanel(self.reference_bank, self.sim_audio)
         self.stack.addWidget(self.life_panel)
         return shell
 
@@ -279,6 +282,8 @@ class Studio(QMainWindow):
         self.gaze_button.setToolTip("Muovi il cursore dentro la vista. Il paperotto lo segue con la testa.")
         self.gaze_button.toggled.connect(self.toggle_cursor_gaze)
         pointer.addWidget(self.gaze_button)
+        self.sim_audio_button = self.sim_audio.button()
+        pointer.addWidget(self.sim_audio_button)
         self.viewport_hint = label("", "muted")
         self.viewport_hint.setWordWrap(True)
         pointer.addWidget(self.viewport_hint, 1)
@@ -476,6 +481,8 @@ class Studio(QMainWindow):
             self.navigate(page)
 
     def navigate(self, page: str) -> None:
+        if self.page != page:
+            self.sim_audio.stop()
         if page not in {"Gemello digitale", "Controllo"}:
             self.drive.release()
         self.page = page
@@ -627,6 +634,7 @@ class Studio(QMainWindow):
         self.twin.reset()
         self.emotions.reset()
         self.gaze.clear()
+        self.audio_reaction = None
         self.accumulated = 0.0
         self.last = perf_counter()
         self.zero_inputs()
@@ -1035,6 +1043,12 @@ class Studio(QMainWindow):
             self.assist_drive.tick()
             self.emotions.step(protected, gaze=self.cursor_gaze())
         self.emotions.observe(protected)
+        reaction = self.emotions.reactions
+        signature = reaction.emotion, reaction.reason
+        if signature != self.audio_reaction:
+            self.audio_reaction = signature
+            if self.page in {"Gemello digitale", "Controllo"}:
+                self.sim_audio.offer(REACTION_SOUND.get(reaction.emotion))
         self.capture_state()
 
     def capture_state(self) -> None:
@@ -1220,7 +1234,8 @@ class Studio(QMainWindow):
         self.stop_recording()
         self.sensors.detach()
         self.training.live_view.viewport.close_renderer()
-        self.life_panel.viewport.close_renderer()
+        self.life_panel.close_resources()
+        self.sim_audio.close()
         self.viewport.close_renderer()
         super().closeEvent(event)
 

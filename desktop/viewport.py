@@ -60,7 +60,8 @@ class Viewport(QWidget):
         model.vis.global_.offwidth = self.buffer_width
         model.vis.global_.offheight = self.buffer_height
         model.vis.quality.offsamples = 4
-        self.renderer = mj.Renderer(model, height=self.buffer_height, width=self.buffer_width)
+        self.renderer = mj.Renderer(model, height=self.buffer_height, width=self.buffer_width,
+                                    max_geom=max(10000, model.ngeom + 128))
         name = glGetString(GL_RENDERER)
         self.renderer_name = name.decode() if name else "Renderer OpenGL sconosciuto"
         print(f"Renderer Studio: {self.renderer_name}")
@@ -236,26 +237,42 @@ class Viewport(QWidget):
     def target_under_cursor(self, eye: np.ndarray, forward: np.ndarray) -> np.ndarray | None:
         if self.pointer is None or self.previous is not None or self.play_drag is not None:
             return None
+        ray = self.screen_ray(self.pointer)
+        if ray is None:
+            return None
+        position, direction = ray
+        view_forward = self.renderer.scene.camera[0].forward
+        depth = max(.08, np.dot(eye - position, view_forward))
+        screen_point = position + direction * depth
+        return screen_point + .24 * forward
+
+    def screen_ray(self, point: QPointF) -> tuple[np.ndarray, np.ndarray] | None:
         if self.renderer is None or self.rendered_data is None or self.image.isNull():
             return None
         bounds = self.picture_rect()
-        if not bounds.contains(self.pointer):
+        if not bounds.contains(point):
             return None
         camera = self.renderer.scene.camera[0]
         position = np.asarray(camera.pos, dtype=float)
         view_forward = np.asarray(camera.forward, dtype=float)
         up = np.asarray(camera.up, dtype=float)
         right = np.cross(view_forward, up)
-        x = 2 * (self.pointer.x() - bounds.left()) / bounds.width() - 1
-        y = 1 - 2 * (self.pointer.y() - bounds.top()) / bounds.height()
+        x = 2 * (point.x() - bounds.left()) / bounds.width() - 1
+        y = 1 - 2 * (point.y() - bounds.top()) / bounds.height()
         height = camera.frustum_top - camera.frustum_bottom
         frustum_x = camera.frustum_center + x * height * self.buffer_width / (2 * self.buffer_height)
         frustum_y = (camera.frustum_top + camera.frustum_bottom + y * height) / 2
-        # Anchor the projection at eye depth so the on-screen head is the neutral point.
-        depth = max(.08, np.dot(eye - position, view_forward))
         ray = view_forward * camera.frustum_near + frustum_x * right + frustum_y * up
-        screen_point = position + ray * depth / camera.frustum_near
-        return screen_point + .24 * forward
+        return position, ray / camera.frustum_near
+
+    def floor_point(self, point: QPointF) -> np.ndarray | None:
+        ray = self.screen_ray(point)
+        if ray is None:
+            return None
+        origin, direction = ray
+        if direction[2] >= -.0001 or origin[2] <= 0:
+            return None
+        return (origin - origin[2] / direction[2] * direction)[:2]
 
     def cancel_pointer(self) -> None:
         self.previous = None

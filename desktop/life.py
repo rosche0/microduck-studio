@@ -1,17 +1,23 @@
 """Vita is a separate Simula view over the shared autonomous world."""
 
+from concurrent.futures import Future, ThreadPoolExecutor
 from secrets import randbelow
 from time import perf_counter
 
-from PySide6.QtCore import QSignalBlocker
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
+import numpy as np
+from PySide6.QtCore import QSignalBlocker, Signal, Slot
+from PySide6.QtGui import QColor
+from PySide6.QtWidgets import QComboBox, QHBoxLayout, QListWidget, QPushButton, QSpinBox, QVBoxLayout, QWidget
 
-from desktop.viewport import Viewport
+from ai.sounds import Cue
+from desktop.route_editor import LifeViewport, RouteEditor
+from desktop.sim_audio import SimulationAudio
 from desktop.widgets import button, card, label
-from simulation.duck_world import NAMES, SHELL_COLORS
+from simulation.duck_world import compatible_size, duck_color, duck_name
 from simulation.expressions import Emotion
 from simulation.life import Action, Life
 from simulation.policies import CONTROL_HZ, PolicyBank
+from simulation.route import Kind, Prop
 
 
 STEP = 1 / CONTROL_HZ
@@ -19,13 +25,21 @@ VIEW_INTERVAL = 1 / 30
 
 
 class LifePanel(QWidget):
-    def __init__(self, bank: PolicyBank) -> None:
+    assembled = Signal(object)
+
+    def __init__(self, bank: PolicyBank, audio: SimulationAudio) -> None:
         super().__init__()
         self.bank = bank
+        self.audio = audio
         self.life: Life | None = None
         self.running = False
+        self.editing = False
+        self.resume_after_edit = False
         self.last = perf_counter()
         self.accumulated = self.last_frame = self.last_status = 0.
+        self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="microduck-scena")
+        self.pending: Future | None = None
+        self.assembled.connect(self.accept_world)
         root = QHBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(13)
@@ -37,17 +51,20 @@ class LifePanel(QWidget):
         controls.addWidget(label("Inquadra", "muted"))
         self.focus = QComboBox()
         self.focus.setAccessibleName("Paperotto inquadrato")
+        self.focus.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.focus.setMinimumContentsLength(9)
         self.focus.currentIndexChanged.connect(self.center)
         controls.addWidget(self.focus)
         self.cursor = QPushButton("Segui cursore")
         self.cursor.setCheckable(True)
         self.cursor.toggled.connect(self.refresh_tracking)
         controls.addWidget(self.cursor)
+        controls.addWidget(audio.button())
         stage_layout.addLayout(controls)
-        self.viewport = Viewport(width=900, height=600)
+        self.viewport = LifeViewport()
         self.viewport.setMinimumHeight(205)
         stage_layout.addWidget(self.viewport, 1)
-        self.message = label("", "error")
+        self.message = label("", "metric")
         self.message.setWordWrap(True)
         self.message.hide()
         stage_layout.addWidget(self.message)
@@ -60,13 +77,15 @@ class LifePanel(QWidget):
         controls, controls_layout = card("")
         row = QHBoxLayout()
         row.addWidget(label("Paperotti", "section"), 1)
-        self.count = QComboBox()
+        self.count = QSpinBox()
         self.count.setAccessibleName("Numero di paperotti")
-        for count in range(1, len(NAMES) + 1):
-            self.count.addItem(str(count), count)
-        self.count.setCurrentIndex(1)
-        self.count.currentIndexChanged.connect(self.change_count)
+        self.count.setRange(1, 2147483647)
+        self.count.setValue(2)
+        self.count.setMinimumWidth(75)
+        self.count.setKeyboardTracking(False)
         row.addWidget(self.count)
+        self.apply_count = button("Applica", self.change_count)
+        row.addWidget(self.apply_count)
         controls_layout.addLayout(row)
         actions = QHBoxLayout()
         self.play = button("Avvia", self.toggle, primary=True)
@@ -74,32 +93,35 @@ class LifePanel(QWidget):
         self.new_scene = button("Nuova scena", self.restart)
         actions.addWidget(self.new_scene)
         controls_layout.addLayout(actions)
+        self.edit = QPushButton("Modifica percorso")
+        self.edit.setCheckable(True)
+        self.edit.toggled.connect(self.toggle_editor)
+        controls_layout.addWidget(self.edit)
         sidebar.addWidget(controls)
 
-        actors, actors_layout = card("Nella scena")
-        self.rows = []
-        for name, color in zip(NAMES, SHELL_COLORS, strict=True):
-            row = QWidget()
-            row.setObjectName("transparent")
-            fields = QHBoxLayout(row)
-            fields.setContentsMargins(0, 3, 0, 3)
-            identity = label(name, "section")
-            identity.setStyleSheet(f"color: {color};")
-            identity.setFixedWidth(40)
-            action = label("", "muted")
-            action.setWordWrap(True)
-            fields.addWidget(identity)
-            fields.addWidget(action, 1)
-            actors_layout.addWidget(row)
-            self.rows.append((row, action))
-        sidebar.addWidget(actors)
+        self.actor_card, actors_layout = card("Nella scena")
+        self.people = QListWidget()
+        self.people.setAccessibleName("Stato dei paperotti")
+        self.people.setMinimumHeight(58)
+        self.people.setMaximumHeight(150)
+        actors_layout.addWidget(self.people)
+        sidebar.addWidget(self.actor_card)
 
-        event_card, event_layout = card("Ultimi incontri")
+        self.event_card, event_layout = card("Ultimi incontri")
         self.events = label("In attesa di un incontro.", "muted")
         self.events.setWordWrap(True)
         self.events.setMinimumHeight(48)
         event_layout.addWidget(self.events)
-        sidebar.addWidget(event_card)
+        sidebar.addWidget(self.event_card)
+
+        self.editor_card, editor_layout = card("Oggetti del percorso")
+        self.editor = RouteEditor()
+        self.viewport.drop.connect(self.editor.place)
+        self.editor.requested.connect(self.change_layout)
+        self.editor.problem.connect(self.notice)
+        editor_layout.addWidget(self.editor)
+        sidebar.addWidget(self.editor_card)
+        self.editor_card.hide()
         sidebar.addStretch()
         root.addWidget(panel)
 
@@ -113,27 +135,74 @@ class LifePanel(QWidget):
             self.present(self.last, force=True)
 
     def change_count(self) -> None:
-        try:
-            life = Life(self.count.currentData(), self.bank)
-            self.viewport.use(life.world)
-        except (RuntimeError, ValueError, OSError) as exc:
-            self.fail(exc)
+        self.count.interpretText()
+        self.load(self.count.value(), self.editor.props)
+
+    def change_layout(self, props: tuple[Prop, ...]) -> None:
+        if self.life is not None:
+            self.load(len(self.life.ducks), props)
+
+    def load(self, count: int, props: tuple[Prop, ...]) -> None:
+        if self.pending is not None:
             return
+        try:
+            compatible_size(count)
+            if count <= 8:
+                self.install_world(Life(count, self.bank, props=props))
+                return
+            self.notice(f"Preparazione della scena con {count} paperotti…")
+            self.apply_count.setEnabled(False)
+            self.editor.setEnabled(False)
+            self.edit.setEnabled(False)
+            self.pending = self.pool.submit(Life, count, self.bank, props=props)
+            self.pending.add_done_callback(self.assembled.emit)
+        except (RuntimeError, ValueError, OSError, MemoryError) as exc:
+            self.notice(str(exc))
+
+    @Slot(object)
+    def accept_world(self, future: Future) -> None:
+        if future is not self.pending:
+            return
+        self.pending = None
+        self.apply_count.setEnabled(True)
+        self.editor.setEnabled(True)
+        self.edit.setEnabled(True)
+        try:
+            self.install_world(future.result())
+        except (RuntimeError, ValueError, OSError, MemoryError) as exc:
+            self.notice(str(exc))
+
+    def install_world(self, life: Life) -> None:
+        selection = self.focus.currentData()
+        camera = self.viewport.camera
+        saved = (camera.azimuth, camera.elevation, camera.distance, camera.lookat.copy(), self.viewport.follow)
+        self.viewport.use(life.world)
         self.life = life
         with QSignalBlocker(self.focus):
             self.focus.clear()
             self.focus.addItem("Tutti", None)
-            for duck in life.ducks:
-                self.focus.addItem(NAMES[duck.number], duck.number)
-        self.start()
+            for row in life.ducks:
+                self.focus.addItem(duck_name(row.number), row.number)
+            self.focus.setCurrentIndex(max(0, self.focus.findData(selection)))
+        self.people.clear()
+        for duck in life.ducks:
+            self.people.addItem(duck_name(duck.number))
+            self.people.item(duck.number).setForeground(QColor(duck_color(duck.number)))
+        self.editor.update_items(life.world.props)
+        self.message.hide()
+        self.start(running=not self.editing)
+        if self.editing and saved[2] > 0:
+            camera.azimuth, camera.elevation, camera.distance = saved[:3]
+            camera.lookat[:] = saved[3]
+            self.viewport.follow = saved[4]
+            self.present(perf_counter(), force=True)
 
-    def start(self) -> None:
-        self.running = True
+    def start(self, *, running: bool) -> None:
+        self.running = running
         self.last = perf_counter()
         self.accumulated = 0.
-        self.message.hide()
-        self.play.setEnabled(True)
-        self.play.setText("Pausa")
+        self.play.setEnabled(not self.editing)
+        self.play.setText("Pausa" if running else "Avvia")
         self.center()
         self.refresh_status()
 
@@ -144,7 +213,8 @@ class LifePanel(QWidget):
         try:
             self.life.reset(randbelow(1 << 32))
             self.viewport.remember_pose(self.life.world.data)
-            self.start()
+            self.message.hide()
+            self.start(running=not self.editing)
         except (RuntimeError, ValueError, OSError, FloatingPointError) as exc:
             self.fail(exc)
 
@@ -153,29 +223,53 @@ class LifePanel(QWidget):
             self.change_count()
             return
         self.running = not self.running
+        if not self.running:
+            self.audio.stop()
         self.last = perf_counter()
         self.accumulated = 0.
         self.play.setText("Pausa" if self.running else "Avvia")
         self.present(self.last, force=True)
+
+    def toggle_editor(self, enabled: bool) -> None:
+        self.editing = enabled
+        self.viewport.placing = enabled
+        self.editor_card.setVisible(enabled)
+        self.actor_card.setVisible(not enabled)
+        self.event_card.setVisible(not enabled)
+        self.play.setEnabled(not enabled)
+        self.edit.setText("Esci dalla modifica" if enabled else "Modifica percorso")
+        if enabled:
+            self.resume_after_edit = self.running
+            self.running = False
+            self.audio.stop()
+            self.focus.setCurrentIndex(0)
+            self.center()
+        else:
+            self.running = self.resume_after_edit
+        self.play.setText("Pausa" if self.running else "Avvia")
+        self.last = perf_counter()
+        self.accumulated = 0.
+        self.refresh_tracking()
 
     def center(self) -> None:
         if self.life is None:
             return
         selected = self.focus.currentData()
         count = len(self.life.ducks)
-        single = selected is not None or count == 1
+        single = not self.editing and (selected is not None or count == 1)
         if single:
             self.life.world.trunk = self.life.world.actors[selected or 0].trunk
         self.viewport.follow = single
         camera = self.viewport.camera
         camera.lookat[:] = (0, 0, .13)
-        camera.azimuth, camera.elevation = (139, -23) if single else (135, -39)
-        camera.distance = .65 if single else 1.64
+        camera.azimuth, camera.elevation = (139, -23) if single else (135, -40)
+        camera.distance = .65 if single else max(1.64, float(np.max(self.life.world.bounds)) * 1.77)
         self.refresh_tracking()
         self.present(perf_counter(), force=True)
 
     def refresh_tracking(self) -> None:
-        allowed = self.life is not None and (len(self.life.ducks) == 1 or self.focus.currentData() is not None)
+        allowed = (not self.editing and self.life is not None
+                   and (len(self.life.ducks) == 1 or self.focus.currentData() is not None))
         self.cursor.setEnabled(allowed)
         self.cursor.setToolTip("Muovi il cursore dentro la vista."
                                if allowed else "Inquadra un paperotto per fargli seguire il cursore.")
@@ -184,14 +278,17 @@ class LifePanel(QWidget):
     def advance(self, clock: float) -> None:
         increment = clock - self.last
         self.last = clock
-        if not self.running or self.life is None:
+        if not self.running or self.life is None or self.pending is not None:
             return
         try:
             self.accumulated = min(.12, self.accumulated + increment)
+            deadline = perf_counter() + .009
             while self.accumulated >= STEP:
                 self.viewport.remember_pose(self.life.world.data)
                 self.step()
                 self.accumulated -= STEP
+                if perf_counter() >= deadline:
+                    break
             if clock - self.last_status >= .10:
                 self.last_status = clock
                 self.refresh_status()
@@ -207,14 +304,20 @@ class LifePanel(QWidget):
             forward = twin.data.xmat[twin.trunk].reshape(3, 3)[:, 0]
             target = self.viewport.target_under_cursor(twin.eye_position(), forward)
         self.life.step(target, selected)
+        tick = self.life.world.actors[0].tick_count
+        if self.life.events and self.life.events[-1].tick == tick:
+            self.audio.offer(Cue.CONFIRM if self.life.events[-1].action is Action.GREET else Cue.HAPPY)
+        elif self.life.object_events and self.life.object_events[-1].tick == tick:
+            self.audio.offer(Cue.CURIOUS)
 
     def present(self, clock: float, *, force: bool = False) -> None:
-        if self.life is None or (not force and clock - self.last_frame < VIEW_INTERVAL):
+        elapsed = clock - self.last_frame
+        if self.life is None or (not force and elapsed < VIEW_INTERVAL):
             return
         try:
-            self.last_frame = clock
+            self.last_frame = clock if force else self.last_frame + int(elapsed / VIEW_INTERVAL) * VIEW_INTERVAL
             world = self.life.world
-            data = self.viewport.between_steps(world.data, self.accumulated / STEP) if self.running else world.data
+            data = self.viewport.between_steps(world.data, min(1., self.accumulated / STEP)) if self.running else world.data
             self.viewport.render(data)
         except (RuntimeError, ValueError, OSError, FloatingPointError) as exc:
             self.fail(exc)
@@ -222,29 +325,37 @@ class LifePanel(QWidget):
     def refresh_status(self) -> None:
         world_time = self.life.world.data.time
         self.time_label.setText(f"{world_time:.1f}".replace(".", ",") + " s simulati")
-        ducks = self.life.ducks
-        for index, (row, label_widget) in enumerate(self.rows):
-            row.setVisible(index < len(ducks))
-            if index < len(ducks):
-                duck = ducks[index]
-                emotion = duck.reactions.emotion
-                caption = duck.action.value
-                if emotion != Emotion.CALM:
-                    caption += f" · {emotion.value}"
-                if caption != label_widget.text():
-                    label_widget.setText(caption)
-        lines = []
-        for event in list(self.life.events)[-3:][::-1]:
-            name, peer = NAMES[event.sender], NAMES[event.receiver]
-            lines.append(f"{name} saluta {peer}" if event.action == Action.GREET else f"{name} risponde a {peer}")
-        caption = "\n".join(lines) if lines else ("Il paperotto esplora da solo." if len(ducks) == 1
-                                                  else "In attesa di un incontro.")
+        for duck in self.life.ducks:
+            emotion = duck.reactions.emotion
+            name = duck_name(duck.number)
+            caption = f"{name} · {duck.action.value}"
+            if emotion != Emotion.CALM:
+                caption += f" · {emotion.value}"
+            item = self.people.item(duck.number)
+            if item.text() != caption:
+                item.setText(caption)
+        lines = [(event.tick, f"{duck_name(event.sender)} saluta {duck_name(event.receiver)}"
+                  if event.action == Action.GREET else f"{duck_name(event.sender)} risponde a {duck_name(event.receiver)}")
+                 for event in list(self.life.events)[-3:]]
+        for event in list(self.life.object_events)[-3:]:
+            verb = "spinge la palla" if event.kind is Kind.BALL else f"tocca {event.kind.value.lower()}"
+            lines.append((event.tick, f"{duck_name(event.actor)} {verb}"))
+        caption = "\n".join(line for _, line in sorted(lines, reverse=True)[:3])
+        if not caption:
+            caption = ("Il paperotto esplora da solo." if len(self.life.ducks) == 1 else "In attesa di un incontro.")
         if self.events.text() != caption:
             self.events.setText(caption)
+
+    def notice(self, value: str) -> None:
+        self.message.setText(value)
+        self.message.show()
 
     def fail(self, issue) -> None:
         self.running = False
         self.play.setText("Avvia")
         self.play.setEnabled(False)
-        self.message.setText(str(issue))
-        self.message.show()
+        self.notice(str(issue))
+
+    def close_resources(self) -> None:
+        self.pool.shutdown(wait=True, cancel_futures=True)
+        self.viewport.close_renderer()

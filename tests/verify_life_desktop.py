@@ -32,8 +32,9 @@ def visual(studio: Studio, out: Path) -> dict:
     view.play.click()
     assert view.running
 
-    view.count.setCurrentIndex(view.count.findData(1))
-    assert sum(row.isVisible() for row, _ in view.rows) == 1
+    view.count.setValue(1)
+    view.apply_count.click()
+    assert view.people.count() == 1
     for _ in range(240):
         view.step()
     view.refresh_status()
@@ -53,9 +54,11 @@ def visual(studio: Studio, out: Path) -> dict:
         tracked.append(view.life.ducks[0].gaze.angles.copy())
     assert np.linalg.norm(tracked[1] - tracked[0]) > .15, tracked
     view.cursor.click()
-    view.count.setCurrentIndex(view.count.findData(3))
-    assert len(view.life.ducks) == 3 and sum(row.isVisible() for row, _ in view.rows) == 3
-    view.count.setCurrentIndex(view.count.findData(4))
+    view.count.setValue(3)
+    view.apply_count.click()
+    assert len(view.life.ducks) == 3 and view.people.count() == 3
+    view.count.setValue(4)
+    view.apply_count.click()
     assert len(view.life.ducks) == 4 and view.focus.count() == 5
     assert not view.cursor.isEnabled()
     while not any(event.action == Action.REPLY for event in view.life.events):

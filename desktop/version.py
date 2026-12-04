@@ -1,3 +1,3 @@
 """Version shared by the desktop and the Windows package."""
 
-VERSION = "0.10.0"
+VERSION = "0.11.0"

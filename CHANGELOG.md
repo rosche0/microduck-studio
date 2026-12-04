@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0
+
+- **Suoni** attiva i versi Pollen in Simula e durante gli incontri di Vita.
+- In **Vita** inserisci il numero di paperotti e premi **Applica**. Le scene grandi vengono preparate in sottofondo.
+- **Modifica percorso** permette di posare, orientare, salvare e riaprire oggetti. I paperotti possono spingere la palla, attraversare rampe e soglie, e aggirare gli ostacoli.
+
 ## 0.10.0
 
 - **Segui cursore** orienta i giunti di testa mentre il mouse si sposta nella scena.

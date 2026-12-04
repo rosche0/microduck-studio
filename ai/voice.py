@@ -92,13 +92,16 @@ def wav_duration(audio: bytes) -> float:
         return stream.getnframes() / stream.getframerate()
 
 
-def play(audio: bytes, cancel: Event | None = None) -> int:
+def play(audio: bytes, cancel: Event | None = None, *, gain: float = 1.) -> int:
     import sounddevice as sd
 
     with wave.open(BytesIO(audio)) as wav:
         with sd.RawOutputStream(samplerate=wav.getframerate(), channels=wav.getnchannels(),
                                 dtype="int16") as stream:
             while wav.tell() < wav.getnframes() and (cancel is None or not cancel.is_set()):
-                if stream.write(wav.readframes(1024)):
+                frames = wav.readframes(1024)
+                if gain != 1.:
+                    frames = (np.frombuffer(frames, dtype="<i2") * gain).astype("<i2").tobytes()
+                if stream.write(frames):
                     raise RuntimeError("Il dispositivo audio ha perso campioni durante la riproduzione.")
         return wav.tell()

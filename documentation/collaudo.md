@@ -27,6 +27,12 @@ Sulla RTX la stessa scena con 64 paperotti e tre oggetti è pronta in 80,14 s. I
 
 Le prime 28 procedure di regressione sono passate dalla revisione `101a755`. La prova dei dialoghi aveva trovato file di un collaudo precedente. È stata ripetuta con un profilo di verifica vuoto dalla revisione `2f9dd29`, da cui sono passati anche il controllo delle 18 sezioni, l’esecuzione della distinta e la misura audio. La revisione finale è stata ricollaudata per sguardo, autonomia, quantità, editor e avvio. [Dati e revisioni delle prove](evidence/studio-011.json)
 
+### Aggiornamento della copia nel menu Start
+
+Il setup leggero ha aggiornato la 0.9.0 esistente alla 0.11.0 con la revisione `fd1b4ff`. Sono stati verificati i checksum dei 22 file del pacchetto e dei 22 file del profilo presenti prima dell’aggiornamento. I file del profilo avevano gli stessi checksum dopo l’installazione. Dopo la riapertura dal menu Start sono stati ricontrollati i 21 file personali. Il registro di avvio è stato aggiornato dal programma.
+
+La finestra aperta dal collegamento esistente mostra **Simula → Vita** e usa la RTX 4050. Una richiesta secondaria inviata durante il caricamento ha mostrato un avviso. La finestra principale ha aperto Vita, come verificato a schermo. Dalla copia installata sono passate le prove di gioco col mouse, sguardo, comportamento autonomo, editor e audio Realtek. Nel collaudo con 64 paperotti visibili sono stati osservati 36 saluti e 30 risposte. Dopo la preparazione, 4,52 s simulati hanno richiesto 22,06 s reali e la vista ha prodotto 10,25 fotogrammi/s. [Dati del collaudo installato](evidence/studio-011.json)
+
 ## Gioco, terreno, statistiche e guida · Studio 0.9.0
 
 Il pacchetto aggiornato da 0.8.0 è stato aperto dal menu Start sul profilo abituale. I 18 file del profilo presenti prima dell’aggiornamento hanno mantenuto lo stesso SHA-256. Alla riapertura di verifica sono stati confrontati tutti i 21 file a quel punto presenti. In lettura sono stati aperti i registri JSON, due modelli ONNX esportati e il database SQLite. Il collaudo di interfaccia usa un profilo isolato.

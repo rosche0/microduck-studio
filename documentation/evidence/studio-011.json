@@ -745,5 +745,82 @@
     "greetings": 36,
     "replies": 30,
     "first_reply_sim_s": 2.96
+  },
+  "in_place_installation": {
+    "installer": {
+      "from_version": "0.9.0",
+      "version": "0.11.0",
+      "revision": "fd1b4ffff157aad362738ada144a5b2c88c5aea9",
+      "installer_sha256": "0d0c64979a8b6a361a0982b1dde4f7a7a41ac2c0f0e81c448dc11478e91548e5",
+      "update_s": 0.94,
+      "installed_files_checked": 22,
+      "saved_data_files_unchanged": 22,
+      "backup_bytes": 11713851,
+      "start_menu_shortcut_verified": true,
+      "gpu_preference_high_performance": true
+    },
+    "start_menu": {
+      "start_menu_opened": true,
+      "original_profile": true,
+      "life_visible_verified": true,
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "profile_files_checked_after_launch": 21
+    },
+    "installed_checks": {
+      "mouse": {
+        "exit": 0,
+        "seconds": 8.01
+      },
+      "sguardo": {
+        "exit": 0,
+        "seconds": 5.08
+      },
+      "autonomia": {
+        "exit": 0,
+        "seconds": 9.31
+      },
+      "percorso": {
+        "exit": 0,
+        "seconds": 61.29
+      },
+      "audio": {
+        "exit": 0,
+        "seconds": 9.19
+      }
+    },
+    "crowd_64_rtx": {
+      "revision": "fd1b4ffff157aad362738ada144a5b2c88c5aea9",
+      "paperotti": 64,
+      "actuators": 960,
+      "course_objects": 3,
+      "assembly_wall_s": 82.5011884999999,
+      "ready_wall_s": 82.72656289999986,
+      "ui_tick_max_wall_s": 2.434036200000264,
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+      "first_1_5s_wall": 7.414088600000014,
+      "first_1_5s_sim": 1.5199999999999896,
+      "frames": 226,
+      "measured_frames_per_s": 10.245237437910752,
+      "render_median_s": 0.017280150000033245,
+      "render_p95_s": 0.01814842499993574,
+      "paperotti_in_view": 64,
+      "paperotti_moved_over_2_cm": 61,
+      "sim_time_s": 4.519999999999926,
+      "wall_after_ready_s": 22.059030000000348,
+      "greetings": 36,
+      "replies": 30,
+      "first_reply_sim_s": 2.96
+    },
+    "sim_audio": {
+      "event": "carezza",
+      "cue": "Felicità",
+      "frames": 116254,
+      "device": "Speaker (2- Realtek(R) Audio)",
+      "baseline_peak": 2.3283064365386963e-10,
+      "endpoint_peak_during_playback": 0.377838134765625,
+      "endpoint_muted": false,
+      "endpoint_volume": 1.0,
+      "mute_button_verified": true
+    }
   }
 }

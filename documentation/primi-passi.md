@@ -18,6 +18,12 @@ Premi **Segui cursore** e muovi il mouse dentro l’immagine. Il paperotto orien
 
 Nel selettore **Ambiente**, scegli **Terreno · scale, rampe e ghiaccio**. I gradini sono arancio, le rampe verdi e la superficie scivolosa azzurra. Scegli una corsia in **Partenza**, premi **Avvia** e lascia stabilizzare il paperotto per circa un secondo e mezzo. Premi quindi **Cammina** per provare l’attraversamento a 0,25 m/s richiesti. Usa **Vista d’insieme** per orientarti e **Centra camera** per seguire il paperotto da vicino.
 
+## Osservali in Vita
+
+Apri **Simula → Vita**. La scena si avvia con due paperotti. Con **Paperotti** puoi passare da uno a quattro. Da solo, il paperotto alterna esplorazione, soste e sguardi. In gruppo può accorgersi degli altri, avvicinarsi, salutare, rispondere o fare spazio. Gli incontri osservati appaiono accanto alla vista.
+
+Con **Inquadra** puoi seguire un singolo paperotto e attivare **Segui cursore** per attirare il suo sguardo. **Pausa** ferma il tempo della scena e **Nuova scena** riparte con nuovi comportamenti.
+
 ## Guidalo tu
 
 Sotto la vista 3D apri **Guida manuale** e scegli **Tastiera**. Premi **Avvia**. Tieni premuti **WASD** o le **frecce** per avanzare, arretrare e spostarti di lato. Usa **Q/E** per girare e **Spazio** per fermarti. Se hai usato un altro controllo nella finestra, fai clic nella vista 3D per riprendere la guida.

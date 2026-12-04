@@ -20,6 +20,7 @@ from desktop.assistant_panel import AssistantPanel
 from desktop.drive import DriveControls
 from desktop.emotions import EmotionControls
 from desktop.guide import Guide
+from desktop.life import LifePanel
 from desktop.pages import References, Sensors, Training
 from desktop.project import Project
 from desktop.project_stats import collect
@@ -59,10 +60,11 @@ PAGES = {
     "Risultati": (12, "Confronta le reti sulla stessa prova di marcia"),
     "Guida": (13, "Primi passi, dati salvati e risoluzione dei problemi"),
     "Statistiche": (14, "Misure, collaudi, addestramento e rapporto esportabile"),
+    "Vita": (15, "Lascia che i paperotti esplorino e interagiscano da soli"),
 }
 NAVIGATION = {
     "Inizio": ("Panoramica",),
-    "Simula": ("Gemello digitale", "Ambiente", "Meccanica", "Sensori", "Telemetria"),
+    "Simula": ("Gemello digitale", "Vita", "Ambiente", "Meccanica", "Sensori", "Telemetria"),
     "Addestra": ("Addestramento",),
     "Risultati": ("Risultati",),
     "Progetto": ("Statistiche", "Assistente", "Componenti", "Elettronica", "Produzione", "Diagnostica", "Runtime"),
@@ -222,6 +224,8 @@ class Studio(QMainWindow):
         self.stack.addWidget(self.guide)
         self.project = Project(self.project_snapshot)
         self.stack.addWidget(self.project)
+        self.life_panel = LifePanel(self.reference_bank)
+        self.stack.addWidget(self.life_panel)
         return shell
 
     def project_snapshot(self):
@@ -481,7 +485,7 @@ class Studio(QMainWindow):
         self.stack.setCurrentIndex(index)
         selected = "Gemello digitale" if page == "Controllo" else page
         group = PAGE_GROUP[selected]
-        self.status.setVisible(group == "Simula")
+        self.status.setVisible(group == "Simula" and page != "Vita")
         show_trial = page in {"Gemello digitale", "Controllo"}
         self.emotions.setVisible(show_trial)
         self.trial_buttons.setVisible(show_trial)
@@ -501,6 +505,8 @@ class Studio(QMainWindow):
             self.inspector.setCurrentIndex(1)
         elif page in {"Gemello digitale", "Controllo"}:
             self.inspector.setCurrentIndex(0)
+        elif page == "Vita":
+            self.life_panel.enter()
         elif page == "Panoramica":
             self.viewport.render(self.twin.data)
             self.overview.set_preview(self.viewport.image)
@@ -1122,6 +1128,10 @@ class Studio(QMainWindow):
 
     def update_loop(self) -> None:
         clock = perf_counter()
+        if self.page == "Vita":
+            self.last = clock
+            self.life_panel.advance(clock)
+            return
         try:
             self.advance_simulation(clock)
             if self.page == "Sensori" and clock - self.prev_sensors >= 1/15:
@@ -1134,6 +1144,10 @@ class Studio(QMainWindow):
             self.on_error(exc)
 
     def update_viewport(self) -> None:
+        if self.page == "Vita":
+            if self.life_panel.isVisible() and not self.isMinimized():
+                self.life_panel.present(perf_counter())
+            return
         if self.stack.currentIndex() != 0 or not self.viewport.isVisible() or self.isMinimized():
             return
         inspection = self.page == "Meccanica"
@@ -1206,6 +1220,7 @@ class Studio(QMainWindow):
         self.stop_recording()
         self.sensors.detach()
         self.training.live_view.viewport.close_renderer()
+        self.life_panel.viewport.close_renderer()
         self.viewport.close_renderer()
         super().closeEvent(event)
 

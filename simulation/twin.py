@@ -1,10 +1,12 @@
 """MuJoCo reference twin with original meshes, policies and the BAM M6 actuator."""
 
 from collections import deque
+from dataclasses import dataclass
 from math import atan2, cos, sin, tau
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from typing import TYPE_CHECKING
 from xml.etree import ElementTree
 
 import mujoco as mj
@@ -22,6 +24,10 @@ from simulation.maneuver_tracking import ManeuverTracker
 from simulation.policies import CONTROL_HZ, PolicyBank
 from simulation.terrain_layout import TERRAIN_PREFIX, TERRAIN_SCENE, add_terrain
 from simulation.upstream import inference, runtime
+
+
+if TYPE_CHECKING:
+    from bam.mujoco import MujocoController
 
 
 SCENE_FILES = {
@@ -93,10 +99,20 @@ def _store_derived(target: Path, payload: bytes) -> None:
         temporary.unlink(missing_ok=True)
 
 
+@dataclass(frozen=True)
+class ActorBinding:
+    model: mj.MjModel
+    data: mj.MjData
+    bam: "MujocoController"
+    actuators: tuple[str, ...]
+    suffix: str
+
+
 class Twin:
     def __init__(self, scene: str = "piano", *, voltage: float = 7.4, sag: float = 0.1,
                  delay_ticks: int = 0, encoder_backlash: bool = False, bank: PolicyBank | None = None,
-                 home_pose: str = "pollen", forward_tracking: bool = True):
+                 home_pose: str = "pollen", forward_tracking: bool = True,
+                 binding: ActorBinding | None = None):
         upstream = inference()
         if not (upstream.BAM_VIN_RANGE[0] <= voltage <= upstream.BAM_VIN_RANGE[1]):
             raise ValueError("Tensione fuori dal dominio BAM utilizzato nel training")
@@ -118,44 +134,55 @@ class Twin:
         self.sag = sag
         self.delay_ticks = delay_ticks
         self.encoder_backlash = encoder_backlash
-        bam = upstream.load_bam_model(upstream.BAM_KP_FW, voltage, None)
-        self.model, self.data, self.bam, names = upstream.load_mujoco_with_bam(
-            str(scene_path(scene)), bam, PHYSICS_DT, sag, upstream.BAM_VIN_MIN,
-        )
+        self.shared = binding is not None
+        self.suffix = binding.suffix if binding else ""
+        if binding:
+            self.model, self.data, self.bam = binding.model, binding.data, binding.bam
+            names = tuple(name.removesuffix(self.suffix) for name in binding.actuators)
+        else:
+            bam = upstream.load_bam_model(upstream.BAM_KP_FW, voltage, None)
+            self.model, self.data, self.bam, names = upstream.load_mujoco_with_bam(
+                str(scene_path(scene)), bam, PHYSICS_DT, sag, upstream.BAM_VIN_MIN,
+            )
         self.motor_names = tuple(name for name in runtime()[0].JOINT_NAMES if name != "mouth" or scene in BEAK_SCENES)
         self.names = tuple(name for name in self.motor_names if name != "mouth")
         if set(names) != set(self.motor_names) or len(names) != len(self.motor_names):
             raise ValueError(f"Mappa di attuatori inattesa: {names}")
-        self.actuators = np.array([self.model.actuator(name).id for name in self.motor_names])
+        self.actuators = np.array([self.model.actuator(self.qualified(name)).id for name in self.motor_names])
         self.policy_slots = np.array([i for i, name in enumerate(names) if name != "mouth"])
         self.target_order = np.array([self.names.index(names[i]) for i in self.policy_slots])
         self.mouth_slot = names.index("mouth") if scene in BEAK_SCENES else None
-        self.motor_q = np.array([int(self.model.joint(name).qposadr[0]) for name in self.motor_names])
-        self.motor_v = np.array([int(self.model.joint(name).dofadr[0]) for name in self.motor_names])
-        policy_actuators = [self.model.actuator(name).id for name in self.names]
+        self.motor_q = np.array([int(self.model.joint(self.qualified(name)).qposadr[0]) for name in self.motor_names])
+        self.motor_v = np.array([int(self.model.joint(self.qualified(name)).dofadr[0]) for name in self.motor_names])
+        policy_actuators = [self.model.actuator(self.qualified(name)).id for name in self.names]
         joint_ids = self.model.actuator_trnid[policy_actuators, 0]
-        if tuple(self.model.joint(joint).name for joint in joint_ids) != self.names:
+        if tuple(self.model.joint(joint).name for joint in joint_ids) != tuple(map(self.qualified, self.names)):
             raise ValueError("Giunti e attuatori non corrispondono")
         self.qpos = self.model.jnt_qposadr[joint_ids]
         self.qvel = self.model.jnt_dofadr[joint_ids]
         self.ranges = self.model.jnt_range[joint_ids].copy()
         self.expression_joints = np.array([self.names.index(name) for name in HEAD_JOINTS])
         self.home = upstream.DEFAULT_POSE.astype(np.float64)
-        self.trunk = self.model.body("trunk_base").id
-        self.eye = self.model.site("head_camera").id
-        root_joint = self.model.joint("trunk_base_freejoint")
+        self.trunk = self.model.body(self.qualified("trunk_base")).id
+        self.eye = self.model.site(self.qualified("head_camera")).id
+        self.gyro = self.data.sensor(self.qualified("imu_ang_vel")).data
+        root_joint = self.model.joint(self.qualified("trunk_base_freejoint"))
         self.root_q = int(root_joint.qposadr[0])
         self.root_v = int(root_joint.dofadr[0])
         self.passive_q, self.passive_v = self._passive_addresses()
-        self.tof = runtime()[2].Tof(self.model, self.model.site("tof").id)
+        self.tof = runtime()[2].Tof(self.model, self.model.site(self.qualified("tof")).id)
         self.robot_bodies = np.array([i for i in range(1, self.model.nbody) if self.model.body_rootid[i] == self.trunk])
         self.robot_geoms = np.flatnonzero(np.isin(self.model.geom_bodyid, self.robot_bodies))
         self.visual_geoms = self.robot_geoms[self.model.geom_group[self.robot_geoms] == 2]
-        self.reset()
+        if not self.shared:
+            self.reset()
+
+    def qualified(self, name: str) -> str:
+        return name + self.suffix
 
     def _passive_addresses(self) -> tuple[np.ndarray, np.ndarray]:
         joints = [
-            mj.mj_name2id(self.model, mj.mjtObj.mjOBJ_JOINT, f"passive_{name}_backlash")
+            mj.mj_name2id(self.model, mj.mjtObj.mjOBJ_JOINT, self.qualified(f"passive_{name}_backlash"))
             for name in self.names
         ]
         if min(joints) < 0:
@@ -165,6 +192,8 @@ class Twin:
         return self.model.jnt_qposadr[joints], self.model.jnt_dofadr[joints]
 
     def reset(self) -> None:
+        if self.shared:
+            raise RuntimeError("Ripristina tutti i paperotti della scena insieme.")
         mj.mj_resetData(self.model, self.data)
         self.data.qpos[self.root_q + 2] = runtime()[0].HOME_TRUNK_Z
         if self.scene_name in NO_FLOOR_SCENES:
@@ -180,6 +209,10 @@ class Twin:
         if self.scene_name == TERRAIN_SCENE:
             spawn = self.model.site(f"{TERRAIN_PREFIX}partenza_{self.terrain_start}").pos
             self.data.qpos[self.root_q:self.root_q + 3] += spawn
+        self.reset_controller()
+        mj.mj_forward(self.model, self.data)
+
+    def reset_controller(self) -> None:
         self.bam.reset(self.data.qpos)
         self.bam.last_ts = self.data.time
         spawn_angles = self.data.qpos[self.qpos]
@@ -204,7 +237,6 @@ class Twin:
         self.positive_work_j = 0.0
         self.negative_work_j = 0.0
         self.tof.random = np.random.default_rng(0)
-        mj.mj_forward(self.model, self.data)
 
     def command(self, twist=(0.0, 0.0, 0.0), head=(0.0, 0.0, 0.0, 0.0)) -> None:
         velocity = np.asarray(twist, dtype=float)
@@ -229,7 +261,7 @@ class Twin:
 
     def cut_torque(self) -> None:
         self.torque = False
-        self.data.ctrl[:] = 0
+        self.data.ctrl[self.actuators] = 0
         self.last_policy_twist[:] = 0.0
         if self.forward_tracker is not None:
             self.forward_tracker.reset()
@@ -297,7 +329,7 @@ class Twin:
             tracker = self.forward_tracker if self.forward_tracker.accepts(twist) else self.maneuver_tracker
             twist = tracker.update(
                 twist, self.data.xpos[self.trunk, :2], self.data.qvel[self.root_v:self.root_v+2],
-                atan2(rotation[1, 0], rotation[0, 0]), self.data.sensor("imu_ang_vel").data[2],
+                atan2(rotation[1, 0], rotation[0, 0]), self.gyro[2],
                 rotation[2, 2],
             )
         return np.r_[twist, head, np.zeros(6)]
@@ -313,9 +345,8 @@ class Twin:
     def observation(self, command: np.ndarray | None = None) -> np.ndarray:
         position, velocity = self.encoders()
         rotation = self.data.xmat[self.trunk].reshape(3, 3)
-        gyro = self.data.sensor("imu_ang_vel").data
         return np.concatenate(
-            (gyro, -rotation[2], position - self.home, velocity, self.previous_action,
+            (self.gyro, -rotation[2], position - self.home, velocity, self.previous_action,
              self.encoded_command() if command is None else command), dtype=np.float32,
         )
 
@@ -323,6 +354,19 @@ class Twin:
         return self.data.site_xpos[self.eye]
 
     def step(self, *, expression: Expression | None = None, gaze: tuple[float, float] | None = None) -> None:
+        if self.shared:
+            raise RuntimeError("Avanza tutti i paperotti nello stesso passo fisico.")
+        self.prepare_step(expression, gaze)
+        for _ in range(SUBSTEPS):
+            if self.torque:
+                self._update_bam()
+            mj.mj_step(self.model, self.data)
+            self.record_work()
+        mj.mj_forward(self.model, self.data)
+        self.finish_step()
+        self.check_physics()
+
+    def prepare_step(self, expression: Expression | None, gaze: tuple[float, float] | None) -> None:
         self.last_nudge_n = 0.0
         if self.torque:
             command = self.encoded_command(track_forward=True)
@@ -352,16 +396,17 @@ class Twin:
                     mouth_target = float(np.clip(mouth_target + expression.beak_blend * (beak_pose - mouth_target),
                                                  *MOUTH_RANGE))
                 self.bam.q_target[self.mouth_slot] = mouth_target
-        for _ in range(SUBSTEPS):
-            if self.torque:
-                self._update_bam()
-            mj.mj_step(self.model, self.data)
-            power = self.data.actuator_force[self.actuators] * self.data.qvel[self.motor_v]
-            self.positive_work_j += PHYSICS_DT * float(np.maximum(power, 0).sum())
-            self.negative_work_j += PHYSICS_DT * float(np.minimum(power, 0).sum())
-        mj.mj_forward(self.model, self.data)
+
+    def record_work(self) -> None:
+        power = self.data.actuator_force[self.actuators] * self.data.qvel[self.motor_v]
+        self.positive_work_j += PHYSICS_DT * float(np.maximum(power, 0).sum())
+        self.negative_work_j += PHYSICS_DT * float(np.minimum(power, 0).sum())
+
+    def finish_step(self) -> None:
         self.tick_count += 1
         self.peak_torque = max(self.peak_torque, float(np.max(np.abs(self.data.actuator_force))))
+
+    def check_physics(self) -> None:
         if not np.isfinite(self.data.qpos).all() or abs(self.data.time - self.tick_count / CONTROL_HZ) > 1e-7:
             self.cut_torque()
             raise FloatingPointError("MuJoCo ha segnalato una perdita di stato o di tempo simulato")
@@ -431,7 +476,7 @@ class Twin:
             "policy_twist": self.last_policy_twist.tolist(),
             "xyz_m": root.tolist(),
             "center_of_mass_m": self.data.subtree_com[self.trunk].tolist(),
-            "mouth_tip_height_m": float(self.data.site("mouth_tip").xpos[2]),
+            "mouth_tip_height_m": float(self.data.site(self.qualified("mouth_tip")).xpos[2]),
             "velocity_trunk_mps": (transform.T @ self.data.qvel[self.root_v:self.root_v+3]).tolist(),
             "upright": float(transform[2, 2]),
             "yaw_rad": float(np.arctan2(transform[1, 0], transform[0, 0])),
@@ -445,10 +490,10 @@ class Twin:
 
     def imu(self) -> dict:
         trunk = {
-            "gyro_rad_s": self.data.sensor("imu_ang_vel").data.tolist(),
-            "acceleration_m_s2": self.data.sensor("imu_accel").data.tolist(),
+            "gyro_rad_s": self.gyro.tolist(),
+            "acceleration_m_s2": self.data.sensor(self.qualified("imu_accel")).data.tolist(),
         }
-        head_site = self.model.site("head_imu").id
+        head_site = self.model.site(self.qualified("head_imu")).id
         velocity, acceleration = np.zeros(6), np.zeros(6)
         mj.mj_objectVelocity(self.model, self.data, mj.mjtObj.mjOBJ_SITE, head_site, velocity, 1)
         mj.mj_rnePostConstraint(self.model, self.data)

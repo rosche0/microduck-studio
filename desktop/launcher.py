@@ -43,6 +43,7 @@ def start_studio(window_factory) -> int:
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--addestramento", action="store_true", help="Apri la pagina Addestramento.")
     cli.add_argument("--guida", action="store_true", help="Apri la guida rapida.")
+    cli.add_argument("--vita", action="store_true", help="Apri la scena autonoma Vita.")
     cli.add_argument("--confronto", type=Path, help="Apri un rapporto salvato con le traiettorie dei checkpoint.")
     options, qt_args = cli.parse_known_args()
     app = QApplication([sys.argv[0], *qt_args])
@@ -50,7 +51,8 @@ def start_studio(window_factory) -> int:
     app.setApplicationVersion(VERSION)
     icon = QIcon(str(Path(__file__).with_name("studio.ico")))
     app.setWindowIcon(icon)
-    page = "Addestramento" if options.addestramento else "Guida" if options.guida else None
+    page = next((name for selected, name in ((options.addestramento, "Addestramento"), (options.guida, "Guida"),
+                                             (options.vita, "Vita")) if selected), None)
     activation = {"report": str(options.confronto.resolve()) if options.confronto else None, "page": page}
     instance = Instance(PROFILE, app)
     panel = None

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0
+
+- **Segui cursore** orienta i giunti di testa mentre il mouse si sposta nella scena.
+- **Simula → Vita** mette da uno a quattro gemelli nella stessa scena MuJoCo con batterie simulate separate, marcia Pollen e comportamenti autonomi.
+- Con più paperotti, gli incontri dipendono da distanza, orientamento, spazio disponibile e aperture del becco osservate.
+
 ## 0.9.0 · 3 dicembre 2026
 
 - **Gioca col mouse** accarezza il paperotto con un clic o lo spinge nella direzione del trascinamento. Le emozioni hanno anche gesti più contenuti durante la marcia.

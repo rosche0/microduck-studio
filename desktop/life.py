@@ -22,6 +22,8 @@ from simulation.route import Kind, Prop
 
 STEP = 1 / CONTROL_HZ
 VIEW_INTERVAL = 1 / 30
+CROWD_VIEW_INTERVAL = 1 / 20
+LARGE_SCENE_THRESHOLD = 8
 
 
 class LifePanel(QWidget):
@@ -147,7 +149,7 @@ class LifePanel(QWidget):
             return
         try:
             compatible_size(count)
-            if count <= 8:
+            if count <= LARGE_SCENE_THRESHOLD:
                 self.install_world(Life(count, self.bank, props=props))
                 return
             self.notice(f"Preparazione della scena con {count} paperotti…")
@@ -178,7 +180,7 @@ class LifePanel(QWidget):
         selection = self.focus.currentData()
         camera = self.viewport.camera
         saved = (camera.azimuth, camera.elevation, camera.distance, camera.lookat.copy(), self.viewport.follow)
-        self.viewport.use(life.world)
+        self.viewport.use_world(life.world, crowded=len(life.ducks) > LARGE_SCENE_THRESHOLD)
         self.life = life
         with QSignalBlocker(self.focus):
             self.focus.clear()
@@ -265,7 +267,7 @@ class LifePanel(QWidget):
         self.viewport.follow = single
         camera = self.viewport.camera
         camera.lookat[:] = (0, 0, .13)
-        large = count > 8
+        large = count > LARGE_SCENE_THRESHOLD
         camera.azimuth, camera.elevation = (139, -23) if single else (135, -52 if large else -40)
         bounds = self.life.world.bounds
         extent = float(np.linalg.norm(bounds)) * 1.96 if large else float(np.max(bounds)) * 1.77
@@ -319,14 +321,24 @@ class LifePanel(QWidget):
             self.audio.offer(Cue.CURIOUS)
 
     def present(self, clock: float, *, force: bool = False) -> None:
+        if self.life is None:
+            return
+        crowded = len(self.life.ducks) > LARGE_SCENE_THRESHOLD
+        interval = CROWD_VIEW_INTERVAL if crowded else VIEW_INTERVAL
         elapsed = clock - self.last_frame
-        if self.life is None or (not force and elapsed < VIEW_INTERVAL):
+        if not force and elapsed < interval:
             return
         try:
-            self.last_frame = clock if force else self.last_frame + int(elapsed / VIEW_INTERVAL) * VIEW_INTERVAL
             world = self.life.world
-            data = self.viewport.between_steps(world.data, min(1., self.accumulated / STEP)) if self.running else world.data
+            data = world.data
+            if self.running and not crowded:
+                data = self.viewport.between_steps(data, min(1., self.accumulated / STEP))
             self.viewport.render(data)
+            # Leave time for the shared physics step between expensive crowd frames.
+            if crowded:
+                self.last_frame = perf_counter()
+            else:
+                self.last_frame = clock if force else self.last_frame + int(elapsed / interval) * interval
         except (RuntimeError, ValueError, OSError, FloatingPointError) as exc:
             self.fail(exc)
 

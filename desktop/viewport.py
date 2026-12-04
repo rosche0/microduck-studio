@@ -51,7 +51,7 @@ class Viewport(QWidget):
         self.explosion = 0.0
         self.shells: set[int] = set()
 
-    def use(self, twin) -> None:
+    def use(self, twin, *, samples: int = 4) -> None:
         self.close_renderer()
         self.cancel_pointer()
         self.rendered_data = None
@@ -60,7 +60,7 @@ class Viewport(QWidget):
         self.model = model = twin.model
         model.vis.global_.offwidth = self.buffer_width
         model.vis.global_.offheight = self.buffer_height
-        model.vis.quality.offsamples = 4
+        model.vis.quality.offsamples = samples
         self.renderer = mj.Renderer(model, height=self.buffer_height, width=self.buffer_width,
                                     max_geom=max(10000, model.ngeom + 128))
         name = glGetString(GL_RENDERER)

@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+import mujoco as mj
 from PySide6.QtCore import QIODevice, QSaveFile, Qt, Signal
 from PySide6.QtWidgets import QComboBox, QFileDialog, QHBoxLayout, QListWidget, QVBoxLayout, QWidget
 
@@ -18,6 +19,14 @@ class LifeViewport(Viewport):
         super().__init__(width=900, height=600)
         self.placing = False
         self.press_origin = None
+
+    def use_world(self, twin, *, crowded: bool = False) -> None:
+        self.buffer_width, self.buffer_height = (720, 480) if crowded else (900, 600)
+        super().use(twin, samples=0 if crowded else 4)
+        if crowded:
+            flags = self.renderer.scene.flags
+            flags[mj.mjtRndFlag.mjRND_SHADOW.value] = 0
+            flags[mj.mjtRndFlag.mjRND_REFLECTION.value] = 0
 
     def mousePressEvent(self, event) -> None:
         if self.placing and event.button() == Qt.MouseButton.LeftButton:

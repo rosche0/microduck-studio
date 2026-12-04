@@ -4,6 +4,20 @@ Prove del 1 dicembre 2026 su HP Victus, Intel Core i5-12450H, 32 GB RAM e NVIDIA
 
 Questo collaudo documenta la posa e i comandi del riferimento Alpha. Le misure di HOME e marcia dello Studio v0.1.2 sono in [Verifica della HOME e della marcia](correzioni-home-marcia.md).
 
+## Caratteri, richiami e gioco · Studio 0.12.0
+
+Vita usa 72 campioni diversi a 48 kHz, ottenuti con le ricette vocali originali. I tre timbri corrispondono a tre semi del sintetizzatore Microduck. [Sorgente delle ricette Pollen](https://github.com/pollen-robotics/microduck/blob/1f24c194a72783e678b92df03f457db601e51544/sounds/src/lib.rs)
+
+In tre prove con il gruppo iniziale, la prima rincorsa è partita tra 7,10 e 7,80 s simulati dopo un incontro e un invito. Nella prova iniziale il paperotto inseguito ha percorso 1,02 m e quello che lo seguiva 0,78 m. Le risposte del timido hanno richiesto tra 0,52 e 0,78 s dal saluto ricevuto. In una prova separata, il timido ha ricevuto l’invito e ha preferito osservare.
+
+Nel primo collaudo della soglia, il movimento aggiuntivo del becco durante i versi ha lasciato il robot a X = 0,030 m dopo 15,0 s simulati. Con la postura calibrata attiva vicino agli elementi del percorso, il robot ha superato la soglia e ha raggiunto X = 0,611 m dopo 7,74 s, continuando a emettere richiami. Sono passati anche l’attraversamento della rampa, la deviazione attorno all’ostacolo e il contatto con la palla.
+
+Nella copia installata, il collaudo ha misurato sull’uscita Realtek 25 versi in 33,32 s simulati, compresi saluti, risposte, inviti, richiami in marcia e versi durante la rincorsa. Il picco normalizzato del segnale è stato 0,397. È stato verificato anche lo spegnimento del suono mentre la scena continua.
+
+Con 64 paperotti visibili sulla RTX 4050 sono partite 11 rincorse in 8,42 s simulati. Il banco ha registrato 46 saluti, 43 risposte e 9,65 fotogrammi/s. Le nove procedure da checkout pulito includono il percorso, la scena Vita, l’uscita audio e 29 prove unitarie.
+
+L’aggiornamento in-place ha conservato i 23 file del profilo trovati prima del passaggio alla 0.12.0. La rifinitura 0.12.1 ha mantenuto i 22 file presenti prima della sua installazione, dopo la normale chiusura di Studio. Il collaudo della rifinitura ha verificato l’elenco al 125% e ha riaperto il programma dal menu Start sul profilo abituale. In Vita i nomi, i caratteri e gli stati di tutti e tre i paperotti iniziali sono interamente visibili. [Dati e revisioni delle prove](evidence/studio-012.json)
+
 ## Vita, suoni e percorsi · Studio 0.11.0
 
 Il collaudo del 4 dicembre 2026 usa checkout puliti e un’anteprima Windows con profilo dedicato. L’anteprima si avvia in Vita con due paperotti. Ogni paperotto usa il modello articolato con 15 attuatori e il controller Pollen, con moto e contatti nel mondo MuJoCo condiviso.

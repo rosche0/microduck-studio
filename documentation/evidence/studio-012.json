@@ -1,0 +1,401 @@
+{
+  "released_version": "0.12.1",
+  "simulation_revision": "ce5be0776d09c033cd8671fb5f25f4d60684f7d1",
+  "layout_revision": "e863e6e2847bdbef43916675ab7ef45ce9101fd4",
+  "sound_bank_sha256": "a5b28ce7e3f6b62db4f5a4498d5612fb4cd625a9c0c3fd306dacacb779594c45",
+  "from_clean_source": {
+    "fonti": {
+      "exit": 0,
+      "seconds": 0.47
+    },
+    "editor": {
+      "exit": 0,
+      "seconds": 47.06
+    },
+    "audio": {
+      "exit": 0,
+      "seconds": 39.75
+    },
+    "unita": {
+      "exit": 0,
+      "seconds": 11.52
+    },
+    "autonomia": {
+      "exit": 0,
+      "seconds": 24.7
+    },
+    "caratteri": {
+      "exit": 0,
+      "seconds": 16.84
+    },
+    "vita": {
+      "exit": 0,
+      "seconds": 12.37
+    },
+    "sguardo": {
+      "exit": 0,
+      "seconds": 6.11
+    },
+    "mouse": {
+      "exit": 0,
+      "seconds": 8.52
+    }
+  },
+  "traits": {
+    "audio_bank": {
+      "clips": 72,
+      "families": [
+        "alarm",
+        "bwep",
+        "chirp",
+        "coo",
+        "greet",
+        "inquire"
+      ],
+      "min_duration_s": 0.0935625,
+      "max_duration_s": 1.5387708333333334,
+      "peak": 0.707916259765625
+    },
+    "mixed_flock": [
+      {
+        "seed": 0,
+        "simulated_s": 16,
+        "counts": {
+          "Richiamo in marcia": 5,
+          "Saluto": 4,
+          "Risposta": 4,
+          "Verso sommesso": 4,
+          "Invito a giocare": 1,
+          "Verso di gioco": 4
+        },
+        "game": [
+          {
+            "type": "Invita a giocare",
+            "time_s": 6.4,
+            "actor": 1,
+            "peer": 0
+          },
+          {
+            "type": "Inizia la rincorsa",
+            "time_s": 7.1,
+            "actor": 1,
+            "peer": 0
+          }
+        ],
+        "game_distance_m": {
+          "Scappa per gioco": 1.0240802367368596,
+          "Rincorre": 0.7827691241722355
+        },
+        "slowest_walking_call_m_s": 0.05566884150084143,
+        "answer_delay_s": {
+          "Curioso": [
+            0.44
+          ],
+          "Giocherellone": [
+            0.24
+          ],
+          "Timido": [
+            0.78,
+            0.54
+          ]
+        }
+      },
+      {
+        "seed": 7,
+        "simulated_s": 16,
+        "counts": {
+          "Richiamo in marcia": 5,
+          "Saluto": 4,
+          "Risposta": 4,
+          "Verso sommesso": 3,
+          "Invito a giocare": 1,
+          "Verso di gioco": 4
+        },
+        "game": [
+          {
+            "type": "Invita a giocare",
+            "time_s": 5.9,
+            "actor": 1,
+            "peer": 0
+          },
+          {
+            "type": "Inizia la rincorsa",
+            "time_s": 6.6,
+            "actor": 1,
+            "peer": 0
+          }
+        ],
+        "game_distance_m": {
+          "Scappa per gioco": 1.0207263185990305,
+          "Rincorre": 0.7410602798665167
+        },
+        "slowest_walking_call_m_s": 0.04943767104907113,
+        "answer_delay_s": {
+          "Curioso": [],
+          "Giocherellone": [],
+          "Timido": [
+            0.54,
+            0.54,
+            0.74,
+            0.52
+          ]
+        }
+      },
+      {
+        "seed": 42,
+        "simulated_s": 16,
+        "counts": {
+          "Richiamo in marcia": 4,
+          "Saluto": 4,
+          "Risposta": 4,
+          "Verso sommesso": 3,
+          "Invito a giocare": 1,
+          "Verso di gioco": 4
+        },
+        "game": [
+          {
+            "type": "Invita a giocare",
+            "time_s": 7.1,
+            "actor": 1,
+            "peer": 0
+          },
+          {
+            "type": "Inizia la rincorsa",
+            "time_s": 7.8,
+            "actor": 1,
+            "peer": 0
+          }
+        ],
+        "game_distance_m": {
+          "Scappa per gioco": 1.029336329396267,
+          "Rincorre": 0.7251149459588062
+        },
+        "slowest_walking_call_m_s": 0.047910503945521696,
+        "answer_delay_s": {
+          "Curioso": [
+            0.46,
+            0.22
+          ],
+          "Giocherellone": [],
+          "Timido": [
+            0.78,
+            0.54
+          ]
+        }
+      }
+    ],
+    "shy_duck": {
+      "seed": 0,
+      "simulated_s": 13,
+      "counts": {
+        "Richiamo in marcia": 5,
+        "Saluto": 1,
+        "Risposta": 1,
+        "Verso sommesso": 3,
+        "Invito a giocare": 1
+      },
+      "game": [
+        {
+          "type": "Invita a giocare",
+          "time_s": 6.1,
+          "actor": 0,
+          "peer": 1
+        },
+        {
+          "type": "Preferisce osservare",
+          "time_s": 6.8,
+          "actor": 1,
+          "peer": 0
+        }
+      ],
+      "game_distance_m": {},
+      "slowest_walking_call_m_s": 0.05296718331126771,
+      "answer_delay_s": {
+        "Giocherellone": [
+          0.24
+        ],
+        "Timido": []
+      }
+    },
+    "one_duck": {
+      "seed": 0,
+      "simulated_s": 16,
+      "counts": {
+        "Richiamo in marcia": 3,
+        "Verso sommesso": 1
+      },
+      "game": [],
+      "game_distance_m": {},
+      "slowest_walking_call_m_s": 0.12398390655265476,
+      "answer_delay_s": {
+        "Curioso": []
+      }
+    }
+  },
+  "before_route_fix": {
+    "revision": "3dc5d57a355052aee7923e330dc283abf69c6871",
+    "scenario": "Soglia",
+    "elapsed_sim_s": 15,
+    "forward_position_m": 0.029952606815506228
+  },
+  "after_route_fix": {
+    "exit_x_m": 0.6113825352088854,
+    "elapsed_sim_s": 7.739999999999857,
+    "calls": {
+      "Richiamo in marcia": 3,
+      "Scoperta": 1,
+      "Verso sommesso": 1
+    }
+  },
+  "installed": {
+    "upgrade": {
+      "from_version": "0.11.0",
+      "version": "0.12.0",
+      "revision": "ce5be0776d09c033cd8671fb5f25f4d60684f7d1",
+      "installer_sha256": "2036dd85e338c2aee726af3229e8ee5df516faf86c5c1b84af4dc6281fee80fc",
+      "update_s": 0.98,
+      "installed_files_checked": 17,
+      "saved_data_files_unchanged": 23,
+      "backup_bytes": 11714326,
+      "start_menu_shortcut_verified": true,
+      "gpu_preference_high_performance": true
+    },
+    "checks": {
+      "audio": {
+        "exit": 0,
+        "seconds": 40.05
+      },
+      "caratteri": {
+        "exit": 0,
+        "seconds": 14.53
+      },
+      "carezza": {
+        "exit": 0,
+        "seconds": 8.62
+      }
+    },
+    "audio_realtek": {
+      "device": "Speaker (2- Realtek(R) Audio)",
+      "baseline_peak": 2.3283064365386963e-10,
+      "endpoint_peak_during_playback": 0.396514892578125,
+      "endpoint_muted": false,
+      "endpoint_volume": 1.0,
+      "clip_counts": {
+        "Richiamo in marcia": 10,
+        "Saluto": 4,
+        "Risposta": 3,
+        "Verso sommesso": 3,
+        "Verso di gioco": 4,
+        "Invito a giocare": 1
+      },
+      "pcm_frames_sent": 530842,
+      "simulated_s": 33.31999999999859,
+      "mute_button_verified": true,
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2"
+    },
+    "crowd_64": {
+      "revision": "ce5be0776d09c033cd8671fb5f25f4d60684f7d1",
+      "paperotti": 64,
+      "actuators": 960,
+      "course_objects": 3,
+      "assembly_wall_s": 84.23796820000007,
+      "ready_wall_s": 84.45356710000033,
+      "ui_tick_max_wall_s": 2.7441177000000607,
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+      "first_1_5s_wall": 7.479635499999858,
+      "first_1_5s_sim": 1.5199999999999896,
+      "frames": 420,
+      "measured_frames_per_s": 9.652561429211275,
+      "render_median_s": 0.017361400000481808,
+      "render_p95_s": 0.01855466999950295,
+      "paperotti_in_view": 64,
+      "paperotti_moved_over_2_cm": 62,
+      "sim_time_s": 8.419999999999916,
+      "wall_after_ready_s": 43.511766599999646,
+      "greetings": 46,
+      "replies": 43,
+      "first_reply_sim_s": 3.2,
+      "games": 11,
+      "first_game_sim_s": 6.5,
+      "kinds_used": [
+        "Invito a giocare",
+        "Richiamo in marcia",
+        "Risposta",
+        "Saluto",
+        "Scoperta",
+        "Verso di gioco",
+        "Verso sommesso"
+      ]
+    },
+    "alarm_trigger": {
+      "force_n": 8.0,
+      "applied_duration_until_alert_s": 0.22,
+      "alert_sim_s": 0.92,
+      "upright_component": 0.5716340468351538,
+      "type": "Allerta"
+    }
+  },
+  "layout": {
+    "update": {
+      "from_version": "0.12.0",
+      "version": "0.12.1",
+      "revision": "e863e6e2847bdbef43916675ab7ef45ce9101fd4",
+      "installer_sha256": "e56e1d398c03f0bfe24a9a344e225873669c9c2b0cd1ca9f89756687a42af257",
+      "update_s": 1.46,
+      "installed_files_checked": 5,
+      "saved_data_files_unchanged": 22,
+      "backup_bytes": 11714159,
+      "start_menu_shortcut_verified": true,
+      "gpu_preference_high_performance": true
+    },
+    "start_menu": {
+      "version": "0.12.1",
+      "revision": "e863e6e2847bdbef43916675ab7ef45ce9101fd4",
+      "start_menu_opened": true,
+      "original_profile": true,
+      "startup_wall_s": 2.25
+    },
+    "scale_factor_tested": 1.25,
+    "source_check": {
+      "count_choices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "starts_without_command": true,
+      "pause_checked": true,
+      "focus_checked": true,
+      "scene_reset_checked": true,
+      "solo_cursor_checked": true,
+      "first_visible_reply_s": 3.6,
+      "compact_px": [
+        1010,
+        670
+      ],
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+      "test_wall_s": 17.05339129999993
+    },
+    "installed_check": {
+      "count_choices": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "starts_without_command": true,
+      "pause_checked": true,
+      "focus_checked": true,
+      "scene_reset_checked": true,
+      "solo_cursor_checked": true,
+      "first_visible_reply_s": 3.6,
+      "compact_px": [
+        1010,
+        670
+      ],
+      "renderer": "NVIDIA GeForce RTX 4050 Laptop GPU/PCIe/SSE2",
+      "test_wall_s": 13.036190600000737
+    },
+    "three_characters_visible_in_live_window": true
+  }
+}

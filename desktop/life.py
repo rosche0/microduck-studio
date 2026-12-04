@@ -7,13 +7,13 @@ from time import perf_counter
 import numpy as np
 from PySide6.QtCore import QSignalBlocker, Qt, Signal, Slot
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QListWidget, QPushButton, QSpinBox, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QComboBox, QHBoxLayout, QListWidget, QMenu, QPushButton, QSpinBox, QVBoxLayout, QWidget
 
 from desktop.route_editor import LifeViewport, RouteEditor
-from desktop.sim_audio import SimulationAudio
+from desktop.sim_audio import REACTION_SOUND, SimulationAudio
 from desktop.widgets import button, card, label
 from simulation.duck_world import compatible_size, duck_color, duck_name
-from simulation.expressions import Emotion
+from simulation.expressions import MOODS, Emotion
 from simulation.life import Action, Life
 from simulation.life_traits import PRIORITY, PlayEventKind
 from simulation.policies import CONTROL_HZ, PolicyBank
@@ -99,7 +99,20 @@ class LifePanel(QWidget):
         self.edit = QPushButton("Modifica percorso")
         self.edit.setCheckable(True)
         self.edit.toggled.connect(self.toggle_editor)
-        controls_layout.addWidget(self.edit)
+        self.moods = QPushButton("Umori")
+        self.moods.setAccessibleName("Prova un umore sul paperotto inquadrato")
+        self.moods.setToolTip("Scegli un umore per il paperotto inquadrato. Dalla vista di gruppo tocca al primo.")
+        self.mood_menu = QMenu(self.moods)
+        self.mood_actions = {}
+        for mood in MOODS:
+            action = self.mood_menu.addAction(mood.value)
+            action.triggered.connect(lambda _checked=False, selected=mood: self.show_mood(selected))
+            self.mood_actions[mood] = action
+        self.moods.setMenu(self.mood_menu)
+        row = QHBoxLayout()
+        row.addWidget(self.edit, 1)
+        row.addWidget(self.moods)
+        controls_layout.addLayout(row)
         sidebar.addWidget(controls)
 
         self.actor_card, actors_layout = card("Nella scena")
@@ -289,6 +302,23 @@ class LifePanel(QWidget):
         self.cursor.setToolTip("Muovi il cursore dentro la vista."
                                if allowed else "Inquadra un paperotto per fargli seguire il cursore.")
         self.viewport.track_pointer(allowed and self.cursor.isChecked())
+        self.moods.setEnabled(not self.editing and self.life is not None and self.pending is None)
+
+    def show_mood(self, emotion: Emotion) -> None:
+        if self.life is None or self.editing or self.pending is not None:
+            return
+        number = self.focus.currentData() or 0
+        duck = self.life.ducks[number]
+        if not duck.show_mood(emotion, "prova manuale"):
+            self.notice(f"Aspetta che {duck_name(number)} sia in equilibrio e abbia finito il percorso o il gioco.")
+            return
+        if self.focus.currentData() is None:
+            self.focus.setCurrentIndex(self.focus.findData(number))
+        self.message.hide()
+        if not self.running:
+            self.start(running=True)
+        self.audio.offer(REACTION_SOUND.get(emotion))
+        self.refresh_status()
 
     def advance(self, clock: float) -> None:
         increment = clock - self.last

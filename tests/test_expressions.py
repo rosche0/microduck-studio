@@ -1,4 +1,6 @@
-from simulation.expressions import IDLE_TICKS, REPEAT_PUSH_TICKS, Emotion, Reactions
+from math import degrees
+
+from simulation.expressions import IDLE_TICKS, REPEAT_PUSH_TICKS, YAWN_IDLE_TICKS, Emotion, Reactions
 
 
 def observe(reactions, *, force=0, fallen=False, steady=True, animate=True, idle=False):
@@ -48,3 +50,19 @@ def test_boredom_starts_at_the_idle_threshold_and_an_interaction_clears_it():
     assert reactions.emotion == Emotion.BORED
     reactions.interact(Emotion.HAPPY, "carezza")
     assert reactions.emotion == Emotion.HAPPY and reactions.idle_ticks == 0
+
+
+def test_long_idle_yawn_uses_the_documented_pitch_and_opening_and_yields_to_activity():
+    reactions = Reactions()
+    for _ in range(YAWN_IDLE_TICKS - 1):
+        observe(reactions, idle=True)
+    assert reactions.emotion == Emotion.BORED
+    observe(reactions, idle=True)
+    assert reactions.emotion == Emotion.TIRED
+    for _ in range(70):
+        observe(reactions, idle=True)
+    pose = reactions.pose()
+    assert abs(pose.head_rad[1] + .15) < .00001
+    assert abs(degrees(pose.beak_rad_from_closed) - 21) < .00001
+    reactions.activity()
+    assert reactions.emotion == Emotion.CALM and reactions.pose() is None

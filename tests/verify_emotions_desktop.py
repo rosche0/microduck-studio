@@ -91,13 +91,14 @@ def measure_gestures(studio: Studio, out: Path) -> dict:
                 turns.append(angle)
                 upright.append(balance)
                 csv_trace.writerow((emotion.value, (tick + 1) / CONTROL_HZ, *pose, angle, balance))
-                if tick == {Emotion.OFFENDED: 56, Emotion.HAPPY: 56, Emotion.SCARED: 25,
-                            Emotion.CURIOUS: 63, Emotion.BORED: 86}[emotion]:
+                if tick == {Emotion.OFFENDED: 56, Emotion.HAPPY: 37, Emotion.SCARED: 25,
+                            Emotion.CURIOUS: 77, Emotion.TIRED: 85, Emotion.BORED: 86}[emotion]:
                     screenshot(studio, out / f"{emotion.value.lower()}.png")
             series = np.asarray(angles)
             spans = np.ptp(series, axis=0)
             beak = series[:, -1]
-            assert max(turns) >= 6 and spans[-1] >= 6 and min(upright) >= 0.95, (emotion, spans)
+            minimum_head_turn = 3 if emotion == Emotion.TIRED else 6
+            assert max(turns) >= minimum_head_turn and spans[-1] >= 6 and min(upright) >= 0.95, (emotion, spans)
             final = Emotion.BORED if emotion == Emotion.BORED else Emotion.CALM
             assert controls.reactions.emotion == final
             results[emotion.value] = {
@@ -110,6 +111,7 @@ def measure_gestures(studio: Studio, out: Path) -> dict:
     assert results["Contento"]["beak_opening_pulses"] >= 2 and results["Contento"]["head_max_deg_relative_to_trunk"] >= 8
     assert results["Spaventato"]["beak_peak_deg"] >= 21 and results["Spaventato"]["beak_peak_time_s"] <= .75
     assert results["Curioso"]["joint_spans_deg"]["head_roll"] >= 10
+    assert results["Stanco"]["beak_opening_pulses"] == 1 and results["Stanco"]["beak_peak_time_s"] > 1.15
     assert results["Annoiato"]["beak_peak_time_s"] > 1.2
     return results
 

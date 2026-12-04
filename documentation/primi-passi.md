@@ -18,6 +18,12 @@ Premi **Segui cursore** e muovi il mouse dentro l’immagine. Il paperotto orien
 
 Nel selettore **Ambiente**, scegli **Terreno · scale, rampe e ghiaccio**. I gradini sono arancio, le rampe verdi e la superficie scivolosa azzurra. Scegli una corsia in **Partenza**, premi **Avvia** e lascia stabilizzare il paperotto per circa un secondo e mezzo. Premi quindi **Cammina** per provare l’attraversamento a 0,25 m/s richiesti. Usa **Vista d’insieme** per orientarti e **Centra camera** per seguire il paperotto da vicino.
 
+## Prova i movimenti del Microduck
+
+Apri **Simula → Movimenti reali** e premi **Contento**, **Spaventato**, **Curioso** o **Stanco**. La vista ravvicinata mostra la risata, lo scatto all’indietro, l’inclinazione curiosa e lo sbadiglio. **Suoni** controlla i versi della simulazione.
+
+Seleziona un movimento nel menu sotto la tabella e sposta il cursore. **Corsa** mostra l’intervallo documentato da Pollen per quel giunto. **In diretta** mostra l’angolo del gemello rispetto allo zero del giunto, che può differire dalla posa a riposo. Il cursore usa una corsa ridotta per collo e testa. Per il becco mostra la percentuale di apertura. **Neutro** fa rientrare il comando.
+
 ## Osservali in Vita
 
 Apri **Simula → Vita**. La scena si avvia con Pip, curioso, Luna, giocherellona, e Timo, timido. Il carattere e il comportamento attuale compaiono nell’elenco. Pip esplora anche gli oggetti più lontani. Luna può invitare un vicino a giocare dopo uno scambio di saluti. Se accetta, lo rincorre. Timo si tiene a distanza, si prende più tempo per rispondere e può restare a guardare.
@@ -25,6 +31,8 @@ Apri **Simula → Vita**. La scena si avvia con Pip, curioso, Luna, giocherellon
 Inserisci il numero che vuoi in **Paperotti** e premi **Applica**. Le scene affollate richiedono più memoria e tempo di calcolo. Da solo, il paperotto alterna esplorazione, soste e sguardi. I saluti, gli inviti e le rincorse compaiono in **Ultimi incontri**.
 
 Con **Inquadra** puoi seguire un singolo paperotto e attivare **Segui cursore** per attirare il suo sguardo. **Pausa** ferma il tempo della scena e **Nuova scena** riparte con nuovi comportamenti.
+
+Apri **Umori** per provare uno dei quattro gesti sul paperotto inquadrato. Dalla vista di gruppo Studio inquadra il primo. Dopo una rincorsa completata, i partecipanti possono fermarsi e sbadigliare.
 
 Premi **Modifica percorso**, scegli palla, ostacolo, rampa o soglia e fai clic sul pavimento. **Ruota** cambia l’orientamento del prossimo oggetto. Puoi rimuovere un elemento selezionandolo dall’elenco e salvare il percorso come file JSON. Esci dalla modifica per vedere i paperotti interagire con gli oggetti. Quando cambi il numero di paperotti, il percorso resta disponibile.
 

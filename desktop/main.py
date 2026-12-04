@@ -21,6 +21,7 @@ from desktop.drive import DriveControls
 from desktop.emotions import EmotionControls
 from desktop.guide import Guide
 from desktop.life import LifePanel
+from desktop.motions import MotionPanel
 from desktop.pages import References, Sensors, Training
 from desktop.project import Project
 from desktop.project_stats import collect
@@ -62,10 +63,11 @@ PAGES = {
     "Guida": (13, "Primi passi, dati salvati e risoluzione dei problemi"),
     "Statistiche": (14, "Misure, collaudi, addestramento e rapporto esportabile"),
     "Vita": (15, "Lascia che i paperotti esplorino e interagiscano da soli"),
+    "Movimenti reali": (16, "Collo, testa e becco del Microduck · movimenti documentati in prova sul gemello"),
 }
 NAVIGATION = {
     "Inizio": ("Panoramica",),
-    "Simula": ("Gemello digitale", "Vita", "Ambiente", "Meccanica", "Sensori", "Telemetria"),
+    "Simula": ("Gemello digitale", "Vita", "Movimenti reali", "Ambiente", "Meccanica", "Sensori", "Telemetria"),
     "Addestra": ("Addestramento",),
     "Risultati": ("Risultati",),
     "Progetto": ("Statistiche", "Assistente", "Componenti", "Elettronica", "Produzione", "Diagnostica", "Runtime"),
@@ -229,6 +231,8 @@ class Studio(QMainWindow):
         self.stack.addWidget(self.project)
         self.life_panel = LifePanel(self.reference_bank, self.sim_audio)
         self.stack.addWidget(self.life_panel)
+        self.motion_panel = MotionPanel(self.reference_bank, self.sim_audio)
+        self.stack.addWidget(self.motion_panel)
         return shell
 
     def project_snapshot(self):
@@ -483,6 +487,8 @@ class Studio(QMainWindow):
     def navigate(self, page: str) -> None:
         if self.page != page:
             self.sim_audio.stop()
+            if self.page == "Movimenti reali":
+                self.motion_panel.leave()
         if page not in {"Gemello digitale", "Controllo"}:
             self.drive.release()
         self.page = page
@@ -492,7 +498,7 @@ class Studio(QMainWindow):
         self.stack.setCurrentIndex(index)
         selected = "Gemello digitale" if page == "Controllo" else page
         group = PAGE_GROUP[selected]
-        self.status.setVisible(group == "Simula" and page != "Vita")
+        self.status.setVisible(group == "Simula" and page not in {"Vita", "Movimenti reali"})
         show_trial = page in {"Gemello digitale", "Controllo"}
         self.emotions.setVisible(show_trial)
         self.trial_buttons.setVisible(show_trial)
@@ -514,6 +520,8 @@ class Studio(QMainWindow):
             self.inspector.setCurrentIndex(0)
         elif page == "Vita":
             self.life_panel.enter()
+        elif page == "Movimenti reali":
+            self.motion_panel.enter()
         elif page == "Panoramica":
             self.viewport.render(self.twin.data)
             self.overview.set_preview(self.viewport.image)
@@ -1146,6 +1154,10 @@ class Studio(QMainWindow):
             self.last = clock
             self.life_panel.advance(clock)
             return
+        if self.page == "Movimenti reali":
+            self.last = clock
+            self.motion_panel.advance(clock)
+            return
         try:
             self.advance_simulation(clock)
             if self.page == "Sensori" and clock - self.prev_sensors >= 1/15:
@@ -1161,6 +1173,10 @@ class Studio(QMainWindow):
         if self.page == "Vita":
             if self.life_panel.isVisible() and not self.isMinimized():
                 self.life_panel.present(perf_counter())
+            return
+        if self.page == "Movimenti reali":
+            if self.motion_panel.isVisible() and not self.isMinimized():
+                self.motion_panel.present(perf_counter())
             return
         if self.stack.currentIndex() != 0 or not self.viewport.isVisible() or self.isMinimized():
             return
@@ -1242,6 +1258,7 @@ class Studio(QMainWindow):
         self.life_panel.close_resources()
         self.sim_audio.close()
         self.viewport.close_renderer()
+        self.motion_panel.leave()
         super().closeEvent(event)
 
 

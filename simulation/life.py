@@ -8,7 +8,7 @@ from math import atan2, cos, floor, pi, radians, sin, tau
 import numpy as np
 
 from simulation.duck_world import ARENA_RADIUS_M, DuckWorld
-from simulation.expressions import Emotion, Expression, Reactions
+from simulation.expressions import GESTURES, Emotion, Expression, Reactions
 from simulation.gaze import Gaze
 from simulation.jaw import MOUTH_RANGE
 from simulation.life_traits import (CAST, PRIORITY, TRAITS, VARIANTS, Call, Character, Chase,
@@ -107,6 +107,7 @@ class DuckBehavior:
         self.candidate: int | None = None
         self.watching_since = 0.
         self.busy_until = 0.
+        self.mood_until = 0.
         self.social_pause_until = 0.
         self.pause_until = float(self.rng.uniform(1.7, 2.25))
         self.roam_until = 0.
@@ -254,7 +255,20 @@ class DuckBehavior:
         if self.action == Action.RISE:
             self.pause_until = now + .7
             self.candidate = None
+        if now < self.mood_until and not self.reactions.fallen:
+            self.action = Action.REST
+            self.look = None
+            actor.command(STOP)
+            return
         actor.command(self.choose(now, neighbors, signals, props, positions))
+
+    def show_mood(self, emotion: Emotion, reason: str) -> bool:
+        if (self.reactions.fallen or self.twin.data.xmat[self.twin.trunk, 8] < .93
+                or self.visit is not None or self.chase is not None):
+            return False
+        self.reactions.interact(emotion, reason)
+        self.mood_until = self.twin.data.time + GESTURES[emotion][-1][0]
+        return True
 
     def choose(self, now: float, neighbors: tuple[Neighbor, ...], signals: deque[Greeting],
                props: tuple[Prop, ...], positions: tuple[np.ndarray, ...]) -> tuple[float, float, float]:
@@ -387,13 +401,16 @@ class DuckBehavior:
         age = self.twin.data.time - self.voice_started
         # Route objects use calibrated walking postures and beak movements.
         crossing_terrain = self.visit is not None and self.visit.entrance is not None
-        if upright and not crossing_terrain and not self.blocks and 0 <= age < .39:
+        if (upright and not crossing_terrain and not self.blocks and 0 <= age < .39
+                and self.reactions.emotion != Emotion.TIRED):
             pulse = min(1., age / .085, (.39 - age) / .16)
             expression = expression or Expression((0., 0., 0., 0.), 0., 0.)
             expression = Expression(expression.head_rad,
                                     max(expression.beak_rad_from_closed, radians(21) * pulse),
                                     max(expression.beak_blend, pulse))
-        return expression, self.gaze.step(self.twin, cursor if cursor is not None else self.look)
+        gaze = self.gaze.step(self.twin, cursor if cursor is not None else self.look)
+        # Downward object tracking can spoil the gait when climbing. Manual tracking retains priority.
+        return expression, None if crossing_terrain and cursor is None else gaze
 
     def observe(self, force: float) -> None:
         upright = self.twin.data.xmat[self.twin.trunk, 8]
@@ -442,6 +459,8 @@ class Life:
         self.frame_calls.append(event)
 
     def cadence(self, duck: DuckBehavior, now: float) -> None:
+        if duck.reactions.emotion == Emotion.TIRED:
+            return
         if duck.action is Action.REST and now >= duck.next_rest_call:
             duck.next_rest_call = now + float(duck.voice_rng.uniform(5.3, 10.))
             self.call(duck, Call.REST)
@@ -450,18 +469,20 @@ class Life:
             duck.next_walk_call = now + float(duck.voice_rng.uniform(*duck.traits.walking_interval_s))
             self.call(duck, Call.PLAY if duck.chase is not None and duck.chase.active else Call.WALK)
 
-    def stop_chase(self, chase: Chase, now: float) -> None:
+    def stop_chase(self, chase: Chase, now: float, *, completed: bool = False) -> None:
         self.chases.remove(chase)
         for number in (chase.owner, chase.peer):
             duck = self.ducks[number]
             duck.chase = duck.chase_goal = None
             duck.pause_until = now + .55
             duck.play_again_at = now + (5.5 if chase.active else 2.4)
+            if completed:
+                duck.show_mood(Emotion.TIRED, "riposo dopo la rincorsa")
 
     @staticmethod
     def available_for_play(duck: DuckBehavior, now: float) -> bool:
         return (duck.chase is None and duck.visit is None and
-                now >= max(duck.busy_until, duck.play_again_at) and
+                now >= max(duck.busy_until, duck.play_again_at, duck.mood_until) and
                 duck.action not in {Action.YIELD, Action.RISE} and
                 duck.twin.data.xmat[duck.twin.trunk, 8] > .89)
 
@@ -472,7 +493,7 @@ class Life:
             distance = np.linalg.norm(owner.position - peer.position)
             if (now >= chase.ends_at or distance > 1.12 or
                     min(owner.twin.data.xmat[owner.twin.trunk, 8], peer.twin.data.xmat[peer.twin.trunk, 8]) < .79):
-                self.stop_chase(chase, now)
+                self.stop_chase(chase, now, completed=chase.active and now >= chase.ends_at)
             elif not chase.active and now >= chase.accepts_at:
                 wants_to_play = peer.traits.joins and peer.reactions.emotion is not Emotion.SCARED
                 if wants_to_play and .23 <= distance <= .72:

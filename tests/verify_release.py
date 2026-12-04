@@ -44,7 +44,7 @@ def main() -> None:
         ("ai.verify_assistant", "--fixtures", fixtures, *audio),
         ("tests.verify_desktop",), ("tests.verify_product",), ("tests.verify_course_desktop",), ("tests.verify_lift_desktop",),
         ("tests.verify_assistant_desktop", "--fixtures", fixtures, *audio),
-        ("tests.verify_emotions_desktop",),
+        ("tests.verify_emotions_desktop",), ("tests.verify_motions_desktop",),
         ("tests.verify_mouse_play",), ("tests.verify_terrain_desktop",),
         ("tests.verify_gaze_desktop",), ("tests.verify_life",), ("tests.verify_life_desktop",),
         ("tests.verify_vita_traits",),

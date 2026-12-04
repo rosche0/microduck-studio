@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0
+
+- **Simula → Movimenti reali** inquadra collo, testa e becco. Mostra le cinque corse documentate, gli angoli in diretta e i comandi per provare ciascun movimento.
+- Risata, curiosità, spavento e sbadiglio muovono i giunti del gemello. **Umori** applica il gesto al paperotto inquadrato in **Vita**. Una rincorsa completata può terminare con uno sbadiglio.
+
 ## 0.12.1
 
 - L’elenco di Vita mostra per intero i tre caratteri iniziali anche con il ridimensionamento del testo impostato in Windows.

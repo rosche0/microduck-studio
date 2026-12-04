@@ -22,6 +22,7 @@ QFrame#card QLabel#emotionStatus[emotion="Contento"] { color: #b9efce; backgroun
 QFrame#card QLabel#emotionStatus[emotion="Curioso"] { color: #abddea; background: #20363f; border-color: #467786; }
 QFrame#card QLabel#emotionStatus[emotion="Offeso"] { color: #ffd1b2; background: #422b24; border-color: #88583f; }
 QFrame#card QLabel#emotionStatus[emotion="Spaventato"] { color: #ffc9cc; background: #442a33; border-color: #89515d; }
+QFrame#card QLabel#emotionStatus[emotion="Stanco"] { color: #e6d9fc; background: #332d45; border-color: #6d5f8d; }
 QFrame#card QLabel#emotionStatus[emotion="Annoiato"] { color: #ddd1f5; background: #332c41; border-color: #655478; }
 QPushButton, QComboBox, QDoubleSpinBox, QSpinBox, QLineEdit {
   border: 1px solid #444955; border-radius: 6px; background: #252930; padding: 5px 10px; min-height: 23px;

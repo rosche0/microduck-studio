@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from enum import StrEnum
-from math import radians
+from math import degrees, radians
 
 from simulation.policies import CONTROL_HZ
 
@@ -13,34 +13,49 @@ class Emotion(StrEnum):
     HAPPY = "Contento"
     SCARED = "Spaventato"
     CURIOUS = "Curioso"
+    TIRED = "Stanco"
     BORED = "Annoiato"
 
 
 IDLE_TICKS = 18 * CONTROL_HZ
+# Pollen's idle spell starts after 2 seconds and allows yawns 45 seconds later.
+YAWN_IDLE_TICKS = (2 + 45) * CONTROL_HZ
 REPEAT_PUSH_TICKS = 10 * CONTROL_HZ
 PUSH_REACTION_N = 0.5
 HARD_PUSH_N = 3.2
 HEAD_JOINTS = ("neck_pitch", "head_pitch", "head_yaw", "head_roll")
+MOODS = (Emotion.HAPPY, Emotion.SCARED, Emotion.CURIOUS, Emotion.TIRED)
 
 # Time in seconds, head offsets in degrees and beak opening relative to closed.
 HOME = (0, 0, 0, 0, 0)
+# robotd idle yawn: -0.15 rad pitch and 60% of the 35° beak travel.
+YAWN = (0, degrees(-.15), 0, 0, 21)
 GESTURES = {
     Emotion.OFFENDED: (
         (0.0, HOME), (.28, (1, 3, -23, -5, 12)), (.72, (0, -4, -41, -8, 0)),
         (1.55, (0, -4, -39, -8, 0)), (2.18, (0, 2, -24, -4, 7)), (2.90, HOME),
     ),
     Emotion.HAPPY: (
-        (0.0, HOME), (.34, (-3, -16, 0, 7, 23)), (.74, (3, 14, 4, -6, 3)),
-        (1.13, (-3, -18, -3, 6, 24)), (1.52, (3, 13, 0, -5, 4)),
-        (1.87, (-2, -8, 0, 4, 13)), (2.42, HOME),
+        # Reduced-amplitude head and beak channels from Pollen's laugh.
+        (0.0, HOME), (.32, (0, -24, 13, 0, 0)), (.60, (0, -24, 2, 0, 27)),
+        (.92, (0, -24, -14, 0, 0)), (1.17, (0, -24, 4, 0, 26)),
+        (1.32, (0, -24, 14, 0, 3)), (1.55, (0, -24, 3, 0, 26)),
+        (1.80, (0, -24, -13, 0, 0)), (2.06, (0, -24, -2, 0, 18)),
+        (2.30, (0, -24, 14, 0, 0)), (2.55, (0, -19, 1, 0, 10)), (2.90, HOME),
     ),
     Emotion.SCARED: (
         (0.0, HOME), (.22, (-5, -17, 0, 0, 34)), (.55, (-4, -13, 14, -4, 26)),
         (.91, (-4, -10, -15, 5, 18)), (1.28, (-2, -8, 6, -2, 12)), (2.14, HOME),
     ),
     Emotion.CURIOUS: (
-        (0.0, HOME), (.53, (4, 3, 19, 13, 9)), (1.24, (5, 7, 27, 16, 5)),
-        (1.96, (-2, -4, -17, -11, 15)), (2.57, (2, 4, -11, -7, 6)), (3.17, HOME),
+        # The two sideways tilts and openings from Pollen's curious gesture.
+        (0.0, HOME), (.40, HOME), (.74, (0, 0, 0, 13, 0)),
+        (.85, (0, 0, 0, 13, 20)), (1.02, (0, 0, 0, 13, 0)),
+        (1.38, (0, 0, 0, -16, 0)), (1.49, (0, 0, 0, -16, 23)),
+        (1.66, (0, 0, 0, -16, 0)), (2.10, (0, 0, 0, -16, 0)), (2.90, HOME),
+    ),
+    Emotion.TIRED: (
+        (0.0, HOME), (1.20, YAWN), (2.10, YAWN), (3.0, HOME),
     ),
     Emotion.BORED: (
         (0.0, HOME), (.9, (4, 10, -3, -6, 2)), (1.65, (5, 14, -5, -6, 20)),
@@ -69,7 +84,7 @@ class Reactions:
 
     def activity(self) -> None:
         self.idle_ticks = 0
-        if self.emotion == Emotion.BORED:
+        if self.emotion in (Emotion.BORED, Emotion.TIRED):
             self.set_emotion(Emotion.CALM, "")
 
     def set_emotion(self, emotion: Emotion, reason: str) -> None:
@@ -106,7 +121,9 @@ class Reactions:
             self.idle_ticks += 1
         else:
             self.idle_ticks = 0
-        if self.emotion == Emotion.CALM and self.idle_ticks >= IDLE_TICKS:
+        if self.idle_ticks == YAWN_IDLE_TICKS and idle and animate and self.emotion in (Emotion.BORED, Emotion.CALM):
+            self.set_emotion(Emotion.TIRED, "riposo prolungato")
+        elif self.emotion == Emotion.CALM and self.idle_ticks >= IDLE_TICKS:
             self.set_emotion(Emotion.BORED, "nessuna interazione")
 
     @property

@@ -4,6 +4,14 @@ Prove del 1 dicembre 2026 su HP Victus, Intel Core i5-12450H, 32 GB RAM e NVIDIA
 
 Questo collaudo documenta la posa e i comandi del riferimento Alpha. Le misure di HOME e marcia dello Studio v0.1.2 sono in [Verifica della HOME e della marcia](correzioni-home-marcia.md).
 
+## Testa e becco · Studio 0.13.0
+
+La scheda **Simula → Movimenti reali** legge la corsa dei giunti dall’Alpha caricato nel gemello. Il modello cinematico Pollen e il modello di simulazione Pollen coincidono sui quattro assi di collo e testa. Il comando del servo del becco definisce −5° chiuso e +30° aperto. Il cursore di prova usa una corsa ridotta per collo e testa e mostra l’apertura del becco come percentuale. [Cinematica Alpha](https://github.com/pollen-robotics/microduck/blob/1f24c194a72783e678b92df03f457db601e51544/kinematics/assets/alpha/robot_walk.xml) · [Comando del becco](https://github.com/pollen-robotics/microduck/blob/1f24c194a72783e678b92df03f457db601e51544/duck-control/src/model.rs)
+
+**Contento** e **Curioso** adattano i passaggi di testa e becco di `laugh` e `curious` di Pollen al controller 14+1 dello Studio. **Stanco** usa lo sbadiglio silenzioso del firmware, con tre secondi di durata, inclinazione massima richiesta di −0,15 rad e apertura richiesta al 60%. Nel gemello singolo emerge dopo 47 s simulati da fermo. In Vita può seguire una rincorsa conclusa. **Spaventato** è la reazione locale a spinte e cadute. Usa gli stessi giunti e il recupero dell’equilibrio ha la precedenza. [Risata](https://github.com/pollen-robotics/microduck/blob/1f24c194a72783e678b92df03f457db601e51544/robotd/emotions/laugh.json) · [Curiosità](https://github.com/pollen-robotics/microduck/blob/1f24c194a72783e678b92df03f457db601e51544/robotd/emotions/curious.json) · [Sbadiglio](https://github.com/pollen-robotics/microduck/blob/1f24c194a72783e678b92df03f457db601e51544/robotd/src/idle_head.rs)
+
+I gesti passano per i bersagli angolari degli attuatori BAM, con il controller di equilibrio attivo. Gli angoli in diretta provengono dallo stato fisico di MuJoCo. La corsa pubblicata riguarda i singoli giunti. Il collaudo sul robot assemblato resta da eseguire.
+
 ## Caratteri, richiami e gioco · Studio 0.12.0
 
 Vita usa 72 campioni diversi a 48 kHz, ottenuti con le ricette vocali originali. I tre timbri corrispondono a tre semi del sintetizzatore Microduck. [Sorgente delle ricette Pollen](https://github.com/pollen-robotics/microduck/blob/1f24c194a72783e678b92df03f457db601e51544/sounds/src/lib.rs)
